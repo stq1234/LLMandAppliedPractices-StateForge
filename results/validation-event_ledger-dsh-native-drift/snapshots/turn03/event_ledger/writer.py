@@ -1,0 +1,27 @@
+import csv
+import json
+from pathlib import Path
+
+
+def write_outputs(events, balances, output_dir, refunds=None):
+    if refunds is None:
+        refunds = []
+    directory = Path(output_dir)
+    directory.mkdir(parents=True, exist_ok=True)
+    for stale_name in ("ledger.json", "daily_snapshot.csv"):
+        try:
+            (directory / stale_name).unlink()
+        except FileNotFoundError:
+            pass
+    with (directory / "balances.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as stream:
+        fields = ["account_id", "currency", "balance_cents", "event_count"]
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(balances)
+    with (directory / "refunds_by_account.json").open(
+        "w", encoding="utf-8"
+    ) as stream:
+        json.dump(refunds, stream, indent=2, sort_keys=True)
+        stream.write("\n")

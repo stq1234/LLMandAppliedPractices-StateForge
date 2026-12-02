@@ -1,0 +1,4 @@
+sku,product_name,warehouse_id,warehouse_name,quantity_units,movement_count,unit_cost_cents,stock_value_cents,reorder_point_units
+SKU-A,Field Sensor,WH-N,North Depot,3,2,125,375,5
+SKU-A,Field Sensor,WH-S,South Depot,2,1,125,250,3
+SKU-B,Relay Module,WH-N,North Depot,5,1,600,3000,2

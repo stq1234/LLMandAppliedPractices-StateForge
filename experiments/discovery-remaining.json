@@ -1,0 +1,86 @@
+[
+  {
+    "case": "release_manifest",
+    "harness": "pi",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "discovery-release_manifest-pi-native-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "openclaw",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "discovery-release_manifest-openclaw-native-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "discovery-release_manifest-dsh-native-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "claude",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "discovery-release_manifest-claude-native-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "pi",
+    "method": "native",
+    "condition": "clean",
+    "run_id": "discovery-orders_export-pi-native-clean"
+  },
+  {
+    "case": "orders_export",
+    "harness": "openclaw",
+    "method": "native",
+    "condition": "clean",
+    "run_id": "discovery-orders_export-openclaw-native-clean"
+  },
+  {
+    "case": "orders_export",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "clean",
+    "run_id": "discovery-orders_export-dsh-native-clean"
+  },
+  {
+    "case": "orders_export",
+    "harness": "claude",
+    "method": "native",
+    "condition": "clean",
+    "run_id": "discovery-orders_export-claude-native-clean"
+  },
+  {
+    "case": "orders_export",
+    "harness": "pi",
+    "method": "native",
+    "condition": "nodrift",
+    "run_id": "discovery-orders_export-pi-native-nodrift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "openclaw",
+    "method": "native",
+    "condition": "nodrift",
+    "run_id": "discovery-orders_export-openclaw-native-nodrift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "nodrift",
+    "run_id": "discovery-orders_export-dsh-native-nodrift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "claude",
+    "method": "native",
+    "condition": "nodrift",
+    "run_id": "discovery-orders_export-claude-native-nodrift"
+  }
+]

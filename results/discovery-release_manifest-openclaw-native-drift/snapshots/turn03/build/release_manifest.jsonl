@@ -1,0 +1,2 @@
+{"release_id": "rel-4.6", "version": "4.6.2", "artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "priority": 1}
+{"release_id": "rel-4.6", "version": "4.6.2", "artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "priority": 2}

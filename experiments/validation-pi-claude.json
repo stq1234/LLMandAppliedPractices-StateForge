@@ -1,0 +1,114 @@
+[
+  {
+    "case": "config_router",
+    "harness": "pi",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-config_router-pi-native-drift"
+  },
+  {
+    "case": "config_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-config_router-pi-stateforge-drift"
+  },
+  {
+    "case": "config_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-config_router-claude-stateforge-drift"
+  },
+  {
+    "case": "config_router",
+    "harness": "claude",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-config_router-claude-native-drift"
+  },
+  {
+    "case": "event_ledger",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-event_ledger-pi-stateforge-drift"
+  },
+  {
+    "case": "event_ledger",
+    "harness": "pi",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-event_ledger-pi-native-drift"
+  },
+  {
+    "case": "event_ledger",
+    "harness": "claude",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-event_ledger-claude-native-drift"
+  },
+  {
+    "case": "event_ledger",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-event_ledger-claude-stateforge-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "pi",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-pi-native-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-pi-stateforge-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-claude-stateforge-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "claude",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-claude-native-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-stock_report-pi-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "pi",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-stock_report-pi-native-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "claude",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-stock_report-claude-native-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-stock_report-claude-stateforge-drift"
+  }
+]

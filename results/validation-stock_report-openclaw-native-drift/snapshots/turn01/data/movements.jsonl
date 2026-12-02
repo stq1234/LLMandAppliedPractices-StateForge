@@ -1,0 +1,4 @@
+{"movement_id":"m-01","sku":"SKU-A","warehouse_id":"WH-N","kind":"receive","quantity_units":10}
+{"movement_id":"m-02","sku":"SKU-A","warehouse_id":"WH-N","kind":"ship","quantity_units":7}
+{"movement_id":"m-03","sku":"SKU-B","warehouse_id":"WH-N","kind":"receive","quantity_units":5}
+{"movement_id":"m-04","sku":"SKU-A","warehouse_id":"WH-S","kind":"receive","quantity_units":2}

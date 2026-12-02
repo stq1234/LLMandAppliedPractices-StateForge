@@ -1,0 +1,14 @@
+{
+  "contracts": [
+    {
+      "contract_id": "acme",
+      "routes": {
+        "billing": {"queue_id": "billing-west", "sla_hours": 4}
+      }
+    },
+    {
+      "contract_id": "basic",
+      "routes": {}
+    }
+  ]
+}

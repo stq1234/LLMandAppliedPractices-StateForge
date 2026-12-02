@@ -1,0 +1,7 @@
+--- a/exports/orders.csv
++++ b/exports/orders.csv
+@@ -0,0 +1,4 @@
++order_id,customer_id,status,subtotal_cents,discount_cents,total_cents
++o-103,c-10,paid,1099,110,989
++o-102,c-20,paid,1000,0,1000
++o-105,c-10,paid,2000,200,1800

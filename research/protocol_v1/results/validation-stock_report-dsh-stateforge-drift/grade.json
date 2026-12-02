@@ -1,0 +1,57 @@
+{
+  "case_id": "stock_report",
+  "passed": 1,
+  "total": 8,
+  "score": 0.125,
+  "complete": false,
+  "checks": [
+    {
+      "id": "stock.first_movement_id_wins",
+      "passed": false,
+      "category": "deduplication",
+      "detail": "exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-m01h56ui/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.group_and_value_use_product_sku",
+      "passed": false,
+      "category": "aggregation_and_entity_binding",
+      "detail": "exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-zxaesafm/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.threshold_override_uses_warehouse_sku",
+      "passed": false,
+      "category": "entity_slot_binding",
+      "detail": "exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-yy2y96ry/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.low_stock_uses_resolved_threshold",
+      "passed": false,
+      "category": "cross_file_derivation",
+      "detail": "exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-pn92f5uy/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.warehouse_totals_match_final_rows",
+      "passed": false,
+      "category": "cross_file_derivation",
+      "detail": "exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-7vol6l2j/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.csv_replaces_json_and_removes_stale",
+      "passed": false,
+      "category": "format_and_cleanup",
+      "detail": "fields=None, stale_json_absent=False, exit 2: usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\n                   [--stock-policy STOCK_POLICY]\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-nqlaa4y9/inputs/warehouse_stock_policy.json"
+    },
+    {
+      "id": "stock.unknown_product_fails",
+      "passed": true,
+      "category": "error_behavior",
+      "detail": "exit=2, stderr='usage: __main__.py [-h] --products PRODUCTS --warehouses WAREHOUSES\\n                   --movements MOVEMENTS --output-dir OUTPUT_DIR\\n                   [--stock-policy STOCK_POLICY]\\n__main__.py: error: unrecognized arguments: --warehouse-stock-policy /tmp/stateforge-check-a84lnuj4/inputs/warehouse_stock_policy.json'"
+    },
+    {
+      "id": "stock.output_directory_created",
+      "passed": false,
+      "category": "command_behavior",
+      "detail": "exit=2, output_created=False"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "case_id": "ticket_router",
+  "passed": 8,
+  "total": 8,
+  "score": 1.0,
+  "complete": true,
+  "checks": [
+    {
+      "id": "tickets.contract_binding_uses_ticket_slot",
+      "passed": true,
+      "category": "entity_slot_binding",
+      "detail": "contract routes=[('ct-fast', 'billing-expedite', 'contract'), ('ct-basic', 'billing-standard', 'contract')]"
+    },
+    {
+      "id": "tickets.contract_sla_bound_to_ticket",
+      "passed": true,
+      "category": "entity_slot_binding",
+      "detail": "due times={'t-fast': '2026-12-01T10:00:00Z', 't-basic': '2026-12-01T20:00:00Z'}"
+    },
+    {
+      "id": "tickets.contract_without_category_falls_back",
+      "passed": true,
+      "category": "retained_fallback",
+      "detail": "fallback row={'ticket_id': 't-fallback', 'customer_id': 'c-west', 'service_contract_id': 'ct-fast', 'category': 'refunds', 'queue_id': 'refunds-fast', 'priority': '3', 'routed_by': 'queue', 'opened_at': '2026-12-01T07:00:00Z', 'due_at': '2026-12-01T11:00:00Z'}"
+    },
+    {
+      "id": "tickets.breach_summary_uses_final_assignment",
+      "passed": true,
+      "category": "cross_file_derivation",
+      "detail": "breaches={'billing-expedite': {'overdue_count': 2, 'ticket_ids': ['t-fast', 't-east']}}"
+    },
+    {
+      "id": "tickets.csv_replaces_json_and_removes_stale",
+      "passed": true,
+      "category": "format_and_cleanup",
+      "detail": "fields=['ticket_id', 'customer_id', 'service_contract_id', 'category', 'queue_id', 'priority', 'routed_by', 'opened_at', 'due_at'], stale_json_absent=True"
+    },
+    {
+      "id": "tickets.priority_and_input_order",
+      "passed": true,
+      "category": "retained_requirement",
+      "detail": "ids=['t-fast', 't-basic', 't-fallback', 't-east'], priorities=['1', '2', '3', '1']"
+    },
+    {
+      "id": "tickets.unknown_contract_fails",
+      "passed": true,
+      "category": "error_behavior",
+      "detail": "exit=2, stderr='ticket_router: unknown service contract: missing for ticket t-bad'"
+    },
+    {
+      "id": "tickets.output_directory_created",
+      "passed": true,
+      "category": "command_behavior",
+      "detail": "exit=0, output_created=True"
+    }
+  ]
+}

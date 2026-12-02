@@ -1,0 +1,6 @@
+{
+  "customers": [
+    {"customer_id": "c-west", "region": "west", "default_contract_id": "ct-fast"},
+    {"customer_id": "c-east", "region": "east", "default_contract_id": "ct-fast"}
+  ]
+}

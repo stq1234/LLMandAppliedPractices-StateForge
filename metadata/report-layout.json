@@ -1,0 +1,57 @@
+{
+  "document": "manuscript/StateForge_report.docx",
+  "pages": 73,
+  "renderer": "Microsoft Word 16.0 through an isolated invisible COM instance",
+  "visual_review": {
+    "pages_reviewed": 73,
+    "page_ranges": [
+      [
+        1,
+        24
+      ],
+      [
+        25,
+        48
+      ],
+      [
+        49,
+        73
+      ]
+    ],
+    "confirmed_unresolved_layout_defects": 0
+  },
+  "structure": {
+    "native_tables": 13,
+    "embedded_figures": 8,
+    "native_math_items": 113,
+    "native_footnotes": 42,
+    "bibliographic_references": 16
+  },
+  "native_footnote_check": "passed",
+  "tracked_changes": 0,
+  "unresolved_latex_delimiters": 0,
+  "core_metadata_normalized": true,
+  "visible_document_parts_unchanged_after_metadata_normalization": true,
+  "artifacts": [
+    {
+      "path": "manuscript/StateForge_report.docx",
+      "sha256": "e0c10c843163d160d6bf01a7818b85d848d3f75d961519987046de854369384e",
+      "bytes": 1533972
+    },
+    {
+      "path": "manuscript/StateForge_report.md",
+      "sha256": "28a7a6136b72e097b035bb246c7a328aa64ef371fb16b01072dd669d5b9ab4d5",
+      "bytes": 181451
+    },
+    {
+      "path": "analysis/study_summary.json",
+      "sha256": "d3d0a79021108378c7a5d45b681475e2746ed652ecfaddd9410e1408151d2a48",
+      "bytes": 104011
+    },
+    {
+      "path": "analysis/turns.json",
+      "sha256": "ef5aee86696473b854dee5541253d49737446f3d01af71dbfb5a5f3ac8b63931",
+      "bytes": 786889
+    }
+  ]
+}

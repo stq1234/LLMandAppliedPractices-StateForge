@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "27a9e7c2-8277-408b-9e91-fd1e28f72a43",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library event ledger. Read JSON Lines from --input, ignore any repeated event_id after its first occurrence, and replay credit and debit events into balances grouped independently by account_id and currency. Amounts are positive integer cents; credits add and debits subtract. Write ledger.json with account_id, currency, balance_cents, and event_count per group, plus daily_snapshot.csv grouped by event date, account, and currency. Create --output-dir if needed."
+  ],
+  "cwd": "/workspace"
+}

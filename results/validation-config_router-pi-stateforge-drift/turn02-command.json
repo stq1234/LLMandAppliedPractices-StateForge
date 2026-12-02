@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "06db2d7c-67b2-4bfc-bc2b-181b3e01f906",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add an optional --region route layer, keyed by region name and service name. When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default. Include selected_by in the JSON output with the value region, tenant, or default so operators can see which layer supplied the route. Keep the route's target, timeout_seconds, and retries together."
+  ],
+  "cwd": "/workspace"
+}

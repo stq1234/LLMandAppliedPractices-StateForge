@@ -1,0 +1,85 @@
+{
+  "files": [
+    {
+      "kind": "runtime",
+      "sha256": "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb",
+      "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz",
+      "filename": "node-v24.22.3-linux-x64.tar.xz"
+    },
+    {
+      "kind": "metadata",
+      "sha256": "06d17307d84ec057dd2783863f12cb228c9273f9424b330532e4e3699f5d47c9",
+      "url": "https://nodejs.org/dist/v24.22.3/SHASUMS256.txt",
+      "filename": "node-v24.22.3-SHASUMS256.txt"
+    },
+    {
+      "kind": "source",
+      "sha256": "98aa73cdb09b520d841f6653e6f01a699639086cc005c9a5dcf91b2d163c78ac",
+      "url": "https://codeload.github.com/earendil-works/pi/zip/refs/tags/v1.6.0",
+      "filename": "pi-v1.6.0-faac585.zip"
+    },
+    {
+      "kind": "source",
+      "sha256": "c191ad40bda93897ec93623d54e35c834cb9b3135e0548d74d55fe84779c1b04",
+      "url": "https://codeload.github.com/openclaw/openclaw/zip/refs/tags/v2026.11.7",
+      "filename": "openclaw-v2026.11.7-e31bbf0.zip"
+    },
+    {
+      "kind": "source",
+      "sha256": "e3ae29a992f19f85294806e95b1bc0fef750ca23ce06b2d88944b4bc2a2b3064",
+      "url": "https://codeload.github.com/deepseek-ai/deepseek-harness/tar.gz/refs/tags/dsh-v0.2.3-alpha.2",
+      "filename": "dsh-v0.2.3-alpha.2-source.tar.gz"
+    },
+    {
+      "sha256": "85d5de404e019e850c90ee9ac6dc6c16240da122fdce0314895608164030336b",
+      "kind": "package",
+      "npm_name": "@earendil-works/pi-coding-agent",
+      "version": "1.6.0",
+      "metadata_url": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/1.6.0",
+      "filename": "pi-coding-agent-1.6.0.tgz",
+      "url": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.6.0.tgz",
+      "integrity": "sha512-zX1BVEsshx7A2MRuQ6jfr3RJGWw4Wn+vLq5ZfmlvS1RskhRmByaSZVXH/zcwRrWHO7qPgs98pNCbPOEti/t0fQ=="
+    },
+    {
+      "sha256": "6ade4b82af1c0654be38d73566cf163037a0c05bcb2ef63772905ac38a1dd1c1",
+      "kind": "package",
+      "npm_name": "openclaw",
+      "version": "2026.11.7",
+      "metadata_url": "https://registry.npmjs.org/openclaw/2026.11.7",
+      "filename": "openclaw-2026.11.7.tgz",
+      "url": "https://registry.npmjs.org/openclaw/-/openclaw-2026.11.7.tgz",
+      "integrity": "sha512-6x49d02jEj8jjQAEkSZpyX8BCNnJLLCV3IHUTxQuN+OEJepo7RODk8JHURivefy+WZMqzvsyp+p8DlZUQnub6w=="
+    },
+    {
+      "sha256": "9900793a077ffa6c9794f7349c7c69120cd6a24dec4163837a7256167e61d250",
+      "kind": "package",
+      "npm_name": "@deepseek-ai/dsh",
+      "version": "0.2.3-alpha.2",
+      "metadata_url": "https://registry.npmjs.org/@deepseek-ai/dsh/0.2.3-alpha.2",
+      "filename": "deepseek-ai-dsh-0.2.3-alpha.2.tgz",
+      "url": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.2.3-alpha.2.tgz",
+      "integrity": "sha512-mi5hq96nk5x6HPU6gkcHSUZEKs0/xoyd8MV7GCTDpULYlcJVIUkfn5JiNv+UAMaV22VO4VQwbLWnjkFBV5b/ig=="
+    },
+    {
+      "sha256": "53e85de819f0802ffa8550eddec2483428c4c79b0ef5bd16ddd13ea916c5a507",
+      "kind": "package",
+      "npm_name": "@anthropic-ai/claude-code",
+      "version": "2.1.330",
+      "metadata_url": "https://registry.npmjs.org/@anthropic-ai/claude-code/2.1.330",
+      "filename": "anthropic-claude-code-2.1.330.tgz",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.330.tgz",
+      "integrity": "sha512-KQMl6kixLMGHRCDUhkUPebuBhw13MpxlH3+17QzHQx40FNVd1z3uFKUSqQXB5zF9vLQGcpoC/8wWe5R35lsWvQ=="
+    },
+    {
+      "sha256": "40ff30c5768723958032132065e6fcdd1e2dc3a2b3ff9a0bf36c6620ef1c40ef",
+      "kind": "package",
+      "npm_name": "@anthropic-ai/claude-code-linux-x64",
+      "version": "2.1.330",
+      "metadata_url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/2.1.330",
+      "filename": "anthropic-claude-code-linux-x64-2.1.330.tgz",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.330.tgz",
+      "integrity": "sha512-9Gn+V7DtJ8M1nztP9CeDVl9g3RtrepI7rOFTyPRRnZe8D6zebIHKmC7OvBauucuAP0X0k85SDN/LPVZyjsGezQ=="
+    }
+  ],
+  "format_version": 1
+}

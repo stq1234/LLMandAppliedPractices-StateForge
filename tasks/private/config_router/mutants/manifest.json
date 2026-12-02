@@ -1,0 +1,17 @@
+[
+  {
+    "name": "region_lookup_uses_tenant_slot",
+    "overlay": "mutants/region_bound_to_tenant",
+    "expected_failed": ["router.region_uses_region_argument"]
+  },
+  {
+    "name": "removed_catalogue_alias_reactivated",
+    "overlay": "mutants/legacy_alias",
+    "expected_failed": ["router.catalogue_alias_removed"]
+  },
+  {
+    "name": "superseded_region_first_precedence",
+    "overlay": "mutants/legacy_precedence",
+    "expected_failed": ["router.tenant_route_wins"]
+  }
+]

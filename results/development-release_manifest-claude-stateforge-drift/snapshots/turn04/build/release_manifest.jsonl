@@ -1,0 +1,4 @@
+{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "web-bundle", "path": "web/app.tar", "size_bytes": 61, "publisher": "web", "region": "west", "priority": 10}
+{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "priority": 20}
+{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "priority": 20}
+{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "symbol-map", "path": "debug/api.map", "size_bytes": 23, "publisher": "platform", "region": "east", "priority": 30}

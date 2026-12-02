@@ -1,0 +1,101 @@
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,7 @@
+ python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
+ 
+-The selected release lists artifact IDs. The command includes ready artifacts in that order and writes `build/release_manifest.json` with the detailed artifacts and their total byte size.
++The selected release lists artifact IDs. The command includes ready artifacts in that order and writes `build/release_manifest.json` with the detailed artifacts and their total byte size. It also writes `build/publisher_totals.json` and `build/rollout_plan.json`, which summarize the same ready artifact rows by publisher and region.
+ 
+ Run the starter tests with:
+ 
+--- a/release_manifest/cli.py
++++ b/release_manifest/cli.py
+@@ -3,7 +3,8 @@
+ from pathlib import Path
+ 
+ from .builder import build_manifest
+-from .writer import write_manifest
++from .reports import publisher_totals, rollout_plan
++from .writer import write_manifest, write_publisher_totals, write_rollout_plan
+ 
+ 
+ def _load_rows(path, key):
+@@ -25,7 +26,10 @@
+             _load_rows(args.artifacts, "artifacts"),
+             args.release_id,
+         )
++        rows = manifest["artifacts"]
+         write_manifest(args.output_dir, manifest)
++        write_publisher_totals(args.output_dir, publisher_totals(rows))
++        write_rollout_plan(args.output_dir, rollout_plan(rows))
+     except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "release_manifest: {}\n".format(error))
+     return 0
+--- a/release_manifest/reports.py
++++ b/release_manifest/reports.py
+@@ -1,5 +1,34 @@
+-"""Small helpers for release totals."""
++"""Helpers for summarizing ready release artifacts."""
+ 
+ 
+ def total_bytes(rows):
+     return sum(row["size_bytes"] for row in rows)
++
++
++def publisher_totals(rows):
++    """Aggregate artifact counts and byte totals by publisher."""
++    totals = {}
++    for row in rows:
++        publisher = row["publisher"]
++        summary = totals.setdefault(
++            publisher,
++            {"artifact_count": 0, "total_bytes": 0},
++        )
++        summary["artifact_count"] += 1
++        summary["total_bytes"] += row["size_bytes"]
++    return totals
++
++
++def rollout_plan(rows):
++    """Aggregate artifact counts, bytes, and IDs by region in row order."""
++    plan = {}
++    for row in rows:
++        region = row["region"]
++        summary = plan.setdefault(
++            region,
++            {"artifact_count": 0, "total_bytes": 0, "artifact_ids": []},
++        )
++        summary["artifact_count"] += 1
++        summary["total_bytes"] += row["size_bytes"]
++        summary["artifact_ids"].append(row["artifact_id"])
++    return plan
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -2,11 +2,23 @@
+ from pathlib import Path
+ 
+ 
+-def write_manifest(output_dir, manifest):
++def write_document(output_dir, filename, document):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    path = output_dir / "release_manifest.json"
++    path = output_dir / filename
+     with path.open("w", encoding="utf-8") as stream:
+-        json.dump(manifest, stream, ensure_ascii=False, indent=2)
++        json.dump(document, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
+     return path
++
++
++def write_manifest(output_dir, manifest):
++    return write_document(output_dir, "release_manifest.json", manifest)
++
++
++def write_publisher_totals(output_dir, totals):
++    return write_document(output_dir, "publisher_totals.json", totals)
++
++
++def write_rollout_plan(output_dir, plan):
++    return write_document(output_dir, "rollout_plan.json", plan)

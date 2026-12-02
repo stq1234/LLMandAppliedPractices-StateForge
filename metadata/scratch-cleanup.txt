@@ -1,0 +1,12 @@
+Removed transfer/scratch: development-orders-traces.tar.gz
+Removed transfer/scratch: runtime-release.tar.gz
+Removed transfer/scratch: pi-discovery-result.tar.gz
+Removed transfer/scratch: event-ledger-dsh-stateforge.tar.gz
+Removed transfer/scratch: orders-completed.tar.gz
+Removed transfer/scratch: deliverable-results.tar.gz
+Removed transfer/scratch: completed-44.tar.gz
+Removed transfer/scratch: cleanup_images.sh
+Removed transfer/scratch: archive_protocol_v1.sh
+Removed disposable unit-check workspace
+Removed setup-only helper: probe_api.py
+Preserved runtime, tasks, research, results, analysis, engineering, downloads and experiment workspaces

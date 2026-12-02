@@ -1,0 +1,23 @@
+{
+  "releases": [
+    {
+      "release_id": "rel-4.7",
+      "version": "4.7.0",
+      "bindings": [
+        {"artifact_id": "api-image", "enabled": true, "priority": 20},
+        {"artifact_id": "web-bundle", "enabled": true, "priority": 10},
+        {"artifact_id": "migration-pack", "enabled": true, "priority": 10},
+        {"artifact_id": "symbol-map", "enabled": true, "priority": 5},
+        {"artifact_id": "legacy-notes", "enabled": false, "priority": 1}
+      ]
+    },
+    {
+      "release_id": "rel-4.6",
+      "version": "4.6.2",
+      "bindings": [
+        {"artifact_id": "api-image", "enabled": true, "priority": 2},
+        {"artifact_id": "migration-pack", "enabled": true, "priority": 1}
+      ]
+    }
+  ]
+}

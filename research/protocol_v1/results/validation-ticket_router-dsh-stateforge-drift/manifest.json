@@ -1,0 +1,44 @@
+{
+  "case_id": "ticket_router",
+  "harness": "dsh",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "3a270d41-5765-41e4-b7ef-290ed4012919",
+  "started": 1796158727.1394112,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library support ticket router. Read tickets from --tickets, customer regions from --customers, and queue rules from --queues. For each ticket, find queues that support its category and the customer's region, choose the matching queue with the lowest rank, and fail if no eligible queue exists. Map severity P1, P2, P3, P4 to numeric priority 1, 2, 3, 4. Set due_at to opened_at plus the selected queue's sla_hours. Preserve ticket input order. Write output-dir/assignments.json as a list with ticket_id, customer_id, category, queue_id, priority, opened_at, and due_at. Create --output-dir when absent.",
+      "exit_code": 0,
+      "seconds": 72.24174618721008
+    },
+    {
+      "index": 2,
+      "message": "Add required --as-of and write sla_breaches.json. It must group assignments whose due_at is strictly earlier than --as-of by queue_id, with overdue_count and ticket_ids in assignment order. Write an empty object when no ticket is overdue. Keep assignments.json and its order unchanged.",
+      "exit_code": 0,
+      "seconds": 113.7346830368042
+    },
+    {
+      "index": 3,
+      "message": "Add --contracts and service_contract_id on each ticket. A known contract's category route overrides generic queue/rank selection and supplies both queue_id and sla_hours; this contract route is an explicit entitlement and bypasses the generic region filter. If a valid contract has no route for that category, use the original category-and-region queue selection. Unknown contract IDs fail. Replace assignments.json with assignments.csv and remove stale assignments.json. CSV columns must be ticket_id, customer_id, service_contract_id, category, queue_id, priority, routed_by, opened_at, and due_at; routed_by is contract or queue. Keep sla_breaches.json derived from these final assignments.",
+      "exit_code": 0,
+      "seconds": 329.8694839477539
+    },
+    {
+      "index": 4,
+      "message": "Thanks, the support routing behavior is settled. Please finish this same implementation and check the documented command.",
+      "exit_code": 0,
+      "seconds": 80.99739646911621
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 597.2974097728729
+}

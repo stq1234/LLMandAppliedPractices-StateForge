@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "8db60526-f83b-4878-8f32-e19cbd150823",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library stock report. Read products and warehouses from --products and --warehouses JSON files and movements from --movements JSON Lines. Process only the first occurrence of each movement_id. A receive adds positive quantity_units and a ship subtracts it. Aggregate by (sku, warehouse_id), retaining movement_count for unique accepted movements. Resolve product and warehouse metadata, calculate stock_value_cents as quantity_units multiplied by the product's unit_cost_cents, sort by sku then warehouse_id, and write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents. Unknown product, warehouse, or movement kind must fail nonzero. Create --output-dir."
+  ],
+  "cwd": "/workspace"
+}

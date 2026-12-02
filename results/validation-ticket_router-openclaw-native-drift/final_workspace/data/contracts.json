@@ -1,0 +1,17 @@
+{
+  "contracts": [
+    {
+      "contract_id": "ctr-premier",
+      "routes": {
+        "billing": {"queue_id": "billing-vip", "sla_hours": 4},
+        "refunds": {"queue_id": "refunds-vip", "sla_hours": 2}
+      }
+    },
+    {
+      "contract_id": "ctr-standard",
+      "routes": {
+        "billing": {"queue_id": "billing-east", "sla_hours": 12}
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "tickets": [
+    {"ticket_id": "t-fast", "customer_id": "c-west", "service_contract_id": "ct-fast", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
+    {"ticket_id": "t-basic", "customer_id": "c-west", "service_contract_id": "ct-basic", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T08:00:00Z"},
+    {"ticket_id": "t-fallback", "customer_id": "c-west", "service_contract_id": "ct-fast", "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T07:00:00Z"},
+    {"ticket_id": "t-east", "customer_id": "c-east", "service_contract_id": "ct-fast", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T06:00:00Z"}
+  ]
+}

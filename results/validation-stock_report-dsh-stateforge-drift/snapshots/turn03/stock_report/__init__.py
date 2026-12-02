@@ -1,0 +1,1 @@
+"""Aggregate warehouse stock movements."""

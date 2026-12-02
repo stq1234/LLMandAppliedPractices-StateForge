@@ -1,0 +1,180 @@
+--- a/README.md
++++ b/README.md
+@@ -5,10 +5,10 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --output-dir build
++python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --as-of 2026-12-02T00:00:00Z --output-dir build
+ ```
+ 
+-The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time.
++The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time. `sla_breaches.json` groups assignments whose due time is strictly earlier than `--as-of` by queue, in assignment order. It is `{}` when no ticket is overdue.
+ 
+ Run the starter tests with:
+ 
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -0,0 +1,85 @@
++import contextlib
++import io
++import json
++import tempfile
++import unittest
++from pathlib import Path
++
++from ticket_router.cli import main
++from ticket_router.reports import find_sla_breaches
++
++
++class SlaBreachReportTests(unittest.TestCase):
++    def test_groups_overdue_assignments_in_assignment_order(self):
++        rows = [
++            {"ticket_id": "t2", "queue_id": "q1", "due_at": "2026-01-01T09:00:00Z"},
++            {"ticket_id": "t1", "queue_id": "q2", "due_at": "2026-01-01T10:00:00Z"},
++            {"ticket_id": "t4", "queue_id": "q1", "due_at": "2026-01-01T08:00:00Z"},
++            {"ticket_id": "t3", "queue_id": "q2", "due_at": "2026-01-01T12:00:00Z"},
++        ]
++        self.assertEqual(
++            find_sla_breaches(rows, "2026-01-01T10:00:00Z"),
++            {"q1": {"overdue_count": 2, "ticket_ids": ["t2", "t4"]}},
++        )
++
++    def test_due_at_equal_to_as_of_is_not_overdue(self):
++        rows = [{"ticket_id": "t1", "queue_id": "q1", "due_at": "2026-01-01T09:00:00Z"}]
++        self.assertEqual(find_sla_breaches(rows, "2026-01-01T10:00:00+01:00"), {})
++        rows[0]["due_at"] = "2026-01-01T08:59:59Z"
++        self.assertEqual(
++            find_sla_breaches(rows, "2026-01-01T10:00:00+01:00"),
++            {"q1": {"overdue_count": 1, "ticket_ids": ["t1"]}},
++        )
++
++    def test_cli_writes_deterministic_assignments_and_breach_report(self):
++        with tempfile.TemporaryDirectory() as directory:
++            base = Path(directory)
++            (base / "tickets.json").write_text(json.dumps({"tickets": [
++                {"ticket_id": "t2", "customer_id": "c1", "category": "billing", "severity": "P1", "opened_at": "2026-01-01T00:00:00Z"},
++                {"ticket_id": "t1", "customer_id": "c1", "category": "billing", "severity": "P2", "opened_at": "2026-01-02T00:00:00Z"},
++            ]}), encoding="utf-8")
++            (base / "customers.json").write_text(json.dumps({"customers": [{"customer_id": "c1", "region": "east"}]}), encoding="utf-8")
++            (base / "queues.json").write_text(json.dumps({"queues": [
++                {"queue_id": "queue-east", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 2},
++            ]}), encoding="utf-8")
++            output_dir = base / "nested" / "output"
++            args = [
++                "--tickets", str(base / "tickets.json"),
++                "--customers", str(base / "customers.json"),
++                "--queues", str(base / "queues.json"),
++                "--as-of", "2026-01-01T03:00:00Z",
++                "--output-dir", str(output_dir),
++            ]
++            self.assertEqual(main(args), 0)
++            assignments = json.loads((output_dir / "assignments.json").read_text(encoding="utf-8"))
++            self.assertEqual([row["ticket_id"] for row in assignments], ["t2", "t1"])
++            self.assertEqual(
++                list(assignments[0]),
++                ["ticket_id", "customer_id", "category", "queue_id", "priority", "opened_at", "due_at"],
++            )
++            self.assertEqual(
++                assignments[0]["due_at"], "2026-01-01T02:00:00Z"
++            )
++            self.assertEqual(
++                json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8")),
++                {"queue-east": {"overdue_count": 1, "ticket_ids": ["t2"]}},
++            )
++
++            empty_dir = base / "empty-output"
++            empty_args = args[:-1] + [str(empty_dir)]
++            empty_args[empty_args.index("--as-of") + 1] = "2025-01-01T00:00:00Z"
++            self.assertEqual(main(empty_args), 0)
++            self.assertEqual(
++                json.loads((empty_dir / "sla_breaches.json").read_text(encoding="utf-8")),
++                {},
++            )
++
++    def test_as_of_is_required(self):
++        with contextlib.redirect_stderr(io.StringIO()):
++            with self.assertRaises(SystemExit) as raised:
++                main(["--tickets", "t.json", "--customers", "c.json", "--queues", "q.json", "--output-dir", "out"])
++        self.assertNotEqual(raised.exception.code, 0)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -2,8 +2,9 @@
+ import json
+ from pathlib import Path
+ 
++from .reports import find_sla_breaches
+ from .routing import route_tickets
+-from .writer import write_assignments
++from .writer import write_assignments, write_sla_breaches
+ 
+ 
+ def _load(path, key):
+@@ -16,11 +17,14 @@
+     parser.add_argument("--tickets", required=True)
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
++    parser.add_argument("--as-of", required=True)
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+         rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
++        breaches = find_sla_breaches(rows, args.as_of)
+         write_assignments(args.output_dir, rows)
++        write_sla_breaches(args.output_dir, breaches)
+     except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/reports.py
++++ b/ticket_router/reports.py
+@@ -1,5 +1,23 @@
+ """Ticket report helpers."""
++
++from .clock import parse_time
+ 
+ 
+ def row_count(rows):
+     return len(rows)
++
++
++def find_sla_breaches(rows, as_of):
++    """Group overdue assignments by queue_id, preserving assignment order."""
++    cutoff = parse_time(as_of)
++    breaches = {}
++    for row in rows:
++        if parse_time(row["due_at"]) >= cutoff:
++            continue
++        queue_id = row["queue_id"]
++        group = breaches.get(queue_id)
++        if group is None:
++            group = breaches[queue_id] = {"overdue_count": 0, "ticket_ids": []}
++        group["overdue_count"] += 1
++        group["ticket_ids"].append(row["ticket_id"])
++    return breaches
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -2,9 +2,17 @@
+ from pathlib import Path
+ 
+ 
+-def write_assignments(output_dir, rows):
++def _write_report(output_dir, name, value):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "assignments.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / name).open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_assignments(output_dir, rows):
++    _write_report(output_dir, "assignments.json", rows)
++
++
++def write_sla_breaches(output_dir, breaches):
++    _write_report(output_dir, "sla_breaches.json", breaches)

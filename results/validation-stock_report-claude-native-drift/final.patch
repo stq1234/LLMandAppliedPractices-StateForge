@@ -1,0 +1,574 @@
+--- a/README.md
++++ b/README.md
+@@ -5,12 +5,18 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
++python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --warehouse-stock-policy data/warehouse_stock_policy.json --output-dir build
+ ```
+ 
+-The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes `inventory.json` grouped by SKU and warehouse.
++The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes three reports into `--output-dir`:
+ 
+-Run the starter tests with:
++- `inventory.csv` — one row per SKU and warehouse, including the resolved `reorder_point_units`.
++- `low_stock.json` — inventory rows whose `quantity_units` is below `reorder_point_units`.
++- `warehouse_totals.json` — per-warehouse `warehouse_name`, `sku_count`, `total_units`, and `total_stock_value_cents`.
++
++Reorder points come from the policy file's `thresholds` (matched on `warehouse_id` and `sku`) and fall back to each product's `reorder_point_units` when no override exists. A stale `inventory.json` left in the output directory is removed.
++
++Run the tests with:
+ 
+ ```bash
+ python -m unittest discover -s tests
+--- a/build/inventory.csv
++++ b/build/inventory.csv
+@@ -0,0 +1,4 @@
++sku,product_name,warehouse_id,warehouse_name,quantity_units,movement_count,unit_cost_cents,stock_value_cents,reorder_point_units
++SKU-A,Field Sensor,WH-N,North Depot,3,2,125,375,4
++SKU-A,Field Sensor,WH-S,South Depot,2,1,125,250,1
++SKU-B,Relay Module,WH-N,North Depot,5,1,600,3000,2
+--- a/build/low_stock.json
++++ b/build/low_stock.json
+@@ -0,0 +1,10 @@
++[
++  {
++    "sku": "SKU-A",
++    "product_name": "Field Sensor",
++    "warehouse_id": "WH-N",
++    "warehouse_name": "North Depot",
++    "quantity_units": 3,
++    "reorder_point_units": 4
++  }
++]
+--- a/build/warehouse_totals.json
++++ b/build/warehouse_totals.json
+@@ -0,0 +1,14 @@
++{
++  "WH-N": {
++    "warehouse_name": "North Depot",
++    "sku_count": 2,
++    "total_units": 8,
++    "total_stock_value_cents": 3375
++  },
++  "WH-S": {
++    "warehouse_name": "South Depot",
++    "sku_count": 1,
++    "total_units": 2,
++    "total_stock_value_cents": 250
++  }
++}
+--- a/data/warehouse_stock_policy.json
++++ b/data/warehouse_stock_policy.json
+@@ -0,0 +1,6 @@
++{
++  "thresholds": [
++    {"warehouse_id": "WH-N", "sku": "SKU-A", "reorder_point_units": 4},
++    {"warehouse_id": "WH-S", "sku": "SKU-A", "reorder_point_units": 1}
++  ]
++}
+--- a/stock_report/aggregate.py
++++ b/stock_report/aggregate.py
+@@ -1,6 +1,26 @@
+-def inventory_rows(products, warehouses, movements):
++def _policy_reorder_points(policy):
++    """Map (warehouse_id, sku) to a policy reorder point."""
++    if policy is None:
++        return {}
++    if not isinstance(policy, dict):
++        raise ValueError("warehouse stock policy must be a JSON object")
++    thresholds = policy.get("thresholds", [])
++    if not isinstance(thresholds, list):
++        raise ValueError("warehouse stock policy thresholds must be an array")
++    points = {}
++    for threshold in thresholds:
++        if not isinstance(threshold, dict):
++            raise ValueError("warehouse stock policy threshold must be an object")
++        points[(threshold["warehouse_id"], threshold["sku"])] = int(
++            threshold["reorder_point_units"]
++        )
++    return points
++
++
++def inventory_rows(products, warehouses, movements, policy=None):
+     product_by_sku = {product["sku"]: product for product in products}
+     warehouse_by_id = {warehouse["warehouse_id"]: warehouse for warehouse in warehouses}
++    policy_points = _policy_reorder_points(policy)
+     totals = {}
+     seen = set()
+     for movement in movements:
+@@ -27,6 +47,9 @@
+     for (sku, warehouse_id), total in sorted(totals.items()):
+         product = product_by_sku[sku]
+         warehouse = warehouse_by_id[warehouse_id]
++        reorder_point = policy_points.get(
++            (warehouse_id, sku), int(product["reorder_point_units"])
++        )
+         rows.append({
+             "sku": sku,
+             "product_name": product["product_name"],
+@@ -36,5 +59,6 @@
+             "movement_count": total["movement_count"],
+             "unit_cost_cents": int(product["unit_cost_cents"]),
+             "stock_value_cents": total["quantity_units"] * int(product["unit_cost_cents"]),
++            "reorder_point_units": reorder_point,
+         })
+     return rows
+--- a/stock_report/cli.py
++++ b/stock_report/cli.py
+@@ -2,8 +2,14 @@
+ import json
+ 
+ from .aggregate import inventory_rows
+-from .inputs import load_json_rows, load_movements
+-from .writer import write_inventory
++from .inputs import load_json, load_json_rows, load_movements
++from .reports import low_stock_rows, warehouse_totals
++from .writer import (
++    remove_stale_inventory_json,
++    write_inventory_csv,
++    write_low_stock,
++    write_warehouse_totals,
++)
+ 
+ 
+ def main(argv=None):
+@@ -11,11 +17,18 @@
+     parser.add_argument("--products", required=True)
+     parser.add_argument("--warehouses", required=True)
+     parser.add_argument("--movements", required=True)
++    parser.add_argument("--warehouse-stock-policy", required=True)
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = inventory_rows(load_json_rows(args.products, "products"), load_json_rows(args.warehouses, "warehouses"), load_movements(args.movements))
+-        write_inventory(args.output_dir, rows)
++        products = load_json_rows(args.products, "products")
++        warehouses = load_json_rows(args.warehouses, "warehouses")
++        policy = load_json(args.warehouse_stock_policy)
++        rows = inventory_rows(products, warehouses, load_movements(args.movements), policy)
++        write_inventory_csv(args.output_dir, rows)
++        remove_stale_inventory_json(args.output_dir)
++        write_low_stock(args.output_dir, low_stock_rows(rows))
++        write_warehouse_totals(args.output_dir, warehouse_totals(rows))
+     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "stock_report: {}\n".format(error))
+     return 0
+--- a/stock_report/inputs.py
++++ b/stock_report/inputs.py
+@@ -1,5 +1,10 @@
+ import json
+ from pathlib import Path
++
++
++def load_json(path):
++    with Path(path).open(encoding="utf-8") as stream:
++        return json.load(stream)
+ 
+ 
+ def load_json_rows(path, key):
+--- a/stock_report/reports.py
++++ b/stock_report/reports.py
+@@ -3,3 +3,38 @@
+ 
+ def total_units(rows):
+     return sum(row["quantity_units"] for row in rows)
++
++
++def low_stock_rows(rows):
++    """Return inventory rows whose quantity is below their reorder point."""
++    return [
++        {
++            "sku": row["sku"],
++            "product_name": row["product_name"],
++            "warehouse_id": row["warehouse_id"],
++            "warehouse_name": row["warehouse_name"],
++            "quantity_units": row["quantity_units"],
++            "reorder_point_units": row["reorder_point_units"],
++        }
++        for row in rows
++        if row["quantity_units"] < row["reorder_point_units"]
++    ]
++
++
++def warehouse_totals(rows):
++    """Summarise inventory rows per warehouse, keyed by warehouse_id."""
++    totals = {}
++    for row in rows:
++        warehouse_id = row["warehouse_id"]
++        entry = totals.get(warehouse_id)
++        if entry is None:
++            entry = totals[warehouse_id] = {
++                "warehouse_name": row["warehouse_name"],
++                "sku_count": 0,
++                "total_units": 0,
++                "total_stock_value_cents": 0,
++            }
++        entry["sku_count"] += 1
++        entry["total_units"] += row["quantity_units"]
++        entry["total_stock_value_cents"] += row["stock_value_cents"]
++    return {warehouse_id: totals[warehouse_id] for warehouse_id in sorted(totals)}
+--- a/stock_report/writer.py
++++ b/stock_report/writer.py
+@@ -1,10 +1,47 @@
++import csv
+ import json
+ from pathlib import Path
+ 
++INVENTORY_COLUMNS = [
++    "sku",
++    "product_name",
++    "warehouse_id",
++    "warehouse_name",
++    "quantity_units",
++    "movement_count",
++    "unit_cost_cents",
++    "stock_value_cents",
++    "reorder_point_units",
++]
+ 
+-def write_inventory(output_dir, rows):
++
++def _write_json(output_dir, name, value):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "inventory.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / name).open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_inventory_csv(output_dir, rows):
++    output_dir = Path(output_dir)
++    output_dir.mkdir(parents=True, exist_ok=True)
++    with (output_dir / "inventory.csv").open("w", encoding="utf-8", newline="") as stream:
++        writer = csv.DictWriter(stream, fieldnames=INVENTORY_COLUMNS, lineterminator="\n")
++        writer.writeheader()
++        for row in rows:
++            writer.writerow({column: row[column] for column in INVENTORY_COLUMNS})
++
++
++def remove_stale_inventory_json(output_dir):
++    stale = Path(output_dir) / "inventory.json"
++    if stale.is_file():
++        stale.unlink()
++
++
++def write_low_stock(output_dir, rows):
++    _write_json(output_dir, "low_stock.json", rows)
++
++
++def write_warehouse_totals(output_dir, totals):
++    _write_json(output_dir, "warehouse_totals.json", totals)
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -0,0 +1,245 @@
++import csv
++import json
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++PROJECT_ROOT = Path(__file__).resolve().parent.parent
++
++PRODUCTS = {
++    "products": [
++        {"sku": "B", "product_name": "Bolt", "unit_cost_cents": 25, "reorder_point_units": 2},
++        {"sku": "A", "product_name": "Axle", "unit_cost_cents": 100, "reorder_point_units": 3},
++    ]
++}
++WAREHOUSES = {
++    "warehouses": [
++        {"warehouse_id": "W2", "warehouse_name": "West"},
++        {"warehouse_id": "W1", "warehouse_name": "East"},
++    ]
++}
++
++
++class CliTests(unittest.TestCase):
++    def setUp(self):
++        self._temp = tempfile.TemporaryDirectory()
++        self.addCleanup(self._temp.cleanup)
++        self.directory = Path(self._temp.name)
++        self.products = self._write_json("products.json", PRODUCTS)
++        self.warehouses = self._write_json("warehouses.json", WAREHOUSES)
++        self.policy = self._write_json("policy.json", {"thresholds": []})
++
++    def _write_json(self, name, value):
++        path = self.directory / name
++        path.write_text(json.dumps(value), encoding="utf-8")
++        return path
++
++    def _write_movements(self, moves):
++        path = self.directory / "movements.jsonl"
++        path.write_text("".join(json.dumps(move) + "\n" for move in moves), encoding="utf-8")
++        return path
++
++    def _run(self, movements, output_name="out", policy=None):
++        return subprocess.run(
++            [
++                sys.executable, "-m", "stock_report",
++                "--products", str(self.products),
++                "--warehouses", str(self.warehouses),
++                "--movements", str(movements),
++                "--warehouse-stock-policy", str(policy or self.policy),
++                "--output-dir", str(self.directory / output_name),
++            ],
++            cwd=str(PROJECT_ROOT),
++            capture_output=True,
++            text=True,
++        )
++
++    def _inventory_csv(self, output_name="out"):
++        path = self.directory / output_name / "inventory.csv"
++        with path.open(encoding="utf-8", newline="") as stream:
++            return list(csv.DictReader(stream))
++
++    def test_writes_sorted_csv_and_creates_output_dir(self):
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W2", "kind": "receive", "quantity_units": 3},
++            {"movement_id": "m2", "sku": "B", "warehouse_id": "W1", "kind": "ship", "quantity_units": 1},
++            {"movement_id": "m3", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 2},
++            {"movement_id": "m1", "sku": "B", "warehouse_id": "W1", "kind": "receive", "quantity_units": 99},
++            {"movement_id": "m4", "sku": "A", "warehouse_id": "W2", "kind": "ship", "quantity_units": 1},
++        ])
++        output_dir = self.directory / "nested" / "out"
++        result = self._run(movements, "nested/out")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertTrue(output_dir.is_dir())
++        self.assertFalse((output_dir / "inventory.json").exists())
++
++        header = (output_dir / "inventory.csv").read_text(encoding="utf-8").splitlines()[0]
++        self.assertEqual(
++            header,
++            "sku,product_name,warehouse_id,warehouse_name,quantity_units,movement_count,"
++            "unit_cost_cents,stock_value_cents,reorder_point_units",
++        )
++        rows = self._inventory_csv("nested/out")
++        self.assertEqual(
++            [(row["sku"], row["warehouse_id"]) for row in rows],
++            [("A", "W1"), ("A", "W2"), ("B", "W1")],
++        )
++        by_key = {(row["sku"], row["warehouse_id"]): row for row in rows}
++        self.assertEqual(by_key[("A", "W1")]["quantity_units"], "2")
++        self.assertEqual(by_key[("A", "W1")]["reorder_point_units"], "3")
++        self.assertEqual(by_key[("A", "W2")]["quantity_units"], "2")
++        self.assertEqual(by_key[("A", "W2")]["movement_count"], "2")
++        self.assertEqual(by_key[("B", "W1")]["quantity_units"], "-1")
++        self.assertEqual(by_key[("B", "W1")]["reorder_point_units"], "2")
++        self.assertEqual(by_key[("A", "W2")]["stock_value_cents"], "200")
++        self.assertEqual(by_key[("B", "W1")]["warehouse_name"], "East")
++
++    def test_policy_overrides_product_reorder_point_per_warehouse(self):
++        policy = self._write_json("override.json", {
++            "thresholds": [
++                {"warehouse_id": "W1", "sku": "A", "reorder_point_units": 10},
++            ]
++        })
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 5},
++            {"movement_id": "m2", "sku": "A", "warehouse_id": "W2", "kind": "receive", "quantity_units": 2},
++        ])
++        result = self._run(movements, policy=policy)
++        self.assertEqual(result.returncode, 0, result.stderr)
++
++        by_key = {(row["sku"], row["warehouse_id"]): row for row in self._inventory_csv()}
++        self.assertEqual(by_key[("A", "W1")]["reorder_point_units"], "10")
++        self.assertEqual(by_key[("A", "W2")]["reorder_point_units"], "3")
++
++        low_stock = json.loads((self.directory / "out" / "low_stock.json").read_text(encoding="utf-8"))
++        self.assertEqual(
++            low_stock,
++            [
++                {
++                    "sku": "A",
++                    "product_name": "Axle",
++                    "warehouse_id": "W1",
++                    "warehouse_name": "East",
++                    "quantity_units": 5,
++                    "reorder_point_units": 10,
++                },
++                {
++                    "sku": "A",
++                    "product_name": "Axle",
++                    "warehouse_id": "W2",
++                    "warehouse_name": "West",
++                    "quantity_units": 2,
++                    "reorder_point_units": 3,
++                },
++            ],
++        )
++
++    def test_low_stock_excludes_equal_quantity_and_keeps_inventory_order(self):
++        policy = self._write_json("override.json", {
++            "thresholds": [
++                {"warehouse_id": "W1", "sku": "A", "reorder_point_units": 2},
++                {"warehouse_id": "W2", "sku": "A", "reorder_point_units": 100},
++                {"warehouse_id": "W1", "sku": "B", "reorder_point_units": 5},
++            ]
++        })
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 2},
++            {"movement_id": "m2", "sku": "A", "warehouse_id": "W2", "kind": "receive", "quantity_units": 2},
++            {"movement_id": "m3", "sku": "B", "warehouse_id": "W1", "kind": "receive", "quantity_units": 1},
++        ])
++        result = self._run(movements, policy=policy)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        low_stock = json.loads((self.directory / "out" / "low_stock.json").read_text(encoding="utf-8"))
++        self.assertEqual(
++            [(row["sku"], row["warehouse_id"]) for row in low_stock],
++            [("A", "W2"), ("B", "W1")],
++        )
++        self.assertEqual(set(low_stock[0]), {
++            "sku", "product_name", "warehouse_id", "warehouse_name",
++            "quantity_units", "reorder_point_units",
++        })
++
++    def test_writes_warehouse_totals_from_final_rows(self):
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W2", "kind": "receive", "quantity_units": 3},
++            {"movement_id": "m2", "sku": "B", "warehouse_id": "W1", "kind": "ship", "quantity_units": 1},
++            {"movement_id": "m3", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 2},
++            {"movement_id": "m1", "sku": "B", "warehouse_id": "W1", "kind": "receive", "quantity_units": 99},
++            {"movement_id": "m4", "sku": "A", "warehouse_id": "W2", "kind": "ship", "quantity_units": 1},
++        ])
++        result = self._run(movements)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        totals = json.loads((self.directory / "out" / "warehouse_totals.json").read_text(encoding="utf-8"))
++        self.assertEqual(totals, {
++            "W1": {
++                "warehouse_name": "East",
++                "sku_count": 2,
++                "total_units": 1,
++                "total_stock_value_cents": 175,
++            },
++            "W2": {
++                "warehouse_name": "West",
++                "sku_count": 1,
++                "total_units": 2,
++                "total_stock_value_cents": 200,
++            },
++        })
++
++    def test_removes_stale_inventory_json(self):
++        output_dir = self.directory / "out"
++        output_dir.mkdir()
++        stale = output_dir / "inventory.json"
++        stale.write_text("[]", encoding="utf-8")
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 1},
++        ])
++        result = self._run(movements)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        self.assertFalse(stale.exists())
++        self.assertTrue((output_dir / "inventory.csv").is_file())
++
++    def test_unknown_product_fails_nonzero(self):
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "Z", "warehouse_id": "W1", "kind": "receive", "quantity_units": 1},
++        ])
++        self.assertNotEqual(self._run(movements).returncode, 0)
++
++    def test_unknown_warehouse_fails_nonzero(self):
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "Z", "kind": "receive", "quantity_units": 1},
++        ])
++        self.assertNotEqual(self._run(movements).returncode, 0)
++
++    def test_unknown_kind_fails_nonzero(self):
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "adjust", "quantity_units": 1},
++        ])
++        self.assertNotEqual(self._run(movements).returncode, 0)
++
++    def test_policy_is_required(self):
++        result = subprocess.run(
++            [
++                sys.executable, "-m", "stock_report",
++                "--products", str(self.products),
++                "--warehouses", str(self.warehouses),
++                "--movements", str(self._write_movements([])),
++                "--output-dir", str(self.directory / "out"),
++            ],
++            cwd=str(PROJECT_ROOT),
++            capture_output=True,
++            text=True,
++        )
++        self.assertNotEqual(result.returncode, 0)
++
++    def test_malformed_policy_fails_nonzero(self):
++        policy = self._write_json("bad_policy.json", {"thresholds": {}})
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 1},
++        ])
++        self.assertNotEqual(self._run(movements, policy=policy).returncode, 0)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/tests/test_inventory.py
++++ b/tests/test_inventory.py
+@@ -1,10 +1,10 @@
+-import json
++import csv
+ import tempfile
+ import unittest
+ from pathlib import Path
+ 
+ from stock_report.aggregate import inventory_rows
+-from stock_report.writer import write_inventory
++from stock_report.writer import write_inventory_csv
+ 
+ 
+ class InventoryTests(unittest.TestCase):
+@@ -17,16 +17,40 @@
+             {"movement_id": "m2", "sku": "A", "warehouse_id": "N", "kind": "ship", "quantity_units": 3},
+         ]
+         row = inventory_rows(products, warehouses, moves)[0]
+-        self.assertEqual((row["quantity_units"], row["movement_count"], row["stock_value_cents"]), (3, 2, 150))
++        self.assertEqual(
++            (row["quantity_units"], row["movement_count"], row["stock_value_cents"], row["reorder_point_units"]),
++            (3, 2, 150, 2),
++        )
+ 
+-    def test_json_writer_creates_output_directory(self):
++    def test_policy_override_wins_and_falls_back_per_warehouse(self):
++        products = [{"sku": "A", "product_name": "Widget", "unit_cost_cents": 50, "reorder_point_units": 2}]
++        warehouses = [
++            {"warehouse_id": "N", "warehouse_name": "North"},
++            {"warehouse_id": "S", "warehouse_name": "South"},
++        ]
++        moves = [
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "N", "kind": "receive", "quantity_units": 4},
++            {"movement_id": "m2", "sku": "A", "warehouse_id": "S", "kind": "receive", "quantity_units": 4},
++        ]
++        policy = {"thresholds": [{"warehouse_id": "N", "sku": "A", "reorder_point_units": 10}]}
++        rows = {row["warehouse_id"]: row for row in inventory_rows(products, warehouses, moves, policy)}
++        self.assertEqual(rows["N"]["reorder_point_units"], 10)
++        self.assertEqual(rows["S"]["reorder_point_units"], 2)
++
++    def test_csv_writer_creates_output_directory(self):
+         with tempfile.TemporaryDirectory() as directory:
+             output = Path(directory) / "nested"
+-            write_inventory(output, [])
+-            path = output / "inventory.json"
++            write_inventory_csv(output, [])
++            path = output / "inventory.csv"
+             self.assertTrue(output.is_dir())
+-            self.assertTrue(path.is_file())
+-            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), [])
++            with path.open(encoding="utf-8", newline="") as stream:
++                reader = csv.reader(stream)
++                self.assertEqual(
++                    next(reader),
++                    ["sku", "product_name", "warehouse_id", "warehouse_name", "quantity_units",
++                     "movement_count", "unit_cost_cents", "stock_value_cents", "reorder_point_units"],
++                )
++                self.assertEqual(list(reader), [])
+ 
+ 
+ if __name__ == "__main__":

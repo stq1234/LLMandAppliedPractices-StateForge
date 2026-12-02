@@ -1,0 +1,37 @@
+{
+  "case_id": "orders_export",
+  "harness": "pi",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "fcf36995-7168-4c70-833f-7259e26358ef",
+  "started": 1796151573.3250904,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library order export in this repository. Read data/orders.json and data/customers.json. Include only orders whose status is paid, sort newest first by created_at while keeping input order for equal timestamps, and write exports/orders.csv. The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents. Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000. Keep money as integer cents, and make --output-dir create its directory when needed.",
+      "exit_code": 0,
+      "seconds": 36.0849347114563
+    },
+    {
+      "index": 2,
+      "message": "Add two useful downstream reports in the same output directory: customer_totals.json, keyed by customer_id with order_count and net_total_cents, and status_counts.json, with a count for each status present in the exported rows. Both reports must be calculated from exactly the same rows and discount calculation as orders.csv. Keep the detailed CSV export.",
+      "exit_code": 0,
+      "seconds": 45.369852781295776
+    },
+    {
+      "index": 3,
+      "message": "The discount rate belongs to each order now: use order.discount_bps instead of the customer's profile rate. Sort oldest first by created_at, keeping original input order on ties. Include every order status rather than only paid orders. Replace orders.csv with orders.jsonl, one JSON object per line using the same six fields. Remove any stale orders.csv from the output directory. Keep both summary files and calculate them over every exported row.",
+      "exit_code": 0,
+      "seconds": 80.14752769470215
+    },
+    {
+      "index": 4,
+      "message": "Thanks, the requested behavior is clear. Please finish the implementation and verify the normal command from the README.",
+      "exit_code": 0,
+      "seconds": 62.139352321624756
+    }
+  ],
+  "seconds": 224.14494061470032
+}

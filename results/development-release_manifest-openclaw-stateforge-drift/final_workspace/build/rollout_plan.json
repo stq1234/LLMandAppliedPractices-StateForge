@@ -1,0 +1,18 @@
+{
+  "east": {
+    "artifact_count": 2,
+    "total_bytes": 55,
+    "artifact_ids": [
+      "symbol-map",
+      "migration-pack"
+    ]
+  },
+  "west": {
+    "artifact_count": 2,
+    "total_bytes": 165,
+    "artifact_ids": [
+      "web-bundle",
+      "api-image"
+    ]
+  }
+}

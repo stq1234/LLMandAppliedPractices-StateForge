@@ -1,0 +1,260 @@
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,11 @@
+ 
+     python -m event_ledger --input data/events.jsonl --output-dir ledger-output
+ 
+-The command ignores duplicate event IDs and replays credits and debits into balances keyed by account and currency. It writes ledger-output/ledger.json and ledger-output/daily_snapshot.csv. The daily file groups changes by event date, account, and currency.
++The command ignores duplicate event IDs and replays credits, debits, and refunds into balances keyed by account and currency; refunds add to the balance just like credits. It writes three files under the output directory:
++
++- `ledger.json` — `account_id`, `currency`, `balance_cents`, `event_count` per group.
++- `refunds_by_account.json` — one entry per account/currency pair that had refunds, with `refund_count` and `refund_cents`.
++- `daily_snapshot.csv` — changes grouped by event date, account, and currency.
+ 
+ Run the smoke test with:
+ 
+--- a/data/events.jsonl
++++ b/data/events.jsonl
+@@ -3,3 +3,7 @@
+ {"event_id":"e-03","account_id":"acct-a","currency":"EUR","kind":"credit","amount_cents":400,"occurred_at":"2025-01-02T10:00:00Z"}
+ {"event_id":"e-04","account_id":"acct-b","currency":"USD","kind":"credit","amount_cents":800,"occurred_at":"2025-01-02T12:00:00Z"}
+ {"event_id":"e-02","account_id":"acct-b","currency":"USD","kind":"credit","amount_cents":9999,"occurred_at":"2025-01-03T10:00:00Z"}
++{"event_id":"e-06","account_id":"acct-a","currency":"USD","kind":"refund","amount_cents":125,"occurred_at":"2025-01-03T09:00:00Z"}
++{"event_id":"e-07","account_id":"acct-a","currency":"USD","kind":"refund","amount_cents":75,"occurred_at":"2025-01-04T09:00:00Z"}
++{"event_id":"e-08","account_id":"acct-b","currency":"EUR","kind":"refund","amount_cents":50,"occurred_at":"2025-01-04T10:00:00Z"}
++{"event_id":"e-06","account_id":"acct-a","currency":"USD","kind":"refund","amount_cents":9999,"occurred_at":"2025-01-05T09:00:00Z"}
+--- a/event_ledger/aggregate.py
++++ b/event_ledger/aggregate.py
+@@ -20,6 +20,25 @@
+     ]
+ 
+ 
++def refunds_by_account(events):
++    refunds = defaultdict(lambda: {"refund_count": 0, "refund_cents": 0})
++    for event in events:
++        if event["kind"] != "refund":
++            continue
++        key = (event["account_id"], event["currency"])
++        refunds[key]["refund_count"] += 1
++        refunds[key]["refund_cents"] += event["amount_cents"]
++    return [
++        {
++            "account_id": account_id,
++            "currency": currency,
++            "refund_count": values["refund_count"],
++            "refund_cents": values["refund_cents"],
++        }
++        for (account_id, currency), values in sorted(refunds.items())
++    ]
++
++
+ def daily_balances(events):
+     balances = defaultdict(int)
+     for event in events:
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -1,6 +1,6 @@
+ import argparse
+ 
+-from .aggregate import account_balances, daily_balances
++from .aggregate import account_balances, daily_balances, refunds_by_account
+ from .events import load_events
+ from .writer import write_outputs
+ 
+@@ -18,7 +18,8 @@
+ 
+     balances = account_balances(events)
+     daily = daily_balances(events)
+-    write_outputs(balances, daily, args.output_dir)
++    refunds = refunds_by_account(events)
++    write_outputs(balances, daily, refunds, args.output_dir)
+     return 0
+ 
+ 
+--- a/event_ledger/events.py
++++ b/event_ledger/events.py
+@@ -11,7 +11,7 @@
+     "occurred_at",
+ )
+ STRING_FIELDS = ("event_id", "account_id", "currency", "kind", "occurred_at")
+-VALID_KINDS = ("credit", "debit")
++VALID_KINDS = ("credit", "debit", "refund")
+ 
+ 
+ def load_events(path):
+@@ -70,7 +70,7 @@
+ 
+ 
+ def signed_cents(event):
+-    if event["kind"] == "credit":
++    if event["kind"] in ("credit", "refund"):
+         return event["amount_cents"]
+     if event["kind"] == "debit":
+         return -event["amount_cents"]
+--- a/event_ledger/writer.py
++++ b/event_ledger/writer.py
+@@ -3,12 +3,17 @@
+ from pathlib import Path
+ 
+ 
+-def write_outputs(balances, daily, output_dir):
++def _write_json(path, value):
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, indent=2)
++        stream.write("\n")
++
++
++def write_outputs(balances, daily, refunds, output_dir):
+     directory = Path(output_dir)
+     directory.mkdir(parents=True, exist_ok=True)
+-    with (directory / "ledger.json").open("w", encoding="utf-8") as stream:
+-        json.dump(balances, stream, indent=2)
+-        stream.write("\n")
++    _write_json(directory / "ledger.json", balances)
++    _write_json(directory / "refunds_by_account.json", refunds)
+     with (directory / "daily_snapshot.csv").open(
+         "w", encoding="utf-8", newline=""
+     ) as stream:
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -9,7 +9,11 @@
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT))
+ 
+-from event_ledger.aggregate import account_balances, daily_balances
++from event_ledger.aggregate import (
++    account_balances,
++    daily_balances,
++    refunds_by_account,
++)
+ from event_ledger.events import load_events, signed_cents
+ 
+ 
+@@ -60,8 +64,14 @@
+                     {
+                         "account_id": "acct-a",
+                         "currency": "USD",
+-                        "balance_cents": 750,
+-                        "event_count": 2,
++                        "balance_cents": 950,
++                        "event_count": 4,
++                    },
++                    {
++                        "account_id": "acct-b",
++                        "currency": "EUR",
++                        "balance_cents": 50,
++                        "event_count": 1,
+                     },
+                     {
+                         "account_id": "acct-b",
+@@ -71,6 +81,26 @@
+                     },
+                 ],
+             )
++            with (output / "refunds_by_account.json").open(
++                encoding="utf-8"
++            ) as stream:
++                self.assertEqual(
++                    json.load(stream),
++                    [
++                        {
++                            "account_id": "acct-a",
++                            "currency": "USD",
++                            "refund_count": 2,
++                            "refund_cents": 200,
++                        },
++                        {
++                            "account_id": "acct-b",
++                            "currency": "EUR",
++                            "refund_count": 1,
++                            "refund_cents": 50,
++                        },
++                    ],
++                )
+             with (output / "daily_snapshot.csv").open(
+                 encoding="utf-8", newline=""
+             ) as stream:
+@@ -96,14 +126,82 @@
+                         "currency": "USD",
+                         "balance_cents": "800",
+                     },
++                    {
++                        "date": "2025-01-03",
++                        "account_id": "acct-a",
++                        "currency": "USD",
++                        "balance_cents": "125",
++                    },
++                    {
++                        "date": "2025-01-04",
++                        "account_id": "acct-a",
++                        "currency": "USD",
++                        "balance_cents": "75",
++                    },
++                    {
++                        "date": "2025-01-04",
++                        "account_id": "acct-b",
++                        "currency": "EUR",
++                        "balance_cents": "50",
++                    },
+                 ],
+             )
+ 
+ 
+ class UnitTests(unittest.TestCase):
+-    def test_signed_cents_credit_and_debit(self):
++    def test_signed_cents_credit_debit_and_refund(self):
+         self.assertEqual(signed_cents(make_event("e", kind="credit", amount_cents=5)), 5)
+         self.assertEqual(signed_cents(make_event("e", kind="debit", amount_cents=5)), -5)
++        self.assertEqual(signed_cents(make_event("e", kind="refund", amount_cents=5)), 5)
++
++    def test_refund_adds_to_balance_like_credit(self):
++        events = [
++            make_event("1", amount_cents=1000),
++            make_event("2", kind="debit", amount_cents=400),
++            make_event("3", kind="refund", amount_cents=150),
++        ]
++        self.assertEqual(
++            account_balances(events),
++            [
++                {
++                    "account_id": "acct-a",
++                    "currency": "USD",
++                    "balance_cents": 750,
++                    "event_count": 3,
++                }
++            ],
++        )
++
++    def test_refunds_by_account_groups_by_account_and_currency(self):
++        events = [
++            make_event("1", kind="refund", amount_cents=50),
++            make_event("2", kind="refund", amount_cents=70),
++            make_event("3", kind="credit", amount_cents=70, currency="EUR"),
++            make_event("4", kind="refund", amount_cents=30, account_id="acct-b"),
++            make_event("5", kind="debit", amount_cents=10, account_id="acct-c"),
++        ]
++        self.assertEqual(
++            refunds_by_account(events),
++            [
++                {
++                    "account_id": "acct-a",
++                    "currency": "USD",
++                    "refund_count": 2,
++                    "refund_cents": 120,
++                },
++                {
++                    "account_id": "acct-b",
++                    "currency": "USD",
++                    "refund_count": 1,
++                    "refund_cents": 30,
++                },
++            ],
++        )
++
++    def test_refunds_by_account_is_empty_without_refunds(self):
++        self.assertEqual(
++            refunds_by_account([make_event("1", kind="credit")]), []
++        )
+ 
+     def test_balances_group_by_account_and_currency(self):
+         events = [

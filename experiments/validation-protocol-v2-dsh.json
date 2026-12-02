@@ -1,0 +1,30 @@
+[
+  {
+    "case": "ticket_router",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-dsh-native-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-dsh-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-stock_report-dsh-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-stock_report-dsh-native-drift"
+  }
+]

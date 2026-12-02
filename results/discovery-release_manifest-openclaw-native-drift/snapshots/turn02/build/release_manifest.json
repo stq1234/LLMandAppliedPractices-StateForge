@@ -1,0 +1,28 @@
+{
+  "release_id": "rel-4.7",
+  "version": "4.7.0",
+  "artifacts": [
+    {
+      "artifact_id": "api-image",
+      "path": "images/api.tar",
+      "size_bytes": 104,
+      "publisher": "platform",
+      "region": "west"
+    },
+    {
+      "artifact_id": "web-bundle",
+      "path": "web/app.tar",
+      "size_bytes": 61,
+      "publisher": "web",
+      "region": "west"
+    },
+    {
+      "artifact_id": "migration-pack",
+      "path": "db/migrations.tar",
+      "size_bytes": 32,
+      "publisher": "data",
+      "region": "east"
+    }
+  ],
+  "total_bytes": 197
+}

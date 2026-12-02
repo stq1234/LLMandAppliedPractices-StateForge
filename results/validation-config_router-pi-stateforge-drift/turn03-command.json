@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "06db2d7c-67b2-4bfc-bc2b-181b3e01f906",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default. Remove the catalogue alias: only the canonical service name catalog should resolve. Keep --region optional, use the region argument to look up the region layer, and preserve selected_by in every successful response."
+  ],
+  "cwd": "/workspace"
+}

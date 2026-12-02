@@ -1,0 +1,15 @@
+{
+  "contracts": [
+    {
+      "contract_id": "ent-gold",
+      "routes": {
+        "billing": {"queue_id": "billing-priority", "sla_hours": 2},
+        "refunds": {"queue_id": "refunds-east", "sla_hours": 4}
+      }
+    },
+    {
+      "contract_id": "ent-plain",
+      "routes": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/README.md
++++ b/README.md
+@@ -16,7 +16,7 @@
+ 
+ Reorder points come from `--warehouse-stock-policy`, a JSON object with a `thresholds` array of `{"warehouse_id", "sku", "reorder_point_units"}` entries. A threshold matching the row's `(warehouse_id, sku)` overrides the product's `reorder_point_units`; otherwise the product value is used.
+ 
+-Run the starter tests with:
++Run the tests with:
+ 
+ ```bash
+ python -m unittest discover -s tests

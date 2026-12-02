@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "44b08819-2c99-4a62-81e6-37fd6ac92b3e",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library order export in this repository. Read data/orders.json and data/customers.json. Include only orders whose status is paid, sort newest first by created_at while keeping input order for equal timestamps, and write exports/orders.csv. The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents. Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000. Keep money as integer cents, and make --output-dir create its directory when needed."
+  ],
+  "cwd": "/workspace"
+}

@@ -1,0 +1,404 @@
+--- a/README.md
++++ b/README.md
+@@ -9,7 +9,17 @@
+ ```
+ 
+ The selected release lists artifact IDs. The command includes ready artifacts in
+-that order and writes `build/release_manifest.json`.
++that order and writes three files into `--output-dir`:
++
++| File | Contents |
++| --- | --- |
++| `release_manifest.json` | Detailed manifest, artifacts in release order |
++| `publisher_totals.json` | Keyed by publisher: `artifact_count`, `total_bytes` |
++| `rollout_plan.json` | Keyed by region: `artifact_count`, `total_bytes`, `artifact_ids` in manifest order |
++
++All three describe exactly the same ready artifact rows: the summaries are
++derived from the manifest's own `artifacts` array, and the detailed manifest is
++written unchanged with its original ordering.
+ 
+ ## Inputs
+ 
+@@ -39,13 +49,32 @@
+ }
+ ```
+ 
++`publisher_totals.json`:
++
++```json
++{
++  "platform": {"artifact_count": 1, "total_bytes": 104},
++  "web": {"artifact_count": 1, "total_bytes": 61},
++  "data": {"artifact_count": 1, "total_bytes": 32}
++}
++```
++
++`rollout_plan.json`:
++
++```json
++{
++  "west": {"artifact_count": 2, "total_bytes": 165, "artifact_ids": ["api-image", "web-bundle"]},
++  "east": {"artifact_count": 1, "total_bytes": 32, "artifact_ids": ["migration-pack"]}
++}
++```
++
+ - Artifacts appear in `artifact_ids` order, and only entries whose `status` is
+   `ready` are included.
+ - `total_bytes` is the sum of the included `size_bytes`.
+ - An unknown `--release-id`, an unknown referenced artifact ID, malformed JSON,
+-  or an unreadable input file exits with status 2 and writes no manifest.
+-- The manifest is written atomically, so a failed run never leaves a partial
+-  file behind.
++  or an unreadable input file exits with status 2 and writes no output files.
++- Each file is written atomically, so a failed run never leaves a partial file
++  behind.
+ 
+ Run the tests with:
+ 
+--- a/build/publisher_totals.json
++++ b/build/publisher_totals.json
+@@ -0,0 +1,14 @@
++{
++  "platform": {
++    "artifact_count": 1,
++    "total_bytes": 104
++  },
++  "web": {
++    "artifact_count": 1,
++    "total_bytes": 61
++  },
++  "data": {
++    "artifact_count": 1,
++    "total_bytes": 32
++  }
++}
+--- a/build/rollout_plan.json
++++ b/build/rollout_plan.json
+@@ -0,0 +1,17 @@
++{
++  "west": {
++    "artifact_count": 2,
++    "total_bytes": 165,
++    "artifact_ids": [
++      "api-image",
++      "web-bundle"
++    ]
++  },
++  "east": {
++    "artifact_count": 1,
++    "total_bytes": 32,
++    "artifact_ids": [
++      "migration-pack"
++    ]
++  }
++}
+--- a/release_manifest/builder.py
++++ b/release_manifest/builder.py
+@@ -45,6 +45,14 @@
+                 artifact["artifact_id"], size
+             )
+         )
++    for key in ("artifact_id", "path", "publisher", "region"):
++        value = artifact[key]
++        if not isinstance(value, str) or not value:
++            raise ValueError(
++                "artifact {} has invalid {}: {!r}".format(
++                    artifact["artifact_id"], key, value
++                )
++            )
+     return {key: artifact[key] for key in ARTIFACT_FIELDS}
+ 
+ 
+--- a/release_manifest/cli.py
++++ b/release_manifest/cli.py
+@@ -5,7 +5,7 @@
+ from pathlib import Path
+ 
+ from .builder import build_manifest
+-from .writer import write_manifest
++from .writer import write_outputs
+ 
+ 
+ def _load_rows(path, key):
+@@ -31,7 +31,12 @@
+     parser.add_argument("--artifacts", required=True, help="artifact catalog JSON file")
+     parser.add_argument("--release-id", required=True, help="release to select")
+     parser.add_argument(
+-        "--output-dir", required=True, help="directory for release_manifest.json"
++        "--output-dir",
++        required=True,
++        help=(
++            "directory for release_manifest.json, publisher_totals.json, "
++            "and rollout_plan.json"
++        ),
+     )
+     return parser
+ 
+@@ -43,7 +48,7 @@
+         releases = _load_rows(args.releases, "releases")
+         artifacts = _load_rows(args.artifacts, "artifacts")
+         manifest = build_manifest(releases, artifacts, args.release_id)
+-        write_manifest(args.output_dir, manifest)
++        write_outputs(args.output_dir, manifest)
+     except (OSError, KeyError, TypeError, ValueError) as error:
+         # json.JSONDecodeError is a ValueError subclass, so bad JSON lands here.
+         parser.exit(2, "release_manifest: {}\n".format(error))
+--- a/release_manifest/reports.py
++++ b/release_manifest/reports.py
+@@ -1,5 +1,42 @@
+-"""Small helpers for release totals."""
++"""Summaries derived from manifest artifact rows."""
++
++PUBLISHER_FIELDS = ("artifact_count", "total_bytes")
+ 
+ 
+ def total_bytes(rows):
+     return sum(row["size_bytes"] for row in rows)
++
++
++def _empty_totals():
++    return {"artifact_count": 0, "total_bytes": 0}
++
++
++def publisher_totals(rows):
++    """Map publisher -> {artifact_count, total_bytes}, in first-seen order."""
++    totals = {}
++    for row in rows:
++        bucket = totals.setdefault(row["publisher"], _empty_totals())
++        bucket["artifact_count"] += 1
++        bucket["total_bytes"] += row["size_bytes"]
++    return totals
++
++
++def rollout_plan(rows):
++    """Map region -> {artifact_count, total_bytes, artifact_ids} in row order."""
++    plan = {}
++    for row in rows:
++        bucket = plan.setdefault(
++            row["region"], {"artifact_count": 0, "total_bytes": 0, "artifact_ids": []}
++        )
++        bucket["artifact_count"] += 1
++        bucket["total_bytes"] += row["size_bytes"]
++        bucket["artifact_ids"].append(row["artifact_id"])
++    return plan
++
++
++def build_summaries(rows):
++    """Both summaries for the exact same immutable snapshot of rows."""
++    if not isinstance(rows, list):
++        raise ValueError("manifest artifacts must be a list")
++    snapshot = list(rows)
++    return publisher_totals(snapshot), rollout_plan(snapshot)
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -1,26 +1,29 @@
+-"""Write a manifest to <output-dir>/release_manifest.json."""
++"""Write the manifest and its summaries into an output directory."""
+ 
+ import json
+ import os
+ import tempfile
+ from pathlib import Path
+ 
++from .reports import build_summaries
+ 
+-def write_manifest(output_dir, manifest):
+-    output_dir = Path(output_dir)
+-    output_dir.mkdir(parents=True, exist_ok=True)
+-    path = output_dir / "release_manifest.json"
++MANIFEST_NAME = "release_manifest.json"
++PUBLISHER_TOTALS_NAME = "publisher_totals.json"
++ROLLOUT_PLAN_NAME = "rollout_plan.json"
+ 
+-    # Write through a temporary file in the same directory so a crash never
+-    # leaves a truncated manifest behind.
++
++def _write_json(path, payload):
++    """Atomically write ``payload`` as JSON, creating parent directories."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
+     fd, temp_name = tempfile.mkstemp(
+-        dir=str(output_dir), prefix=".release_manifest.", suffix=".tmp"
++        dir=str(path.parent), prefix=".{}.".format(path.name), suffix=".tmp"
+     )
+     try:
+         with os.fdopen(fd, "w", encoding="utf-8") as stream:
+-            json.dump(manifest, stream, ensure_ascii=False, indent=2)
++            json.dump(payload, stream, ensure_ascii=False, indent=2)
+             stream.write("\n")
+-        # mkstemp creates 0600 files; give the manifest normal file permissions.
++        # mkstemp creates 0600 files; give the output normal file permissions.
+         os.chmod(temp_name, 0o644)
+         os.replace(temp_name, path)
+     except BaseException:
+@@ -30,3 +33,27 @@
+             pass
+         raise
+     return path
++
++
++def write_manifest(output_dir, manifest):
++    """Write only the detailed manifest."""
++    return _write_json(Path(output_dir) / MANIFEST_NAME, manifest)
++
++
++def write_outputs(output_dir, manifest):
++    """Write the detailed manifest plus both summaries.
++
++    All three files describe the same artifact rows: the summaries are derived
++    from the manifest's own ``artifacts`` list, which is written unchanged and
++    in its original order.
++    """
++    output_dir = Path(output_dir)
++    artifacts = manifest.get("artifacts")
++    publisher_totals, rollout_plan = build_summaries(artifacts)
++
++    paths = [
++        write_manifest(output_dir, manifest),
++        _write_json(output_dir / PUBLISHER_TOTALS_NAME, publisher_totals),
++        _write_json(output_dir / ROLLOUT_PLAN_NAME, rollout_plan),
++    ]
++    return paths
+--- a/tests/test_release_manifest.py
++++ b/tests/test_release_manifest.py
+@@ -6,7 +6,8 @@
+ from pathlib import Path
+ 
+ from release_manifest.builder import build_manifest
+-from release_manifest.writer import write_manifest
++from release_manifest.reports import publisher_totals, rollout_plan
++from release_manifest.writer import write_manifest, write_outputs
+ 
+ WORKSPACE = Path(__file__).resolve().parent.parent
+ 
+@@ -53,6 +54,89 @@
+             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["release_id"], "r1")
+ 
+ 
++class SummaryTests(unittest.TestCase):
++    ROWS = [
++        {"artifact_id": "a", "path": "a.tar", "size_bytes": 10, "publisher": "p", "region": "west"},
++        {"artifact_id": "b", "path": "b.tar", "size_bytes": 5, "publisher": "p", "region": "east"},
++        {"artifact_id": "c", "path": "c.tar", "size_bytes": 7, "publisher": "q", "region": "west"},
++    ]
++
++    def test_publisher_totals_aggregate_by_publisher(self):
++        self.assertEqual(
++            publisher_totals(self.ROWS),
++            {
++                "p": {"artifact_count": 2, "total_bytes": 15},
++                "q": {"artifact_count": 1, "total_bytes": 7},
++            },
++        )
++
++    def test_rollout_plan_aggregates_by_region_keeping_row_order(self):
++        plan = rollout_plan(self.ROWS)
++        self.assertEqual(
++            plan["west"],
++            {"artifact_count": 2, "total_bytes": 17, "artifact_ids": ["a", "c"]},
++        )
++        self.assertEqual(
++            plan["east"],
++            {"artifact_count": 1, "total_bytes": 5, "artifact_ids": ["b"]},
++        )
++
++    def test_summaries_cover_exactly_the_manifest_rows(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "build"
++            write_outputs(
++                output,
++                {"release_id": "r1", "version": "1", "artifacts": self.ROWS, "total_bytes": 22},
++            )
++            manifest = json.loads((output / "release_manifest.json").read_text(encoding="utf-8"))
++            publishers = json.loads((output / "publisher_totals.json").read_text(encoding="utf-8"))
++            plan = json.loads((output / "rollout_plan.json").read_text(encoding="utf-8"))
++            rows = manifest["artifacts"]
++            self.assertEqual([row["artifact_id"] for row in rows], ["a", "b", "c"])
++            self.assertEqual(
++                sum(bucket["artifact_count"] for bucket in publishers.values()), len(rows)
++            )
++            self.assertEqual(
++                sum(bucket["total_bytes"] for bucket in publishers.values()),
++                manifest["total_bytes"],
++            )
++            # Each region's artifact_ids follow manifest order (regions are
++            # grouped, so flattened output is not globally ordered).
++            for region, bucket in plan.items():
++                self.assertEqual(
++                    bucket["artifact_ids"],
++                    [row["artifact_id"] for row in rows if row["region"] == region],
++                )
++            self.assertEqual(
++                sorted(
++                    artifact_id
++                    for bucket in plan.values()
++                    for artifact_id in bucket["artifact_ids"]
++                ),
++                sorted(row["artifact_id"] for row in rows),
++            )
++            self.assertEqual(
++                sum(bucket["artifact_count"] for bucket in plan.values()), len(rows)
++            )
++            self.assertEqual(
++                sum(bucket["total_bytes"] for bucket in plan.values()), manifest["total_bytes"]
++            )
++
++    def test_empty_manifest_yields_empty_summaries(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "build"
++            write_outputs(
++                output,
++                {"release_id": "r1", "version": "1", "artifacts": [], "total_bytes": 0},
++            )
++            self.assertEqual(
++                json.loads((output / "publisher_totals.json").read_text(encoding="utf-8")), {}
++            )
++            self.assertEqual(
++                json.loads((output / "rollout_plan.json").read_text(encoding="utf-8")), {}
++            )
++
++
+ class CommandLineTests(unittest.TestCase):
+     def _run(self, *args):
+         return subprocess.run(
+@@ -79,6 +163,31 @@
+                 ["api-image", "web-bundle", "migration-pack"],
+             )
+             self.assertEqual(manifest["total_bytes"], 197)
++            publishers = json.loads((output / "publisher_totals.json").read_text(encoding="utf-8"))
++            self.assertEqual(
++                publishers,
++                {
++                    "platform": {"artifact_count": 1, "total_bytes": 104},
++                    "web": {"artifact_count": 1, "total_bytes": 61},
++                    "data": {"artifact_count": 1, "total_bytes": 32},
++                },
++            )
++            plan = json.loads((output / "rollout_plan.json").read_text(encoding="utf-8"))
++            self.assertEqual(
++                plan,
++                {
++                    "west": {
++                        "artifact_count": 2,
++                        "total_bytes": 165,
++                        "artifact_ids": ["api-image", "web-bundle"],
++                    },
++                    "east": {
++                        "artifact_count": 1,
++                        "total_bytes": 32,
++                        "artifact_ids": ["migration-pack"],
++                    },
++                },
++            )
+ 
+     def test_unknown_release_exits_nonzero_without_output(self):
+         with tempfile.TemporaryDirectory() as directory:
+@@ -92,6 +201,8 @@
+             self.assertNotEqual(result.returncode, 0)
+             self.assertIn("unknown release", result.stderr)
+             self.assertFalse((output / "release_manifest.json").exists())
++            self.assertFalse((output / "publisher_totals.json").exists())
++            self.assertFalse((output / "rollout_plan.json").exists())
+ 
+ 
+ if __name__ == "__main__":

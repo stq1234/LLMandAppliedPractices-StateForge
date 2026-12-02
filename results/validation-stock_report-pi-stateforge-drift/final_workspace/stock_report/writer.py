@@ -1,0 +1,43 @@
+import csv
+import json
+from pathlib import Path
+
+INVENTORY_FIELDS = (
+    "sku",
+    "product_name",
+    "warehouse_id",
+    "warehouse_name",
+    "quantity_units",
+    "movement_count",
+    "unit_cost_cents",
+    "stock_value_cents",
+    "reorder_point_units",
+)
+
+
+def _write_json(output_dir, filename, payload):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with (output_dir / filename).open("w", encoding="utf-8") as stream:
+        json.dump(payload, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+
+
+def write_inventory(output_dir, rows):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    with (output_dir / "inventory.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=INVENTORY_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    stale_path = output_dir / "inventory.json"
+    if stale_path.exists():
+        stale_path.unlink()
+
+
+def write_low_stock(output_dir, rows):
+    _write_json(output_dir, "low_stock.json", rows)
+
+
+def write_warehouse_totals(output_dir, totals):
+    _write_json(output_dir, "warehouse_totals.json", totals)

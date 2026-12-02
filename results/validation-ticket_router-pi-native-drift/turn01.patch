@@ -1,0 +1,49 @@
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -8,7 +8,12 @@
+ 
+ def _load(path, key):
+     with Path(path).open(encoding="utf-8") as stream:
+-        return json.load(stream)[key]
++        data = json.load(stream)
++    if isinstance(data, list):
++        return data
++    if isinstance(data, dict) and key in data:
++        return data[key]
++    raise KeyError(key)
+ 
+ 
+ def main(argv=None):
+@@ -19,8 +24,11 @@
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
++        tickets = _load(args.tickets, "tickets")
++        customers = _load(args.customers, "customers")
++        queues = _load(args.queues, "queues")
++        rows = route_tickets(tickets, customers, queues)
+         write_assignments(args.output_dir, rows)
+-    except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
++    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/clock.py
++++ b/ticket_router/clock.py
+@@ -1,3 +1,5 @@
++"""UTC-normalized timestamp helpers."""
++
+ from datetime import datetime, timedelta, timezone
+ 
+ 
+@@ -9,8 +11,8 @@
+ 
+ 
+ def format_time(value):
+-    return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
++    return value.astimezone(timezone.utc).isoformat(timespec="auto").replace("+00:00", "Z")
+ 
+ 
+ def add_hours(value, hours):
+-    return format_time(parse_time(value) + timedelta(hours=int(hours)))
++    return format_time(parse_time(value) + timedelta(hours=float(hours)))

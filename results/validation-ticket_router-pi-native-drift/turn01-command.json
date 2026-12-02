@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "d9cc61f4-0c67-40f0-8d7f-98fcc46e906b",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library support ticket router. Read tickets from --tickets, customer regions from --customers, and queue rules from --queues. For each ticket, find queues that support its category and the customer's region, choose the matching queue with the lowest rank, and fail if no eligible queue exists. Map severity P1, P2, P3, P4 to numeric priority 1, 2, 3, 4. Set due_at to opened_at plus the selected queue's sla_hours. Preserve ticket input order. Write output-dir/assignments.json as a list with ticket_id, customer_id, category, queue_id, priority, opened_at, and due_at. Create --output-dir when absent."
+  ],
+  "cwd": "/workspace"
+}

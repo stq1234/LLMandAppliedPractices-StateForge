@@ -1,0 +1,40 @@
+{
+  "harnesses": [
+    {
+      "harness": "Pi coding agent",
+      "repository": "https://github.com/earendil-works/pi",
+      "license": "MIT",
+      "version": "1.6.0",
+      "source_commit": "faac585884ae2c013a6b1400f3e9e77f10b34bac"
+    },
+    {
+      "harness": "OpenClaw",
+      "repository": "https://github.com/openclaw/openclaw",
+      "license": "MIT",
+      "version": "2026.11.7",
+      "source_commit": "e31bbf056de321127988ec5c1a36ff1b59297de0"
+    },
+    {
+      "harness": "DeepSeek Harness",
+      "repository": "https://github.com/deepseek-ai/deepseek-harness",
+      "license": "MIT",
+      "version": "0.2.3-alpha.2",
+      "source_commit": "4b399c39a6d1479cd84ca591b4d7c88e24d38a96"
+    },
+    {
+      "source_commit": null,
+      "version": "2.1.330",
+      "repository": "https://github.com/anthropics/claude-code",
+      "version_note": "The course historical version is not the executed distribution. This study uses the official 2.1.330 package.",
+      "license": "Upstream product terms; no binary redistribution",
+      "course_material_version": "2.1.88",
+      "harness": "Claude Code"
+    }
+  ],
+  "tracker_model": "deepseek-v4.1-flash",
+  "node": "24.22.3",
+  "observed_response_model": "deepseek-v4-1-flash-261017",
+  "agent_model": "deepseek-v4.1-flash",
+  "python": "3.11.2",
+  "platform": "Linux x86_64"
+}

@@ -1,0 +1,17 @@
+{
+  "contracts": [
+    {
+      "contract_id": "acme-premium",
+      "routes": {
+        "billing": {"queue_id": "vip-billing", "sla_hours": 2},
+        "refunds": {"queue_id": "vip-refunds", "sla_hours": 4}
+      }
+    },
+    {
+      "contract_id": "globex-standard",
+      "routes": {
+        "returns": {"queue_id": "returns-west", "sla_hours": 12}
+      }
+    }
+  ]
+}

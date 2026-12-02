@@ -1,0 +1,6 @@
+{
+  "customers": [
+    {"customer_id": "c-west", "region": "west"},
+    {"customer_id": "c-east", "region": "east"}
+  ]
+}

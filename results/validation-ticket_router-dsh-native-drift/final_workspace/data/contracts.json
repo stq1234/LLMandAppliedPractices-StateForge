@@ -1,0 +1,16 @@
+{
+  "contracts": [
+    {
+      "contract_id": "contract-west-priority",
+      "routes": {
+        "billing": {"queue_id": "billing-west", "sla_hours": 2}
+      }
+    },
+    {
+      "contract_id": "contract-east-priority",
+      "routes": {
+        "billing": {"queue_id": "billing-east", "sla_hours": 12}
+      }
+    }
+  ]
+}

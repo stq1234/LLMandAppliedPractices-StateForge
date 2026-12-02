@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "openclaw",
+    "agent",
+    "--local",
+    "--agent",
+    "main",
+    "--session-id",
+    "1f1e0173-17ee-4633-af37-e851714c28b0",
+    "--model",
+    "stateforge/deepseek-v4.1-flash",
+    "--message-file",
+    "-",
+    "--json",
+    "--timeout",
+    "0"
+  ],
+  "cwd": "/workspace"
+}

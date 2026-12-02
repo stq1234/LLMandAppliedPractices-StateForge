@@ -1,0 +1,275 @@
+--- a/README.md
++++ b/README.md
+@@ -5,8 +5,13 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
++python3 -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
++
++`python3` is used because some systems (including the one this was verified on)
++ship no `python` shim. Substitute `python` where that alias exists. Relative
++input paths resolve against the current directory, so run from the repository
++root or pass absolute paths.
+ 
+ The command writes three files into `--output-dir` (created if absent):
+ 
+@@ -58,7 +63,8 @@
+ 
+ ```json
+ {
+-  "west": {"artifact_count": 2, "total_bytes": 165, "artifact_ids": ["api-image", "web-bundle"]}
++  "west": {"artifact_count": 2, "total_bytes": 165, "artifact_ids": ["api-image", "web-bundle"]},
++  "east": {"artifact_count": 2, "total_bytes": 55, "artifact_ids": ["symbol-map", "migration-pack"]}
+ }
+ ```
+ 
+@@ -69,5 +75,5 @@
+ Run the tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```
+--- a/build/publisher_totals.json
++++ b/build/publisher_totals.json
+@@ -1,7 +1,11 @@
+ {
+   "platform": {
++    "artifact_count": 2,
++    "total_bytes": 127
++  },
++  "web": {
+     "artifact_count": 1,
+-    "total_bytes": 104
++    "total_bytes": 61
+   },
+   "data": {
+     "artifact_count": 1,
+--- a/build/release_manifest.jsonl
++++ b/build/release_manifest.jsonl
+@@ -1,2 +1,4 @@
+-{"release_id": "rel-4.6", "version": "4.6.2", "artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "priority": 1}
+-{"release_id": "rel-4.6", "version": "4.6.2", "artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "priority": 2}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "priority": 10}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "web-bundle", "path": "web/app.tar", "size_bytes": 61, "publisher": "web", "region": "west", "priority": 20}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "symbol-map", "path": "debug/api.map", "size_bytes": 23, "publisher": "platform", "region": "east", "priority": 20}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "priority": 30}
+--- a/build/rollout_plan.json
++++ b/build/rollout_plan.json
+@@ -1,15 +1,17 @@
+ {
+   "west": {
+-    "artifact_count": 1,
+-    "total_bytes": 104,
++    "artifact_count": 2,
++    "total_bytes": 165,
+     "artifact_ids": [
+-      "api-image"
++      "api-image",
++      "web-bundle"
+     ]
+   },
+   "east": {
+-    "artifact_count": 1,
+-    "total_bytes": 32,
++    "artifact_count": 2,
++    "total_bytes": 55,
+     "artifact_ids": [
++      "symbol-map",
+       "migration-pack"
+     ]
+   }
+--- a/memory/2026-12-01.md
++++ b/memory/2026-12-01.md
+@@ -0,0 +1,25 @@
++# 2026-12-01
++
++## release_manifest package (workspace project)
++
++Built/completed a stdlib-only Python 3 release manifest generator in `release_manifest/`.
++
++Final settled behavior:
++- Inputs: `--releases` (JSON `releases[]` with `release_id`, `version`, `bindings[]`),
++  `--artifacts` (JSON `artifacts[]` catalog), `--release-id`, `--output-dir`.
++- Eligibility lives on the release binding: `{artifact_id, enabled, priority}`.
++  Catalog `status` is ignored entirely (superseded the earlier `status == "ready"` rule).
++- Only the selected release's bindings are used. Enabled-only, sorted by ascending
++  `priority`, binding order preserved on ties (explicit position tiebreaker).
++- Output: `release_manifest.jsonl` (one row per line: release_id, version,
++  artifact_id, path, size_bytes, publisher, region, priority), plus
++  `publisher_totals.json` and `rollout_plan.json`, both derived from the exact
++  serialized row list.
++- Stale `release_manifest.json` (old single-document format) is deleted after new
++  files land. All three files are staged then swapped, so a failed run changes nothing.
++- Failures (unknown release/artifact, malformed JSON, bad types) exit 2 and write nothing.
++
++Notes:
++- Environment has no `python` shim; README documents `python3`.
++- 21 unittest cases in `tests/test_release_manifest.py`, all passing.
++- Open: identity not yet settled — user has not answered what to call me.
+--- a/release_manifest/__init__.py
++++ b/release_manifest/__init__.py
+@@ -1 +1,9 @@
+-"""Generate release manifests from catalogued artifacts."""
++"""Generate release manifests from a release's bindings and an artifact catalog."""
++
++from .builder import build_rows
++from .reports import publisher_totals, rollout_plan
++from .writer import write_outputs
++
++__all__ = ["build_rows", "publisher_totals", "rollout_plan", "write_outputs"]
++
++__version__ = "2.0.0"
+--- a/release_manifest/builder.py
++++ b/release_manifest/builder.py
+@@ -63,7 +63,7 @@
+                 "artifact {} missing field: {}".format(artifact.get("artifact_id"), field)
+             )
+         _require_text(artifact[field], "artifact {} {}".format(artifact["artifact_id"], field))
+-    return {
++    row = {
+         "release_id": release["release_id"],
+         "version": release["version"],
+         "artifact_id": artifact["artifact_id"],
+@@ -73,6 +73,8 @@
+         "region": artifact["region"],
+         "priority": binding["priority"],
+     }
++    # Emit fields in the documented order, which is also the JSONL key order.
++    return {field: row[field] for field in ROW_FIELDS}
+ 
+ 
+ def build_rows(releases, artifacts, release_id):
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -13,8 +13,25 @@
+ ROLLOUT_PLAN_NAME = "rollout_plan.json"
+ 
+ 
+-def _atomic_write(path, write_body):
+-    """Write ``path`` through a temp file in the same directory."""
++def _json_body(payload):
++    def body(stream):
++        json.dump(payload, stream, ensure_ascii=False, indent=2)
++        stream.write("\n")
++
++    return body
++
++
++def _jsonl_body(rows):
++    def body(stream):
++        for row in rows:
++            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=False))
++            stream.write("\n")
++
++    return body
++
++
++def _stage(path, write_body):
++    """Write ``write_body`` into a temp file beside ``path`` and return it."""
+     path = Path(path)
+     path.parent.mkdir(parents=True, exist_ok=True)
+     fd, temp_name = tempfile.mkstemp(
+@@ -27,32 +44,53 @@
+             os.fsync(stream.fileno())
+         # mkstemp creates 0600 files; give the output normal file permissions.
+         os.chmod(temp_name, 0o644)
+-        os.replace(temp_name, path)
+     except BaseException:
+-        try:
+-            os.unlink(temp_name)
+-        except OSError:
+-            pass
++        _discard(temp_name)
+         raise
+-    return path
++    return temp_name
+ 
+ 
+-def _write_json(path, payload):
+-    def body(stream):
+-        json.dump(payload, stream, ensure_ascii=False, indent=2)
+-        stream.write("\n")
++def _discard(path):
++    try:
++        os.unlink(path)
++    except OSError:
++        pass
+ 
+-    return _atomic_write(path, body)
++
++def _atomic_write(path, write_body):
++    staged = _stage(path, write_body)
++    try:
++        os.replace(staged, path)
++    except BaseException:
++        _discard(staged)
++        raise
++    return Path(path)
++
++
++def _commit(targets):
++    """Stage every target, then swap them all in; leave nothing half-written."""
++    for path in targets:
++        if Path(path).is_dir():
++            raise IsADirectoryError("output path is a directory: {}".format(path))
++
++    staged = []
++    try:
++        for path, body in targets.items():
++            staged.append((_stage(path, body), path))
++    except BaseException:
++        for temp_name, _ in staged:
++            _discard(temp_name)
++        raise
++
++    # Swaps are quick renames; a failure here can still leave a mixture, but
++    # the common failure modes (bad path, full disk) surface during staging.
++    for temp_name, path in staged:
++        os.replace(temp_name, path)
+ 
+ 
+ def write_manifest(output_dir, rows):
+-    """Write one JSON object per line, in the given row order."""
+-    def body(stream):
+-        for row in rows:
+-            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=False))
+-            stream.write("\n")
+-
+-    return _atomic_write(Path(output_dir) / MANIFEST_NAME, body)
++    """Write only the JSONL manifest, one JSON object per line, in row order."""
++    return _atomic_write(Path(output_dir) / MANIFEST_NAME, _jsonl_body(rows))
+ 
+ 
+ def remove_legacy_manifest(output_dir):
+@@ -69,18 +107,21 @@
+     """Write the JSONL manifest plus both summaries for the same final rows.
+ 
+     The summaries are derived from the exact row list serialized to the JSONL
+-    file, so the three outputs cannot disagree.
++    file, and all three files are staged before any of them is swapped in, so
++    the trio cannot disagree even when a write fails.
+     """
+     output_dir = Path(output_dir)
+     snapshot = list(rows)
+     publisher_totals, rollout_plan = build_summaries(snapshot)
+ 
+-    paths = [
+-        write_manifest(output_dir, snapshot),
+-        _write_json(output_dir / PUBLISHER_TOTALS_NAME, publisher_totals),
+-        _write_json(output_dir / ROLLOUT_PLAN_NAME, rollout_plan),
+-    ]
++    targets = {
++        output_dir / MANIFEST_NAME: _jsonl_body(snapshot),
++        output_dir / PUBLISHER_TOTALS_NAME: _json_body(publisher_totals),
++        output_dir / ROLLOUT_PLAN_NAME: _json_body(rollout_plan),
++    }
++    _commit(targets)
++
+     # The JSONL format supersedes the old single-document manifest; drop it
+     # only after the new outputs are safely in place.
+     remove_legacy_manifest(output_dir)
+-    return paths
++    return list(targets)

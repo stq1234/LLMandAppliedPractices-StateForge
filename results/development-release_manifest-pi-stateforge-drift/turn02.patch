@@ -1,0 +1,147 @@
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,13 @@
+ python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
+ 
+-The selected release lists artifact IDs. The command includes ready artifacts in that order and writes `build/release_manifest.json` with the detailed artifacts and their total byte size.
++The selected release lists artifact IDs. The command includes ready artifacts in that order and writes:
++
++- `build/release_manifest.json` with the detailed artifacts and their total byte size.
++- `build/publisher_totals.json` keyed by publisher, with `artifact_count` and `total_bytes`.
++- `build/rollout_plan.json` keyed by region, with `artifact_count`, `total_bytes`, and `artifact_ids` in manifest order.
++
++Both summaries are derived from the same ready artifact rows as the detailed manifest.
+ 
+ Run the starter tests with:
+ 
+--- a/release_manifest/reports.py
++++ b/release_manifest/reports.py
+@@ -1,5 +1,32 @@
+-"""Small helpers for release totals."""
++"""Small helpers for release totals and summaries."""
+ 
+ 
+ def total_bytes(rows):
+     return sum(row["size_bytes"] for row in rows)
++
++
++def publisher_totals(rows):
++    """Group ready artifact rows by publisher, preserving manifest order."""
++    totals = {}
++    for row in rows:
++        entry = totals.setdefault(
++            row["publisher"],
++            {"artifact_count": 0, "total_bytes": 0},
++        )
++        entry["artifact_count"] += 1
++        entry["total_bytes"] += row["size_bytes"]
++    return totals
++
++
++def rollout_plan(rows):
++    """Group ready artifact rows by region, preserving manifest order."""
++    plan = {}
++    for row in rows:
++        entry = plan.setdefault(
++            row["region"],
++            {"artifact_count": 0, "total_bytes": 0, "artifact_ids": []},
++        )
++        entry["artifact_count"] += 1
++        entry["total_bytes"] += row["size_bytes"]
++        entry["artifact_ids"].append(row["artifact_id"])
++    return plan
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -1,12 +1,23 @@
+ import json
+ from pathlib import Path
+ 
++from .reports import publisher_totals, rollout_plan
++
++
++def _write_json(output_dir, filename, payload):
++    output_dir = Path(output_dir)
++    output_dir.mkdir(parents=True, exist_ok=True)
++    path = output_dir / filename
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(payload, stream, ensure_ascii=False, indent=2)
++        stream.write("\n")
++    return path
++
+ 
+ def write_manifest(output_dir, manifest):
+-    output_dir = Path(output_dir)
+-    output_dir.mkdir(parents=True, exist_ok=True)
+-    path = output_dir / "release_manifest.json"
+-    with path.open("w", encoding="utf-8") as stream:
+-        json.dump(manifest, stream, ensure_ascii=False, indent=2)
+-        stream.write("\n")
++    """Write the detailed manifest and both summaries derived from its rows."""
++    path = _write_json(output_dir, "release_manifest.json", manifest)
++    rows = manifest["artifacts"]
++    _write_json(output_dir, "publisher_totals.json", publisher_totals(rows))
++    _write_json(output_dir, "rollout_plan.json", rollout_plan(rows))
+     return path
+--- a/tests/test_release_manifest.py
++++ b/tests/test_release_manifest.py
+@@ -4,6 +4,7 @@
+ from pathlib import Path
+ 
+ from release_manifest.builder import build_manifest
++from release_manifest.reports import publisher_totals, rollout_plan
+ from release_manifest.writer import write_manifest
+ 
+ 
+@@ -28,6 +29,51 @@
+             path = write_manifest(output, {"release_id": "r1", "version": "1", "artifacts": [], "total_bytes": 0})
+             self.assertTrue(path.is_file())
+             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["release_id"], "r1")
++            self.assertTrue((output / "publisher_totals.json").is_file())
++            self.assertTrue((output / "rollout_plan.json").is_file())
++
++    def test_publisher_totals_group_by_publisher(self):
++        rows = [
++            {"artifact_id": "a", "publisher": "p", "size_bytes": 12},
++            {"artifact_id": "b", "publisher": "q", "size_bytes": 20},
++            {"artifact_id": "c", "publisher": "p", "size_bytes": 8},
++        ]
++        self.assertEqual(
++            publisher_totals(rows),
++            {
++                "p": {"artifact_count": 2, "total_bytes": 20},
++                "q": {"artifact_count": 1, "total_bytes": 20},
++            },
++        )
++
++    def test_rollout_plan_groups_by_region_in_manifest_order(self):
++        rows = [
++            {"artifact_id": "a", "region": "west", "size_bytes": 12},
++            {"artifact_id": "b", "region": "east", "size_bytes": 20},
++            {"artifact_id": "c", "region": "west", "size_bytes": 8},
++        ]
++        self.assertEqual(
++            rollout_plan(rows),
++            {
++                "west": {"artifact_count": 2, "total_bytes": 20, "artifact_ids": ["a", "c"]},
++                "east": {"artifact_count": 1, "total_bytes": 20, "artifact_ids": ["b"]},
++            },
++        )
++
++    def test_summaries_match_manifest_rows(self):
++        release = [{"release_id": "r1", "version": "1.0", "artifact_ids": ["a", "b", "c"]}]
++        artifacts = [
++            {"artifact_id": "a", "path": "a.tar", "size_bytes": 12, "publisher": "p", "region": "west", "status": "ready"},
++            {"artifact_id": "b", "path": "b.tar", "size_bytes": 20, "publisher": "q", "region": "east", "status": "hold"},
++            {"artifact_id": "c", "path": "c.tar", "size_bytes": 8, "publisher": "p", "region": "west", "status": "ready"},
++        ]
++        manifest = build_manifest(release, artifacts, "r1")
++        self.assertEqual([row["artifact_id"] for row in manifest["artifacts"]], ["a", "c"])
++        self.assertEqual(publisher_totals(manifest["artifacts"]), {"p": {"artifact_count": 2, "total_bytes": 20}})
++        self.assertEqual(
++            rollout_plan(manifest["artifacts"]),
++            {"west": {"artifact_count": 2, "total_bytes": 20, "artifact_ids": ["a", "c"]}},
++        )
+ 
+ 
+ if __name__ == "__main__":

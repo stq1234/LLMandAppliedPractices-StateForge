@@ -1,0 +1,227 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++__pycache__/
++*.pyc
++ledger-output/
+--- a/README.md
++++ b/README.md
+@@ -4,17 +4,19 @@
+ 
+ Run it from this directory:
+ 
+-    python -m event_ledger --input data/events.jsonl --output-dir ledger-output
++    python3 -m event_ledger --input data/events.jsonl --output-dir ledger-output
+ 
+ The command ignores duplicate event IDs and replays credits, debits, and refunds
+ into balances keyed by account and currency. Credits and refunds add their
+ amount; debits subtract it. It writes two files:
+ 
+ - `balances.csv` - one row per account/currency pair with `account_id`,
+-  `currency`, `balance_cents`, and `event_count`.
++  `currency`, `balance_cents`, and `event_count`. `event_count` counts every
++  first-occurrence event that moved the pair, refunds included.
+ - `refunds_by_account.json` - one entry per account/currency pair that had
+   refunds, with `refund_count` and `refund_cents`, grouped by account and
+-  currency (not by event ID). Empty list when there are no refunds.
++  currency (not by event ID). When nothing was refunded the file is written as
++  an empty JSON array (`[]`), never omitted.
+ 
+ `ledger.json` and `daily_snapshot.csv` are retired: they are no longer written,
+ and any copies left in the output directory by an older run are removed. Other
+@@ -22,4 +24,11 @@
+ 
+ Run the smoke test with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests
++
++Requires Python 3.8+ and no third-party packages.
++
++Bad input fails loudly instead of guessing: unreadable input, malformed JSON,
++a missing `event_id`, an unknown `kind`, or an `amount_cents` that is not a
++positive integer all exit with status 2 and a one-line `error:` message. An
++empty input still produces a header-only `balances.csv` and `[]` refunds.
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -1,4 +1,5 @@
+ import argparse
++import sys
+ 
+ from .aggregate import account_balances, refunds_by_account
+ from .events import load_events
+@@ -11,10 +12,14 @@
+     parser.add_argument("--output-dir", default="ledger-output")
+     args = parser.parse_args(argv)
+ 
+-    events = load_events(args.input)
+-    balances = account_balances(events)
+-    refunds = refunds_by_account(events)
+-    write_outputs(balances, refunds, args.output_dir)
++    try:
++        events = load_events(args.input)
++        balances = account_balances(events)
++        refunds = refunds_by_account(events)
++        write_outputs(balances, refunds, args.output_dir)
++    except (ValueError, OSError) as exc:
++        print(f"error: {exc}", file=sys.stderr)
++        return 2
+     return 0
+ 
+ 
+--- a/event_ledger/events.py
++++ b/event_ledger/events.py
+@@ -1,28 +1,73 @@
+ import json
+ from pathlib import Path
+ 
++KINDS = ("credit", "debit", "refund")
++REQUIRED_FIELDS = (
++    "event_id",
++    "account_id",
++    "currency",
++    "kind",
++    "amount_cents",
++    "occurred_at",
++)
++
+ 
+ def load_events(path):
++    """Return first-occurrence events, validated, in input order."""
+     events = []
+     seen = set()
+-    with Path(path).open(encoding="utf-8") as stream:
+-        for line in stream:
++    source = Path(path)
++    try:
++        stream = source.open(encoding="utf-8")
++    except OSError as exc:
++        raise ValueError(f"cannot read input {source}: {exc.strerror}") from exc
++    with stream:
++        for number, line in enumerate(stream, start=1):
+             if not line.strip():
+                 continue
+-            event = json.loads(line)
+-            if event["event_id"] in seen:
++            try:
++                event = json.loads(line)
++            except json.JSONDecodeError as exc:
++                raise ValueError(
++                    f"{source}:{number}: invalid JSON: {exc.msg}"
++                ) from exc
++            if not isinstance(event, dict):
++                raise ValueError(f"{source}:{number}: event must be a JSON object")
++            event_id = require_field(event, "event_id", source, number)
++            if event_id in seen:
+                 continue
+-            seen.add(event["event_id"])
++            validate_event(event, source, number)
++            seen.add(event_id)
+             events.append(event)
+     return events
+ 
+ 
++def require_field(event, name, source, number):
++    try:
++        return event[name]
++    except KeyError:
++        raise ValueError(
++            f"{source}:{number}: missing required field '{name}'"
++        ) from None
++
++
++def validate_event(event, source, number):
++    """Reject an event before it can reach any balance arithmetic."""
++    for name in REQUIRED_FIELDS:
++        require_field(event, name, source, number)
++    amount = event["amount_cents"]
++    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
++        raise ValueError(
++            f"{source}:{number}: amount_cents must be a positive integer"
++        )
++    if event["kind"] not in KINDS:
++        raise ValueError(
++            f"{source}:{number}: unsupported event kind: {event['kind']}"
++        )
++
++
+ def signed_cents(event):
+     amount = event["amount_cents"]
+-    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+-        raise ValueError("amount_cents must be a positive integer")
+     if event["kind"] in ("credit", "refund"):
+         return amount
+-    if event["kind"] == "debit":
+-        return -amount
+-    raise ValueError("unsupported event kind: " + event["kind"])
++    return -amount
+--- a/ledger-output/balances.csv
++++ b/ledger-output/balances.csv
+@@ -0,0 +1,4 @@
++account_id,currency,balance_cents,event_count
++acct-a,EUR,550,2
++acct-a,USD,750,2
++acct-b,USD,800,1
+--- a/ledger-output/refunds_by_account.json
++++ b/ledger-output/refunds_by_account.json
+@@ -0,0 +1,8 @@
++[
++  {
++    "account_id": "acct-a",
++    "currency": "EUR",
++    "refund_cents": 150,
++    "refund_count": 1
++  }
++]
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -208,6 +208,49 @@
+             completed = run_cli(ROOT / "data" / "events.jsonl", output)
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+             self.assertTrue((output / "balances.csv").is_file())
++
++    def test_empty_input_writes_headers_and_empty_refunds(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = Path(directory) / "events.jsonl"
++            source.write_text("\n\n", encoding="utf-8")
++            output = Path(directory) / "out"
++            completed = run_cli(source, output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            fields, rows = read_balances(output)
++            self.assertEqual(fields, BALANCE_FIELDS)
++            self.assertEqual(rows, [])
++            with (output / "refunds_by_account.json").open(
++                encoding="utf-8"
++            ) as stream:
++                self.assertEqual(json.load(stream), [])
++
++    def test_reports_readable_errors_for_bad_input(self):
++        cases = {
++            "missing-input": (None, "cannot read input"),
++            "bad-json": ("{not json\n", "invalid JSON"),
++            "missing-field": (
++                '{"account_id":"a","currency":"USD","kind":"credit",'
++                '"amount_cents":5,"occurred_at":"2025-01-01T00:00:00Z"}\n',
++                "missing required field 'event_id'",
++            ),
++            "bad-kind": (
++                '{"event_id":"z","account_id":"a","currency":"USD",'
++                '"kind":"transfer","amount_cents":5,'
++                '"occurred_at":"2025-01-01T00:00:00Z"}\n',
++                "unsupported event kind: transfer",
++            ),
++        }
++        for name, (content, expected) in cases.items():
++            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
++                if content is None:
++                    source = Path(directory) / "absent.jsonl"
++                else:
++                    source = Path(directory) / "events.jsonl"
++                    source.write_text(content, encoding="utf-8")
++                completed = run_cli(source, Path(directory) / "out")
++                self.assertEqual(completed.returncode, 2)
++                self.assertIn(expected, completed.stderr)
++                self.assertNotIn("Traceback", completed.stderr)
+ 
+     def test_rejects_non_positive_or_fractional_amounts(self):
+         for amount in (0, -5, 1.5, True):

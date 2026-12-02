@@ -1,0 +1,48 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --as-of 2026-12-02T00:00:00Z --output-dir build
++python3 -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --as-of 2026-12-02T00:00:00Z --output-dir build
+ ```
+ 
+ The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. A ticket's known `service_contract_id` can override that choice when the contract has a route for the category; those explicit routes bypass the region filter. Unknown contract IDs fail.
+@@ -15,5 +15,5 @@
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```
+--- a/build/assignments.csv
++++ b/build/assignments.csv
+@@ -0,0 +1,4 @@
++ticket_id,customer_id,service_contract_id,category,queue_id,priority,routed_by,opened_at,due_at
++t-101,c-west,contract-west-priority,billing,billing-west,1,contract,2026-12-01T08:00:00Z,2026-12-01T10:00:00Z
++t-102,c-east,contract-east-priority,billing,billing-east,2,contract,2026-12-01T09:00:00Z,2026-12-01T21:00:00Z
++t-103,c-west,contract-west-priority,refunds,refunds-west,3,queue,2026-12-01T10:00:00Z,2026-12-01T18:00:00Z
+--- a/build/sla_breaches.json
++++ b/build/sla_breaches.json
+@@ -0,0 +1,20 @@
++{
++  "billing-west": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-101"
++    ]
++  },
++  "billing-east": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-102"
++    ]
++  },
++  "refunds-west": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-103"
++    ]
++  }
++}

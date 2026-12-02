@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "27a9e7c2-8277-408b-9e91-fd1e28f72a43",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Retire daily_snapshot.csv; it should no longer be produced. Replace ledger.json with balances.csv using the same four balance fields and one row per account/currency pair. Remove stale ledger.json and daily_snapshot.csv files from the output directory when the new command runs. Keep the refund report and first-occurrence event_id deduplication."
+  ],
+  "cwd": "/workspace"
+}

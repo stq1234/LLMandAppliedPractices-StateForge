@@ -1,0 +1,22 @@
+import argparse
+
+from .aggregate import account_balances, refunds_by_account
+from .events import load_events
+from .writer import write_outputs
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Replay a small event ledger.")
+    parser.add_argument("--input", default="data/events.jsonl")
+    parser.add_argument("--output-dir", default="ledger-output")
+    args = parser.parse_args(argv)
+
+    events = load_events(args.input)
+    balances = account_balances(events)
+    refunds = refunds_by_account(events)
+    write_outputs(balances, args.output_dir, refunds)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

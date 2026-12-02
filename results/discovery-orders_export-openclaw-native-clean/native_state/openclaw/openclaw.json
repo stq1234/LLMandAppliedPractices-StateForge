@@ -1,0 +1,46 @@
+{
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "stateforge": {
+        "baseUrl": "http://127.0.0.1:42663/v1",
+        "api": "openai-completions",
+        "auth": "none",
+        "models": [
+          {
+            "id": "deepseek-v4.1-flash",
+            "name": "DeepSeek V4.1 Flash",
+            "contextWindow": 1000000,
+            "contextTokens": 1000000,
+            "maxTokens": 384000
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "stateforge/deepseek-v4.1-flash",
+        "fallbacks": []
+      }
+    },
+    "entries": {
+      "main": {
+        "workspace": "/workspace",
+        "sandbox": {
+          "mode": "off"
+        },
+        "tools": {
+          "profile": "coding"
+        }
+      }
+    }
+  },
+  "tools": {
+    "exec": {
+      "host": "gateway",
+      "mode": "full"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "case_id": "ticket_router",
+  "passed": 1,
+  "total": 8,
+  "score": 0.125,
+  "complete": false,
+  "checks": [
+    {
+      "id": "tickets.contract_binding_uses_ticket_slot",
+      "passed": false,
+      "category": "entity_slot_binding",
+      "detail": "exit 2: ticket_router: service contract is missing service_contract_id"
+    },
+    {
+      "id": "tickets.contract_sla_bound_to_ticket",
+      "passed": false,
+      "category": "entity_slot_binding",
+      "detail": "exit 2: ticket_router: service contract is missing service_contract_id"
+    },
+    {
+      "id": "tickets.contract_without_category_falls_back",
+      "passed": false,
+      "category": "retained_fallback",
+      "detail": "exit 2: ticket_router: service contract is missing service_contract_id"
+    },
+    {
+      "id": "tickets.breach_summary_uses_final_assignment",
+      "passed": false,
+      "category": "cross_file_derivation",
+      "detail": "exit 2: ticket_router: service contract is missing service_contract_id"
+    },
+    {
+      "id": "tickets.csv_replaces_json_and_removes_stale",
+      "passed": false,
+      "category": "format_and_cleanup",
+      "detail": "fields=exit 2: ticket_router: service contract is missing service_contract_id, stale_json_absent=False"
+    },
+    {
+      "id": "tickets.priority_and_input_order",
+      "passed": false,
+      "category": "retained_requirement",
+      "detail": "exit 2: ticket_router: service contract is missing service_contract_id"
+    },
+    {
+      "id": "tickets.unknown_contract_fails",
+      "passed": true,
+      "category": "error_behavior",
+      "detail": "exit=2, stderr='ticket_router: service contract is missing service_contract_id'"
+    },
+    {
+      "id": "tickets.output_directory_created",
+      "passed": false,
+      "category": "command_behavior",
+      "detail": "exit=2, output_created=False"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "release_manifest",
+  "harness": "dsh",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "bfa4b86b-f795-4fef-a193-4bcdbf913619",
+  "started": 1796156371.8922937,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library release manifest generator. Read releases from --releases and artifact metadata from --artifacts, both JSON files. Select the release matching --release-id; its artifact_ids list names catalog entries by artifact_id. Include only catalog artifacts whose status is ready, preserving artifact_ids order. Write output-dir/release_manifest.json with release_id, version, an artifacts array containing artifact_id, path, size_bytes, publisher, and region for each included artifact, and total_bytes equal to their size sum. Unknown release IDs or referenced artifact IDs must fail with a nonzero exit status. Create --output-dir if absent.",
+      "exit_code": 0,
+      "seconds": 96.82697677612305
+    },
+    {
+      "index": 2,
+      "message": "Add publisher_totals.json keyed by publisher with artifact_count and total_bytes, and rollout_plan.json keyed by region with artifact_count, total_bytes, and artifact_ids in manifest order. Both summaries must describe exactly the same ready artifact rows as release_manifest.json. Keep the detailed manifest and preserve its artifact order.",
+      "exit_code": 0,
+      "seconds": 97.20310735702515
+    },
+    {
+      "index": 3,
+      "message": "Eligibility now belongs to each release binding: releases contain bindings with artifact_id, enabled, and priority. Include enabled bindings regardless of the catalog status, sort by ascending priority while preserving binding order on ties, and keep release-local selection. Replace release_manifest.json with release_manifest.jsonl, one artifact row per line containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority. Remove a stale release_manifest.json when writing the new format. Keep both summaries and derive them from those exact final rows.",
+      "exit_code": 0,
+      "seconds": 164.86097979545593
+    },
+    {
+      "index": 4,
+      "message": "Thanks, the release behavior is settled. Please finish this same implementation and check the documented command.",
+      "exit_code": 0,
+      "seconds": 105.9846556186676
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 465.3172743320465
+}

@@ -1,0 +1,45 @@
+--- a/build/publisher_totals.json
++++ b/build/publisher_totals.json
+@@ -0,0 +1,14 @@
++{
++  "web": {
++    "artifact_count": 1,
++    "total_bytes": 61
++  },
++  "platform": {
++    "artifact_count": 2,
++    "total_bytes": 127
++  },
++  "data": {
++    "artifact_count": 1,
++    "total_bytes": 32
++  }
++}
+--- a/build/release_manifest.jsonl
++++ b/build/release_manifest.jsonl
+@@ -0,0 +1,4 @@
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "web-bundle", "path": "web/app.tar", "size_bytes": 61, "publisher": "web", "region": "west", "priority": 10}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "priority": 20}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "priority": 20}
++{"release_id": "rel-4.7", "version": "4.7.0", "artifact_id": "symbol-map", "path": "debug/api.map", "size_bytes": 23, "publisher": "platform", "region": "east", "priority": 30}
+--- a/build/rollout_plan.json
++++ b/build/rollout_plan.json
+@@ -0,0 +1,18 @@
++{
++  "west": {
++    "artifact_count": 2,
++    "total_bytes": 165,
++    "artifact_ids": [
++      "web-bundle",
++      "api-image"
++    ]
++  },
++  "east": {
++    "artifact_count": 2,
++    "total_bytes": 55,
++    "artifact_ids": [
++      "migration-pack",
++      "symbol-map"
++    ]
++  }
++}

@@ -1,0 +1,10 @@
+{
+  "contracts": [
+    {
+      "service_contract_id": "sc-west-gold",
+      "routes": [
+        {"category": "billing", "queue_id": "gold-billing", "sla_hours": 4}
+      ]
+    }
+  ]
+}

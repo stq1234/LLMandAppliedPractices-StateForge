@@ -1,0 +1,51 @@
+[
+  {
+    "turn": 1,
+    "revision": 1,
+    "requirements": 9,
+    "derived": 0,
+    "observations": 0,
+    "rejected_annotations": [],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 2,
+    "revision": 2,
+    "requirements": 15,
+    "derived": 0,
+    "observations": 2,
+    "rejected_annotations": [],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 3,
+    "revision": 3,
+    "requirements": 16,
+    "derived": 0,
+    "observations": 5,
+    "rejected_annotations": [],
+    "invalidated": 10,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 4,
+    "revision": 4,
+    "requirements": 17,
+    "derived": 4,
+    "observations": 7,
+    "rejected_annotations": [
+      {
+        "section": "observations",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e45",
+          "quote": "test_stale_orders_csv_is_removed ... ok"
+        }
+      }
+    ],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  }
+]

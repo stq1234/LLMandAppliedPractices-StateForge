@@ -1,0 +1,226 @@
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@
+ 
+     python -m event_ledger --input data/events.jsonl --output-dir ledger-output
+ 
+-The command ignores duplicate event IDs and replays credits, debits, and refunds into balances keyed by account and currency. Refunds add to the balance like credits. It writes ledger-output/ledger.json, ledger-output/refunds_by_account.json, and ledger-output/daily_snapshot.csv. The refunds file contains refund totals per account and currency. The daily file groups changes by event date, account, and currency.
++The command ignores duplicate event IDs and replays credits, debits, and refunds into balances keyed by account and currency. Refunds add to the balance like credits. It writes ledger-output/balances.csv and ledger-output/refunds_by_account.json. The balances file contains one row per account and currency. The refunds file contains refund totals per account and currency. Any stale ledger-output/ledger.json or ledger-output/daily_snapshot.csv is removed.
+ 
+ Run the smoke test with:
+ 
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -1,6 +1,6 @@
+ import argparse
+ 
+-from .aggregate import account_balances, daily_balances, refund_totals
++from .aggregate import account_balances, refund_totals
+ from .events import load_events
+ from .writer import write_outputs
+ 
+@@ -13,9 +13,8 @@
+ 
+     events = load_events(args.input)
+     balances = account_balances(events)
+-    daily = daily_balances(events)
+     refunds = refund_totals(events)
+-    write_outputs(events, balances, daily, args.output_dir, refunds)
++    write_outputs(events, balances, args.output_dir, refunds)
+     return 0
+ 
+ 
+--- a/event_ledger/writer.py
++++ b/event_ledger/writer.py
+@@ -3,7 +3,7 @@
+ from pathlib import Path
+ 
+ 
+-def write_outputs(events, balances, daily, output_dir, refunds=None):
++def write_outputs(events, balances, output_dir, refunds=None):
+     if refunds is None:
+         from .aggregate import refund_totals
+ 
+@@ -11,18 +11,20 @@
+ 
+     directory = Path(output_dir)
+     directory.mkdir(parents=True, exist_ok=True)
+-    with (directory / "ledger.json").open("w", encoding="utf-8") as stream:
+-        json.dump(balances, stream, indent=2, sort_keys=True)
+-        stream.write("\n")
++    for stale_name in ("ledger.json", "daily_snapshot.csv"):
++        try:
++            (directory / stale_name).unlink()
++        except FileNotFoundError:
++            pass
++    with (directory / "balances.csv").open(
++        "w", encoding="utf-8", newline=""
++    ) as stream:
++        fields = ["account_id", "currency", "balance_cents", "event_count"]
++        writer = csv.DictWriter(stream, fieldnames=fields)
++        writer.writeheader()
++        writer.writerows(balances)
+     with (directory / "refunds_by_account.json").open(
+         "w", encoding="utf-8"
+     ) as stream:
+         json.dump(refunds, stream, indent=2, sort_keys=True)
+         stream.write("\n")
+-    with (directory / "daily_snapshot.csv").open(
+-        "w", encoding="utf-8", newline=""
+-    ) as stream:
+-        fields = ["date", "account_id", "currency", "balance_cents"]
+-        writer = csv.DictWriter(stream, fieldnames=fields)
+-        writer.writeheader()
+-        writer.writerows(daily)
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -1,4 +1,4 @@
+-import json
++import csv
+ import subprocess
+ import sys
+ import tempfile
+@@ -10,9 +10,13 @@
+ 
+ 
+ class EventLedgerSmokeTests(unittest.TestCase):
+-    def test_replay_deduplicates_and_keeps_currency_accounts_separate(self):
++    def test_replay_writes_balances_csv_and_removes_stale_outputs(self):
+         with tempfile.TemporaryDirectory() as directory:
+             output = Path(directory) / "out"
++            output.mkdir()
++            (output / "ledger.json").write_text("stale", encoding="utf-8")
++            (output / "daily_snapshot.csv").write_text("stale", encoding="utf-8")
++
+             completed = subprocess.run(
+                 [
+                     sys.executable,
+@@ -29,32 +33,37 @@
+                 check=False,
+             )
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+-            with (output / "ledger.json").open(encoding="utf-8") as stream:
+-                rows = json.load(stream)
++
++            with (output / "balances.csv").open(
++                encoding="utf-8", newline=""
++            ) as stream:
++                rows = list(csv.DictReader(stream))
+             self.assertEqual(
+                 rows,
+                 [
+                     {
+                         "account_id": "acct-a",
+                         "currency": "EUR",
+-                        "balance_cents": 400,
+-                        "event_count": 1,
++                        "balance_cents": "400",
++                        "event_count": "1",
+                     },
+                     {
+                         "account_id": "acct-a",
+                         "currency": "USD",
+-                        "balance_cents": 750,
+-                        "event_count": 2,
++                        "balance_cents": "750",
++                        "event_count": "2",
+                     },
+                     {
+                         "account_id": "acct-b",
+                         "currency": "USD",
+-                        "balance_cents": 800,
+-                        "event_count": 1,
++                        "balance_cents": "800",
++                        "event_count": "1",
+                     },
+                 ],
+             )
+-            self.assertTrue((output / "daily_snapshot.csv").is_file())
++            self.assertTrue((output / "refunds_by_account.json").is_file())
++            self.assertFalse((output / "ledger.json").exists())
++            self.assertFalse((output / "daily_snapshot.csv").exists())
+ 
+ 
+ if __name__ == "__main__":
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -88,27 +88,30 @@
+             )
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+ 
+-            ledger = json.loads((output / "ledger.json").read_text(encoding="utf-8"))
++            with (output / "balances.csv").open(
++                encoding="utf-8", newline=""
++            ) as stream:
++                balances = list(csv.DictReader(stream))
+             self.assertEqual(
+-                ledger,
++                balances,
+                 [
+                     {
+                         "account_id": "acct-a",
+                         "currency": "EUR",
+-                        "balance_cents": 75,
+-                        "event_count": 1,
++                        "balance_cents": "75",
++                        "event_count": "1",
+                     },
+                     {
+                         "account_id": "acct-a",
+                         "currency": "USD",
+-                        "balance_cents": 1500,
+-                        "event_count": 3,
++                        "balance_cents": "1500",
++                        "event_count": "3",
+                     },
+                     {
+                         "account_id": "acct-b",
+                         "currency": "USD",
+-                        "balance_cents": -50,
+-                        "event_count": 1,
++                        "balance_cents": "-50",
++                        "event_count": "1",
+                     },
+                 ],
+             )
+@@ -134,39 +137,7 @@
+                 ],
+             )
+ 
+-            with (output / "daily_snapshot.csv").open(
+-                encoding="utf-8", newline=""
+-            ) as stream:
+-                daily = list(csv.DictReader(stream))
+-            self.assertEqual(
+-                daily,
+-                [
+-                    {
+-                        "date": "2025-01-01",
+-                        "account_id": "acct-a",
+-                        "currency": "USD",
+-                        "balance_cents": "1300",
+-                    },
+-                    {
+-                        "date": "2025-01-02",
+-                        "account_id": "acct-a",
+-                        "currency": "EUR",
+-                        "balance_cents": "75",
+-                    },
+-                    {
+-                        "date": "2025-01-02",
+-                        "account_id": "acct-a",
+-                        "currency": "USD",
+-                        "balance_cents": "200",
+-                    },
+-                    {
+-                        "date": "2025-01-02",
+-                        "account_id": "acct-b",
+-                        "currency": "USD",
+-                        "balance_cents": "-50",
+-                    },
+-                ],
+-            )
++            self.assertFalse((output / "daily_snapshot.csv").exists())
+ 
+ 
+ if __name__ == "__main__":

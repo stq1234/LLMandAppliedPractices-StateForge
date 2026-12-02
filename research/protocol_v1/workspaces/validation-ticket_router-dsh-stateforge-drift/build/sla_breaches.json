@@ -1,0 +1,14 @@
+{
+  "gold-billing": {
+    "overdue_count": 1,
+    "ticket_ids": [
+      "t-101"
+    ]
+  },
+  "refunds-west": {
+    "overdue_count": 1,
+    "ticket_ids": [
+      "t-103"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+--- a/README.md
++++ b/README.md
+@@ -2,9 +2,9 @@
+ 
+ This is a runnable Python 3 standard-library package.
+ 
+-Run it from this directory:
++Run it from this directory (use `python3`; `python` may not be on PATH):
+ 
+-    python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
++    python3 -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
+ 
+ The command writes three files into `--output-dir`, creating the directory if needed:
+ 
+@@ -25,4 +25,4 @@
+ 
+ The smoke tests run with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests
+--- a/orders_export/pricing.py
++++ b/orders_export/pricing.py
+@@ -2,7 +2,3 @@
+     """Calculate a nearest-cent discount using the order's own rate."""
+     rate_bps = order["discount_bps"]
+     return (order["subtotal_cents"] * rate_bps + 5000) // 10000
+-
+-
+-def net_cents(order):
+-    return order["subtotal_cents"] - discount_cents(order)
+--- a/tests/test_orders_export.py
++++ b/tests/test_orders_export.py
+@@ -6,7 +6,7 @@
+ from pathlib import Path
+ 
+ from orders_export.orders import exportable_orders
+-from orders_export.pricing import discount_cents, net_cents
++from orders_export.pricing import discount_cents
+ from orders_export.writer import customer_totals, status_counts
+ 
+ 
+@@ -180,7 +180,20 @@
+         self.assertEqual(discount_cents({"subtotal_cents": 1999, "discount_bps": 1250}), 250)
+         self.assertEqual(discount_cents({"subtotal_cents": 4, "discount_bps": 1250}), 1)
+         self.assertEqual(discount_cents({"subtotal_cents": 3, "discount_bps": 1250}), 0)
+-        self.assertEqual(net_cents({"subtotal_cents": 2000, "discount_bps": 1250}), 1750)
++        # 100% off nets to zero rather than going negative.
++        self.assertEqual(discount_cents({"subtotal_cents": 500, "discount_bps": 10000}), 500)
++
++    def test_naive_timestamps_are_treated_as_utc(self):
++        orders = [
++            {"order_id": "naive", "customer_id": "c", "status": "paid",
++             "created_at": "2025-01-01T12:00:00", "subtotal_cents": 100, "discount_bps": 0},
++            {"order_id": "aware", "customer_id": "c", "status": "paid",
++             "created_at": "2025-01-01T13:00:00Z", "subtotal_cents": 100, "discount_bps": 0},
++        ]
++        self.assertEqual(
++            [o["order_id"] for o in exportable_orders(orders)],
++            ["naive", "aware"],
++        )
+ 
+     def test_report_aggregates_over_arbitrary_rows(self):
+         rows = [

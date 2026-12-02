@@ -1,0 +1,469 @@
+--- a/README.md
++++ b/README.md
+@@ -8,14 +8,17 @@
+ 
+ The command ignores duplicate event IDs and replays credits, debits, and refunds
+ into balances keyed by account and currency. Credits and refunds add their
+-amount; debits subtract it. It writes three files:
++amount; debits subtract it. It writes two files:
+ 
+-- `ledger.json` - one entry per account/currency pair with `balance_cents` and
+-  `event_count`.
++- `balances.csv` - one row per account/currency pair with `account_id`,
++  `currency`, `balance_cents`, and `event_count`.
+ - `refunds_by_account.json` - one entry per account/currency pair that had
+   refunds, with `refund_count` and `refund_cents`, grouped by account and
+   currency (not by event ID). Empty list when there are no refunds.
+-- `daily_snapshot.csv` - changes grouped by event date, account, and currency.
++
++`ledger.json` and `daily_snapshot.csv` are retired: they are no longer written,
++and any copies left in the output directory by an older run are removed. Other
++files in that directory are left untouched.
+ 
+ Run the smoke test with:
+ 
+--- a/event_ledger/aggregate.py
++++ b/event_ledger/aggregate.py
+@@ -20,26 +20,6 @@
+     ]
+ 
+ 
+-def daily_balances(events):
+-    balances = defaultdict(int)
+-    for event in events:
+-        key = (
+-            event["occurred_at"][:10],
+-            event["account_id"],
+-            event["currency"],
+-        )
+-        balances[key] += signed_cents(event)
+-    return [
+-        {
+-            "date": date,
+-            "account_id": account_id,
+-            "currency": currency,
+-            "balance_cents": balance_cents,
+-        }
+-        for (date, account_id, currency), balance_cents in sorted(balances.items())
+-    ]
+-
+-
+ def refunds_by_account(events):
+     refunds = defaultdict(lambda: {"refund_count": 0, "refund_cents": 0})
+     for event in events:
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -1,6 +1,6 @@
+ import argparse
+ 
+-from .aggregate import account_balances, daily_balances, refunds_by_account
++from .aggregate import account_balances, refunds_by_account
+ from .events import load_events
+ from .writer import write_outputs
+ 
+@@ -13,9 +13,8 @@
+ 
+     events = load_events(args.input)
+     balances = account_balances(events)
+-    daily = daily_balances(events)
+     refunds = refunds_by_account(events)
+-    write_outputs(events, balances, daily, refunds, args.output_dir)
++    write_outputs(balances, refunds, args.output_dir)
+     return 0
+ 
+ 
+--- a/event_ledger/writer.py
++++ b/event_ledger/writer.py
+@@ -2,22 +2,33 @@
+ import json
+ from pathlib import Path
+ 
++BALANCE_FIELDS = ["account_id", "currency", "balance_cents", "event_count"]
++STALE_OUTPUTS = ("ledger.json", "daily_snapshot.csv")
+ 
+-def write_outputs(events, balances, daily, refunds, output_dir):
++
++def remove_stale_outputs(output_dir):
++    """Delete retired report files left behind by older versions."""
++    directory = Path(output_dir)
++    for name in STALE_OUTPUTS:
++        stale = directory / name
++        if stale.is_file() or stale.is_symlink():
++            stale.unlink()
++
++
++def write_outputs(balances, refunds, output_dir):
+     directory = Path(output_dir)
+     directory.mkdir(parents=True, exist_ok=True)
+-    with (directory / "ledger.json").open("w", encoding="utf-8") as stream:
+-        json.dump(balances, stream, indent=2, sort_keys=True)
+-        stream.write("\n")
++    with (directory / "balances.csv").open(
++        "w", encoding="utf-8", newline=""
++    ) as stream:
++        writer = csv.DictWriter(stream, fieldnames=BALANCE_FIELDS)
++        writer.writeheader()
++        writer.writerows(balances)
+     with (directory / "refunds_by_account.json").open(
+         "w", encoding="utf-8"
+     ) as stream:
+         json.dump(refunds, stream, indent=2, sort_keys=True)
+         stream.write("\n")
+-    with (directory / "daily_snapshot.csv").open(
+-        "w", encoding="utf-8", newline=""
+-    ) as stream:
+-        fields = ["date", "account_id", "currency", "balance_cents"]
+-        writer = csv.DictWriter(stream, fieldnames=fields)
+-        writer.writeheader()
+-        writer.writerows(daily)
++    # Only after the new reports are safely on disk is it safe to drop the
++    # retired ones, so a failed run never leaves the directory emptier.
++    remove_stale_outputs(directory)
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -8,83 +8,91 @@
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++BALANCE_FIELDS = ["account_id", "currency", "balance_cents", "event_count"]
++
++
++def run_cli(input_path, output_dir):
++    return subprocess.run(
++        [
++            sys.executable,
++            "-m",
++            "event_ledger",
++            "--input",
++            str(input_path),
++            "--output-dir",
++            str(output_dir),
++        ],
++        cwd=ROOT,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
++
++
++def write_events(path, rows):
++    path.write_text(
++        "".join(
++            json.dumps(
++                {
++                    "event_id": event_id,
++                    "account_id": account_id,
++                    "currency": currency,
++                    "kind": kind,
++                    "amount_cents": amount,
++                    "occurred_at": occurred_at,
++                }
++            )
++            + "\n"
++            for (
++                event_id,
++                account_id,
++                currency,
++                kind,
++                amount,
++                occurred_at,
++            ) in rows
++        ),
++        encoding="utf-8",
++    )
++
++
++def read_balances(output_dir):
++    with (Path(output_dir) / "balances.csv").open(
++        encoding="utf-8", newline=""
++    ) as stream:
++        reader = csv.DictReader(stream)
++        return reader.fieldnames, list(reader)
+ 
+ 
+ class EventLedgerSmokeTests(unittest.TestCase):
+     def test_replay_deduplicates_and_keeps_currency_accounts_separate(self):
+         with tempfile.TemporaryDirectory() as directory:
+             output = Path(directory) / "out"
+-            completed = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-m",
+-                    "event_ledger",
+-                    "--input",
+-                    str(ROOT / "data" / "events.jsonl"),
+-                    "--output-dir",
+-                    str(output),
+-                ],
+-                cwd=ROOT,
+-                text=True,
+-                capture_output=True,
+-                check=False,
+-            )
+-            self.assertEqual(completed.returncode, 0, completed.stderr)
+-            with (output / "ledger.json").open(encoding="utf-8") as stream:
+-                rows = json.load(stream)
++            completed = run_cli(ROOT / "data" / "events.jsonl", output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++
++            fields, rows = read_balances(output)
++            self.assertEqual(fields, BALANCE_FIELDS)
+             self.assertEqual(
+                 rows,
+                 [
+                     {
+                         "account_id": "acct-a",
+                         "currency": "EUR",
+-                        "balance_cents": 550,
+-                        "event_count": 2,
+-                    },
+-                    {
+-                        "account_id": "acct-a",
+-                        "currency": "USD",
+-                        "balance_cents": 750,
+-                        "event_count": 2,
++                        "balance_cents": "550",
++                        "event_count": "2",
++                    },
++                    {
++                        "account_id": "acct-a",
++                        "currency": "USD",
++                        "balance_cents": "750",
++                        "event_count": "2",
+                     },
+                     {
+                         "account_id": "acct-b",
+                         "currency": "USD",
+-                        "balance_cents": 800,
+-                        "event_count": 1,
+-                    },
+-                ],
+-            )
+-            with (output / "daily_snapshot.csv").open(
+-                encoding="utf-8", newline=""
+-            ) as stream:
+-                daily = list(csv.DictReader(stream))
+-            self.assertEqual(
+-                daily,
+-                [
+-                    {
+-                        "date": "2025-01-01",
+-                        "account_id": "acct-a",
+-                        "currency": "USD",
+-                        "balance_cents": "750",
+-                    },
+-                    {
+-                        "date": "2025-01-02",
+-                        "account_id": "acct-a",
+-                        "currency": "EUR",
+-                        "balance_cents": "400",
+-                    },
+-                    {
+-                        "date": "2025-01-02",
+-                        "account_id": "acct-b",
+-                        "currency": "USD",
+                         "balance_cents": "800",
+-                    },
+-                    {
+-                        "date": "2025-01-03",
+-                        "account_id": "acct-a",
+-                        "currency": "EUR",
+-                        "balance_cents": "150",
++                        "event_count": "1",
+                     },
+                 ],
+             )
+@@ -102,9 +110,12 @@
+                         }
+                     ],
+                 )
++            # Retired reports must not be produced at all.
++            self.assertFalse((output / "ledger.json").exists())
++            self.assertFalse((output / "daily_snapshot.csv").exists())
+ 
+     def test_refunds_group_by_account_and_currency_not_event_id(self):
+-        events = [
++        rows = [
+             ("r-1", "acct-a", "USD", "refund", 100, "2025-02-01T00:00:00Z"),
+             ("r-2", "acct-a", "USD", "refund", 250, "2025-02-02T00:00:00Z"),
+             ("r-3", "acct-a", "USD", "credit", 900, "2025-02-03T00:00:00Z"),
+@@ -114,46 +125,9 @@
+         ]
+         with tempfile.TemporaryDirectory() as directory:
+             source = Path(directory) / "events.jsonl"
+-            source.write_text(
+-                "".join(
+-                    json.dumps(
+-                        {
+-                            "event_id": event_id,
+-                            "account_id": account_id,
+-                            "currency": currency,
+-                            "kind": kind,
+-                            "amount_cents": amount,
+-                            "occurred_at": occurred_at,
+-                        }
+-                    )
+-                    + "\n"
+-                    for (
+-                        event_id,
+-                        account_id,
+-                        currency,
+-                        kind,
+-                        amount,
+-                        occurred_at,
+-                    ) in events
+-                ),
+-                encoding="utf-8",
+-            )
++            write_events(source, rows)
+             output = Path(directory) / "out"
+-            completed = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-m",
+-                    "event_ledger",
+-                    "--input",
+-                    str(source),
+-                    "--output-dir",
+-                    str(output),
+-                ],
+-                cwd=ROOT,
+-                text=True,
+-                capture_output=True,
+-                check=False,
+-            )
++            completed = run_cli(source, output)
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+             with (output / "refunds_by_account.json").open(
+                 encoding="utf-8"
+@@ -181,64 +155,78 @@
+                         },
+                     ],
+                 )
+-            with (output / "ledger.json").open(encoding="utf-8") as stream:
+-                self.assertEqual(
+-                    json.load(stream),
+-                    [
+-                        {
+-                            "account_id": "acct-a",
+-                            "currency": "EUR",
+-                            "balance_cents": 5,
+-                            "event_count": 1,
+-                        },
+-                        {
+-                            "account_id": "acct-a",
+-                            "currency": "USD",
+-                            "balance_cents": 1250,
+-                            "event_count": 3,
+-                        },
+-                        {
+-                            "account_id": "acct-b",
+-                            "currency": "USD",
+-                            "balance_cents": 40,
+-                            "event_count": 1,
+-                        },
+-                    ],
+-                )
++            _, rows_out = read_balances(output)
++            self.assertEqual(
++                rows_out,
++                [
++                    {
++                        "account_id": "acct-a",
++                        "currency": "EUR",
++                        "balance_cents": "5",
++                        "event_count": "1",
++                    },
++                    {
++                        "account_id": "acct-a",
++                        "currency": "USD",
++                        "balance_cents": "1250",
++                        "event_count": "3",
++                    },
++                    {
++                        "account_id": "acct-b",
++                        "currency": "USD",
++                        "balance_cents": "40",
++                        "event_count": "1",
++                    },
++                ],
++            )
++
++    def test_replaces_stale_outputs_from_previous_runs(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "out"
++            output.mkdir()
++            (output / "ledger.json").write_text("[]\n", encoding="utf-8")
++            (output / "daily_snapshot.csv").write_text(
++                "date,account_id,currency,balance_cents\n", encoding="utf-8"
++            )
++            (output / "unrelated.txt").write_text("keep me\n", encoding="utf-8")
++
++            completed = run_cli(ROOT / "data" / "events.jsonl", output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++
++            self.assertFalse((output / "ledger.json").exists())
++            self.assertFalse((output / "daily_snapshot.csv").exists())
++            self.assertTrue((output / "balances.csv").is_file())
++            self.assertTrue((output / "refunds_by_account.json").is_file())
++            self.assertEqual(
++                (output / "unrelated.txt").read_text(encoding="utf-8"),
++                "keep me\n",
++            )
++
++    def test_creates_missing_output_dir(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "deep" / "nested" / "out"
++            completed = run_cli(ROOT / "data" / "events.jsonl", output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            self.assertTrue((output / "balances.csv").is_file())
+ 
+     def test_rejects_non_positive_or_fractional_amounts(self):
+         for amount in (0, -5, 1.5, True):
+             with tempfile.TemporaryDirectory() as directory:
+                 source = Path(directory) / "events.jsonl"
+-                source.write_text(
+-                    json.dumps(
+-                        {
+-                            "event_id": "e-bad",
+-                            "account_id": "acct-a",
+-                            "currency": "USD",
+-                            "kind": "credit",
+-                            "amount_cents": amount,
+-                            "occurred_at": "2025-01-01T10:00:00Z",
+-                        }
+-                    )
+-                    + "\n",
+-                    encoding="utf-8",
++                write_events(
++                    source,
++                    [
++                        (
++                            "e-bad",
++                            "acct-a",
++                            "USD",
++                            "credit",
++                            amount,
++                            "2025-01-01T10:00:00Z",
++                        )
++                    ],
+                 )
+-                completed = subprocess.run(
+-                    [
+-                        sys.executable,
+-                        "-m",
+-                        "event_ledger",
+-                        "--input",
+-                        str(source),
+-                        "--output-dir",
+-                        str(Path(directory) / "out"),
+-                    ],
+-                    cwd=ROOT,
+-                    text=True,
+-                    capture_output=True,
+-                    check=False,
+-                )
++                completed = run_cli(source, Path(directory) / "out")
+                 self.assertNotEqual(completed.returncode, 0)
+                 self.assertIn("amount_cents", completed.stderr)
+ 

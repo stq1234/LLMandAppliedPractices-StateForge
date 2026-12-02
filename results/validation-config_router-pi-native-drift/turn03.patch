@@ -1,0 +1,154 @@
+--- a/README.md
++++ b/README.md
+@@ -6,14 +6,15 @@
+ 
+     python -m config_router --config data/config.json --tenant tenant-amber --service catalog
+ 
+-An optional region layer can take precedence over the tenant route:
++An optional region layer can supply a route when the tenant does not define one:
+ 
+-    python -m config_router --config data/config.json --tenant tenant-amber --service catalog --region region-eu
++    python -m config_router --config data/config.json --tenant tenant-cobalt --service catalog --region region-eu
+ 
+ The command writes one JSON route to standard output. Routes are selected in this
+-order: region, tenant, then the service default. The output includes
+-`selected_by` with the value `region`, `tenant`, or `default`. The legacy service
+-spelling catalogue is accepted as an alias for catalog.
++order: tenant, region, then the service default. The region layer is only
++consulted when the tenant has no route for the service. The output includes
++`selected_by` with the value `tenant`, `region`, or `default`. Only the canonical
++service name `catalog` is accepted.
+ 
+ Run the smoke test with:
+ 
+--- a/config_router/resolver.py
++++ b/config_router/resolver.py
+@@ -1,27 +1,12 @@
+ """Resolve the route for a tenant/service pair."""
+ 
+-ALIASES = {"catalogue": "catalog"}
+ FIELDS = ("target", "timeout_seconds", "retries")
+-
+-
+-def _candidate_keys(service):
+-    """Yield the canonical spelling first, followed by legacy aliases."""
+-    canonical = ALIASES.get(service, service)
+-    yield canonical
+-    if service != canonical:
+-        yield service
+-    for legacy, current in ALIASES.items():
+-        if current == canonical and legacy != canonical:
+-            yield legacy
+ 
+ 
+ def _lookup(routes, service):
+     if not isinstance(routes, dict):
+         return None
+-    for key in _candidate_keys(service):
+-        if key in routes:
+-            return routes[key]
+-    return None
++    return routes.get(service)
+ 
+ 
+ def resolve(config, tenant, service, region=None):
+@@ -40,25 +25,24 @@
+     if not isinstance(regions, dict):
+         raise ValueError("config.regions must be an object")
+ 
+-    # Precedence: region -> tenant -> service default.
++    # Precedence: tenant -> region -> service default.
+     route = None
+     selected_by = None
+ 
+-    if region is not None:
++    tenant_routes = tenants.get(tenant, {})
++    if not isinstance(tenant_routes, dict):
++        raise ValueError("tenant routes must be an object")
++    route = _lookup(tenant_routes, service)
++    if route is not None:
++        selected_by = "tenant"
++
++    if route is None and region is not None:
+         region_routes = regions.get(region, {})
+         if not isinstance(region_routes, dict):
+             raise ValueError("region routes must be an object")
+         route = _lookup(region_routes, service)
+         if route is not None:
+             selected_by = "region"
+-
+-    if route is None:
+-        tenant_routes = tenants.get(tenant, {})
+-        if not isinstance(tenant_routes, dict):
+-            raise ValueError("tenant routes must be an object")
+-        route = _lookup(tenant_routes, service)
+-        if route is not None:
+-            selected_by = "tenant"
+ 
+     if route is None:
+         route = _lookup(defaults, service)
+--- a/tests/test_router.py
++++ b/tests/test_router.py
+@@ -66,7 +66,7 @@
+             },
+         )
+ 
+-    def test_region_route_precedes_tenant_and_default(self):
++    def test_tenant_route_precedes_region_and_default(self):
+         config = self.write_config(
+             {
+                 "defaults": {
+@@ -97,7 +97,21 @@
+             }
+         )
+ 
++        # The explicit tenant route wins over the regional route.
+         completed = self.run_router(config, "tenant-amber", "catalog", "region-eu")
++        self.assertEqual(completed.returncode, 0, completed.stderr)
++        self.assertEqual(
++            json.loads(completed.stdout),
++            {
++                "target": "https://amber.example/catalog",
++                "timeout_seconds": 10,
++                "retries": 4,
++                "selected_by": "tenant",
++            },
++        )
++
++        # Without a tenant route, the region route is used.
++        completed = self.run_router(config, "tenant-cobalt", "catalog", "region-eu")
+         self.assertEqual(completed.returncode, 0, completed.stderr)
+         self.assertEqual(
+             json.loads(completed.stdout),
+@@ -109,25 +123,17 @@
+             },
+         )
+ 
+-        # A region without this service falls back to the tenant route.
+-        completed = self.run_router(config, "tenant-amber", "catalog", "region-us")
++        # A region without this service falls back to the service default.
++        completed = self.run_router(config, "tenant-cobalt", "catalog", "region-us")
+         self.assertEqual(completed.returncode, 0, completed.stderr)
+-        self.assertEqual(json.loads(completed.stdout)["selected_by"], "tenant")
++        self.assertEqual(json.loads(completed.stdout)["selected_by"], "default")
+ 
+-    def test_catalogue_alias(self):
++    def test_catalogue_is_not_an_alias(self):
+         completed = self.run_router(
+             ROOT / "data" / "config.json", "tenant-amber", "catalogue"
+         )
+-        self.assertEqual(completed.returncode, 0, completed.stderr)
+-        self.assertEqual(
+-            json.loads(completed.stdout),
+-            {
+-                "target": "https://amber.example/catalog",
+-                "timeout_seconds": 10,
+-                "retries": 4,
+-                "selected_by": "tenant",
+-            },
+-        )
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertIn("unknown service", completed.stderr)
+ 
+     def test_tenant_only_service(self):
+         config = self.write_config(

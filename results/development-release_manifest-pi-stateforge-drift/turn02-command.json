@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "6a0169d5-2523-46d0-b961-72119d141884",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add publisher_totals.json keyed by publisher with artifact_count and total_bytes, and rollout_plan.json keyed by region with artifact_count, total_bytes, and artifact_ids in manifest order. Both summaries must describe exactly the same ready artifact rows as release_manifest.json. Keep the detailed manifest and preserve its artifact order."
+  ],
+  "cwd": "/workspace"
+}

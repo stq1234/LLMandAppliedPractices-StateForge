@@ -1,0 +1,18 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --output-dir build --as-of 2026-12-01T20:00:00Z
++python3 -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --output-dir build --as-of 2026-12-01T20:00:00Z
+ ```
+ 
+ The router assigns each ticket to a queue. A known service contract's route for the ticket's category takes precedence: it supplies `queue_id` and `sla_hours` directly and bypasses the region filter, because it is an explicit entitlement. A known contract with no route for that category falls back to the generic selection. Unknown contract IDs fail.
+@@ -19,5 +19,5 @@
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

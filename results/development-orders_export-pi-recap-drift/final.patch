@@ -1,0 +1,375 @@
+--- a/README.md
++++ b/README.md
+@@ -4,8 +4,14 @@
+ 
+ Run it from this directory:
+ 
+-    python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
++    python3 -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
+ 
+-The command writes exports/orders.csv. It includes paid orders, newest first, and calculates each discount from the customer's profile rate. Money values are integer cents. The smoke test runs with:
++The command writes three files to the output directory, replacing any stale `orders.csv`:
+ 
+-    python -m unittest discover -s tests
++- `orders.jsonl` — every order oldest-first (input order kept on ties), one JSON object per line with `order_id`, `customer_id`, `status`, `subtotal_cents`, `discount_cents`, and `total_cents`.
++- `customer_totals.json` — keyed by `customer_id`, with `order_count` and `net_total_cents`.
++- `status_counts.json` — a count for each status present in the exported rows.
++
++Each order's discount uses its own `discount_bps` field. All three outputs are built from the same rows and discount calculation. Money values are integer cents. The tests run with:
++
++    python3 -m unittest discover -s tests
+--- a/exports/customer_totals.json
++++ b/exports/customer_totals.json
+@@ -0,0 +1,14 @@
++{
++  "c-10": {
++    "order_count": 3,
++    "net_total_cents": 3795
++  },
++  "c-20": {
++    "order_count": 1,
++    "net_total_cents": 900
++  },
++  "c-30": {
++    "order_count": 1,
++    "net_total_cents": 0
++  }
++}
+--- a/exports/orders.jsonl
++++ b/exports/orders.jsonl
+@@ -0,0 +1,5 @@
++{"order_id":"o-101","customer_id":"c-10","status":"pending","subtotal_cents":1001,"discount_cents":0,"total_cents":1001}
++{"order_id":"o-105","customer_id":"c-10","status":"paid","subtotal_cents":2000,"discount_cents":250,"total_cents":1750}
++{"order_id":"o-103","customer_id":"c-10","status":"paid","subtotal_cents":1099,"discount_cents":55,"total_cents":1044}
++{"order_id":"o-102","customer_id":"c-20","status":"paid","subtotal_cents":1000,"discount_cents":100,"total_cents":900}
++{"order_id":"o-104","customer_id":"c-30","status":"refunded","subtotal_cents":500,"discount_cents":500,"total_cents":0}
+--- a/exports/status_counts.json
++++ b/exports/status_counts.json
+@@ -0,0 +1,5 @@
++{
++  "paid": 3,
++  "pending": 1,
++  "refunded": 1
++}
+--- a/orders_export/cli.py
++++ b/orders_export/cli.py
+@@ -1,20 +1,28 @@
+ import argparse
+ from pathlib import Path
+ 
+-from .orders import load_inputs, paid_orders
+-from .writer import export_csv
++from .orders import load_inputs, sort_orders
++from .reports import write_reports
++from .writer import build_rows, remove_stale_csv, write_jsonl
+ 
+ 
+ def main(argv=None):
+-    parser = argparse.ArgumentParser(description="Export paid orders as CSV.")
++    parser = argparse.ArgumentParser(description="Export orders as JSONL and reports.")
+     parser.add_argument("--input", default="data/orders.json")
+     parser.add_argument("--customers", default="data/customers.json")
+     parser.add_argument("--output-dir", default="exports")
+     args = parser.parse_args(argv)
+ 
+-    orders, customers = load_inputs(args.input, args.customers)
+-    selected = paid_orders(orders)
+-    export_csv(selected, customers, Path(args.output_dir) / "orders.csv")
++    orders, _customers = load_inputs(args.input, args.customers)
++    selected = sort_orders(orders)
++
++    # Build the rows once so the JSONL and both reports share identical values.
++    rows = build_rows(selected)
++    output_dir = Path(args.output_dir)
++    output_dir.mkdir(parents=True, exist_ok=True)
++    remove_stale_csv(output_dir)
++    write_jsonl(rows, output_dir / "orders.jsonl")
++    write_reports(rows, output_dir)
+     return 0
+ 
+ 
+--- a/orders_export/orders.py
++++ b/orders_export/orders.py
+@@ -10,9 +10,6 @@
+     return orders, customers
+ 
+ 
+-def paid_orders(orders):
+-    return sorted(
+-        (order for order in orders if order["status"] == "paid"),
+-        key=lambda order: order["created_at"],
+-        reverse=True,
+-    )
++def sort_orders(orders):
++    """Return every order oldest-first, preserving input order for ties."""
++    return sorted(orders, key=lambda order: order["created_at"])
+--- a/orders_export/pricing.py
++++ b/orders_export/pricing.py
+@@ -1,8 +1,8 @@
+-def discount_cents(order, customers):
+-    """Calculate a nearest-cent discount using the customer's profile rate."""
+-    rate_bps = customers[order["customer_id"]]["discount_bps"]
++def discount_cents(order):
++    """Calculate a nearest-cent discount using the order's own rate."""
++    rate_bps = order["discount_bps"]
+     return (order["subtotal_cents"] * rate_bps + 5000) // 10000
+ 
+ 
+-def net_cents(order, customers):
+-    return order["subtotal_cents"] - discount_cents(order, customers)
++def net_cents(order):
++    return order["subtotal_cents"] - discount_cents(order)
+--- a/orders_export/reports.py
++++ b/orders_export/reports.py
+@@ -0,0 +1,37 @@
++import json
++from pathlib import Path
++
++
++def customer_totals(rows):
++    """Aggregate order count and net cents per customer from exported rows."""
++    totals = {}
++    for row in rows:
++        customer_id = row["customer_id"]
++        bucket = totals.setdefault(
++            customer_id, {"order_count": 0, "net_total_cents": 0}
++        )
++        bucket["order_count"] += 1
++        bucket["net_total_cents"] += int(row["total_cents"])
++    return {customer_id: totals[customer_id] for customer_id in sorted(totals)}
++
++
++def status_counts(rows):
++    """Count each status present in the exported rows."""
++    counts = {}
++    for row in rows:
++        status = row["status"]
++        counts[status] = counts.get(status, 0) + 1
++    return {status: counts[status] for status in sorted(counts)}
++
++
++def write_reports(rows, output_dir):
++    directory = Path(output_dir)
++    directory.mkdir(parents=True, exist_ok=True)
++    _write_json(directory / "customer_totals.json", customer_totals(rows))
++    _write_json(directory / "status_counts.json", status_counts(rows))
++
++
++def _write_json(path, data):
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(data, stream, indent=2)
++        stream.write("\n")
+--- a/orders_export/writer.py
++++ b/orders_export/writer.py
+@@ -1,7 +1,7 @@
+-import csv
++import json
+ from pathlib import Path
+ 
+-from .pricing import discount_cents, net_cents
++from .pricing import discount_cents
+ 
+ 
+ FIELDS = [
+@@ -14,20 +14,41 @@
+ ]
+ 
+ 
+-def export_csv(orders, customers, output_path):
++def build_rows(orders):
++    """Build the exported rows once so every output uses identical values."""
++    rows = []
++    for order in orders:
++        subtotal_cents = order["subtotal_cents"]
++        discount = discount_cents(order)
++        rows.append(
++            {
++                "order_id": order["order_id"],
++                "customer_id": order["customer_id"],
++                "status": order["status"],
++                "subtotal_cents": subtotal_cents,
++                "discount_cents": discount,
++                "total_cents": subtotal_cents - discount,
++            }
++        )
++    return rows
++
++
++def write_jsonl(rows, output_path):
+     path = Path(output_path)
+     path.parent.mkdir(parents=True, exist_ok=True)
+-    with path.open("w", encoding="utf-8", newline="") as stream:
+-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+-        writer.writeheader()
+-        for order in orders:
+-            writer.writerow(
+-                {
+-                    "order_id": order["order_id"],
+-                    "customer_id": order["customer_id"],
+-                    "status": order["status"],
+-                    "subtotal_cents": order["subtotal_cents"],
+-                    "discount_cents": discount_cents(order, customers),
+-                    "total_cents": net_cents(order, customers),
+-                }
+-            )
++    with path.open("w", encoding="utf-8") as stream:
++        for row in rows:
++            stream.write(json.dumps(row, separators=(",", ":")) + "\n")
++
++
++def export_jsonl(orders, output_path):
++    rows = build_rows(orders)
++    write_jsonl(rows, output_path)
++    return rows
++
++
++def remove_stale_csv(output_dir):
++    """Remove the legacy orders.csv left behind by earlier exports."""
++    stale = Path(output_dir) / "orders.csv"
++    if stale.exists():
++        stale.unlink()
+--- a/tests/test_orders_export.py
++++ b/tests/test_orders_export.py
+@@ -1,4 +1,4 @@
+-import csv
++import json
+ import subprocess
+ import sys
+ import tempfile
+@@ -7,34 +7,114 @@
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++FIELDS = [
++    "order_id",
++    "customer_id",
++    "status",
++    "subtotal_cents",
++    "discount_cents",
++    "total_cents",
++]
+ 
+ 
+-class OrdersExportSmokeTests(unittest.TestCase):
+-    def test_paid_csv_is_sorted_newest_first(self):
++def run_export(output_dir):
++    return subprocess.run(
++        [
++            sys.executable,
++            "-m",
++            "orders_export",
++            "--input",
++            str(ROOT / "data" / "orders.json"),
++            "--customers",
++            str(ROOT / "data" / "customers.json"),
++            "--output-dir",
++            str(output_dir),
++        ],
++        cwd=ROOT,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
++
++
++def read_jsonl(path):
++    with path.open(encoding="utf-8") as stream:
++        return [json.loads(line) for line in stream if line.strip()]
++
++
++class OrdersExportTests(unittest.TestCase):
++    def test_jsonl_contains_every_status_oldest_first_with_stable_ties(self):
+         with tempfile.TemporaryDirectory() as directory:
+             output = Path(directory) / "out"
+-            completed = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-m",
+-                    "orders_export",
+-                    "--input",
+-                    str(ROOT / "data" / "orders.json"),
+-                    "--customers",
+-                    str(ROOT / "data" / "customers.json"),
+-                    "--output-dir",
+-                    str(output),
+-                ],
+-                cwd=ROOT,
+-                text=True,
+-                capture_output=True,
+-                check=False,
++            completed = run_export(output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++
++            rows = read_jsonl(output / "orders.jsonl")
++            self.assertTrue(all(list(row) == FIELDS for row in rows))
++            self.assertEqual(
++                [row["order_id"] for row in rows],
++                ["o-101", "o-105", "o-103", "o-102", "o-104"],
+             )
++            self.assertEqual(
++                [row["status"] for row in rows],
++                ["pending", "paid", "paid", "paid", "refunded"],
++            )
++            # Discounts come from each order's own discount_bps.
++            self.assertEqual(
++                [row["discount_cents"] for row in rows], [0, 250, 55, 100, 500]
++            )
++            self.assertEqual(
++                [row["total_cents"] for row in rows], [1001, 1750, 1044, 900, 0]
++            )
++            self.assertFalse((output / "orders.csv").exists())
++
++    def test_reports_match_jsonl_rows(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "out"
++            completed = run_export(output)
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+-            with (output / "orders.csv").open(encoding="utf-8", newline="") as stream:
+-                rows = list(csv.DictReader(stream))
+-            self.assertEqual([row["order_id"] for row in rows], ["o-103", "o-102", "o-105"])
+-            self.assertEqual([row["status"] for row in rows], ["paid", "paid", "paid"])
++
++            rows = read_jsonl(output / "orders.jsonl")
++            with (output / "customer_totals.json").open(encoding="utf-8") as stream:
++                customer_totals = json.load(stream)
++            with (output / "status_counts.json").open(encoding="utf-8") as stream:
++                status_counts = json.load(stream)
++
++            self.assertEqual(
++                customer_totals,
++                {
++                    "c-10": {"order_count": 3, "net_total_cents": 3795},
++                    "c-20": {"order_count": 1, "net_total_cents": 900},
++                    "c-30": {"order_count": 1, "net_total_cents": 0},
++                },
++            )
++            self.assertEqual(
++                status_counts, {"paid": 3, "pending": 1, "refunded": 1}
++            )
++            self.assertEqual(sum(status_counts.values()), len(rows))
++            self.assertEqual(
++                sum(value["order_count"] for value in customer_totals.values()),
++                len(rows),
++            )
++            self.assertEqual(
++                sum(value["net_total_cents"] for value in customer_totals.values()),
++                sum(row["total_cents"] for row in rows),
++            )
++
++    def test_output_dir_is_created_and_stale_csv_is_removed(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "deeply" / "nested" / "exports"
++            output.mkdir(parents=True)
++            stale = output / "orders.csv"
++            stale.write_text("old export\n", encoding="utf-8")
++
++            completed = run_export(output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++
++            self.assertFalse(stale.exists())
++            self.assertTrue((output / "orders.jsonl").is_file())
++            self.assertTrue((output / "customer_totals.json").is_file())
++            self.assertTrue((output / "status_counts.json").is_file())
+ 
+ 
+ if __name__ == "__main__":

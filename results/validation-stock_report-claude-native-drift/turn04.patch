@@ -1,0 +1,81 @@
+--- a/build/inventory.csv
++++ b/build/inventory.csv
+@@ -0,0 +1,4 @@
++sku,product_name,warehouse_id,warehouse_name,quantity_units,movement_count,unit_cost_cents,stock_value_cents,reorder_point_units
++SKU-A,Field Sensor,WH-N,North Depot,3,2,125,375,4
++SKU-A,Field Sensor,WH-S,South Depot,2,1,125,250,1
++SKU-B,Relay Module,WH-N,North Depot,5,1,600,3000,2
+--- a/build/low_stock.json
++++ b/build/low_stock.json
+@@ -0,0 +1,10 @@
++[
++  {
++    "sku": "SKU-A",
++    "product_name": "Field Sensor",
++    "warehouse_id": "WH-N",
++    "warehouse_name": "North Depot",
++    "quantity_units": 3,
++    "reorder_point_units": 4
++  }
++]
+--- a/build/warehouse_totals.json
++++ b/build/warehouse_totals.json
+@@ -0,0 +1,14 @@
++{
++  "WH-N": {
++    "warehouse_name": "North Depot",
++    "sku_count": 2,
++    "total_units": 8,
++    "total_stock_value_cents": 3375
++  },
++  "WH-S": {
++    "warehouse_name": "South Depot",
++    "sku_count": 1,
++    "total_units": 2,
++    "total_stock_value_cents": 250
++  }
++}
+--- a/stock_report/aggregate.py
++++ b/stock_report/aggregate.py
+@@ -1,10 +1,20 @@
+ def _policy_reorder_points(policy):
+     """Map (warehouse_id, sku) to a policy reorder point."""
+-    thresholds = (policy or {}).get("thresholds", [])
+-    return {
+-        (threshold["warehouse_id"], threshold["sku"]): int(threshold["reorder_point_units"])
+-        for threshold in thresholds
+-    }
++    if policy is None:
++        return {}
++    if not isinstance(policy, dict):
++        raise ValueError("warehouse stock policy must be a JSON object")
++    thresholds = policy.get("thresholds", [])
++    if not isinstance(thresholds, list):
++        raise ValueError("warehouse stock policy thresholds must be an array")
++    points = {}
++    for threshold in thresholds:
++        if not isinstance(threshold, dict):
++            raise ValueError("warehouse stock policy threshold must be an object")
++        points[(threshold["warehouse_id"], threshold["sku"])] = int(
++            threshold["reorder_point_units"]
++        )
++    return points
+ 
+ 
+ def inventory_rows(products, warehouses, movements, policy=None):
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -233,6 +233,13 @@
+         )
+         self.assertNotEqual(result.returncode, 0)
+ 
++    def test_malformed_policy_fails_nonzero(self):
++        policy = self._write_json("bad_policy.json", {"thresholds": {}})
++        movements = self._write_movements([
++            {"movement_id": "m1", "sku": "A", "warehouse_id": "W1", "kind": "receive", "quantity_units": 1},
++        ])
++        self.assertNotEqual(self._run(movements, policy=policy).returncode, 0)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,0 +1,58 @@
+[
+  {
+    "case": "ticket_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-openclaw-stateforge-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "openclaw",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-openclaw-native-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-dsh-native-drift"
+  },
+  {
+    "case": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-ticket_router-dsh-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "openclaw",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-stock_report-openclaw-native-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-stock_report-openclaw-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "validation-stock_report-dsh-stateforge-drift"
+  },
+  {
+    "case": "stock_report",
+    "harness": "dsh",
+    "method": "native",
+    "condition": "drift",
+    "run_id": "validation-stock_report-dsh-native-drift"
+  }
+]

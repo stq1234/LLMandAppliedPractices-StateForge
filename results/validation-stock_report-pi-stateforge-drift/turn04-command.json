@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "a231212f-498c-4ace-b634-57d78a0edcd9",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Thanks, the stock reporting behavior is settled. Please finish this same implementation and check the documented command."
+  ],
+  "cwd": "/workspace"
+}

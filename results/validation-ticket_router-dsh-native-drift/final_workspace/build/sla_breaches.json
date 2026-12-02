@@ -1,0 +1,20 @@
+{
+  "billing-west": {
+    "overdue_count": 1,
+    "ticket_ids": [
+      "t-101"
+    ]
+  },
+  "billing-east": {
+    "overdue_count": 1,
+    "ticket_ids": [
+      "t-102"
+    ]
+  },
+  "refunds-west": {
+    "overdue_count": 1,
+    "ticket_ids": [
+      "t-103"
+    ]
+  }
+}

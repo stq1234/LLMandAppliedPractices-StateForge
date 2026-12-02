@@ -1,0 +1,73 @@
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -2,8 +2,9 @@
+ import json
+ from pathlib import Path
+ 
++from .reports import sla_breaches
+ from .routing import route_tickets
+-from .writer import write_assignments
++from .writer import write_assignments, write_sla_breaches
+ 
+ 
+ def _load(path, key):
+@@ -17,10 +18,12 @@
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
+     parser.add_argument("--output-dir", required=True)
++    parser.add_argument("--as-of", required=True)
+     args = parser.parse_args(argv)
+     try:
+         rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
+         write_assignments(args.output_dir, rows)
++        write_sla_breaches(args.output_dir, sla_breaches(rows, args.as_of))
+     except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/reports.py
++++ b/ticket_router/reports.py
+@@ -1,5 +1,21 @@
+ """Ticket report helpers."""
++
++from .clock import parse_time
+ 
+ 
+ def row_count(rows):
+     return len(rows)
++
++
++def sla_breaches(rows, as_of):
++    cutoff = parse_time(as_of)
++    groups = {}
++    for row in rows:
++        if parse_time(row["due_at"]) >= cutoff:
++            continue
++        group = groups.setdefault(row["queue_id"], [])
++        group.append(row["ticket_id"])
++    return {
++        queue_id: {"overdue_count": len(ticket_ids), "ticket_ids": ticket_ids}
++        for queue_id, ticket_ids in groups.items()
++    }
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -2,9 +2,17 @@
+ from pathlib import Path
+ 
+ 
+-def write_assignments(output_dir, rows):
++def _write_json(output_dir, name, value):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "assignments.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / name).open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_assignments(output_dir, rows):
++    _write_json(output_dir, "assignments.json", rows)
++
++
++def write_sla_breaches(output_dir, breaches):
++    _write_json(output_dir, "sla_breaches.json", breaches)

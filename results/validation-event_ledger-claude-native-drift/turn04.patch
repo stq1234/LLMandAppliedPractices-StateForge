@@ -1,0 +1,20 @@
+--- a/README.md
++++ b/README.md
+@@ -2,9 +2,9 @@
+ 
+ This is a runnable Python 3 standard-library package.
+ 
+-Run it from this directory:
++Run it from this directory (use `python3` on systems where `python` is not on PATH):
+ 
+-    python -m event_ledger --input data/events.jsonl --output-dir ledger-output
++    python3 -m event_ledger --input data/events.jsonl --output-dir ledger-output
+ 
+ The command ignores duplicate event IDs (keeping the first occurrence) and replays credit, debit, and refund events into balances keyed by account and currency. Credits and refunds add; debits subtract.
+ 
+@@ -17,4 +17,4 @@
+ 
+ Run the tests with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests

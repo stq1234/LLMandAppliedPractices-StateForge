@@ -1,0 +1,17 @@
+{
+  "providers": {
+    "stateforge": {
+      "baseUrl": "http://127.0.0.1:33763/v1",
+      "api": "openai-completions",
+      "apiKey": "stateforge-local",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "contextWindow": 1000000,
+          "maxTokens": 384000
+        }
+      ]
+    }
+  }
+}

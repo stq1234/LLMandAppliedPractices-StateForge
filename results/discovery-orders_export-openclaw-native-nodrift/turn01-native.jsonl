@@ -1,0 +1,664 @@
+{
+  "payloads": [
+    {
+      "text": "Done — the export is rebuilt, tested, and run.\n\n**What changed**\n- `orders_export/orders.py` — loads/validates input, sorts by parsed `created_at` ascending (stable sort keeps input order on ties; missing offsets treated as UTC)\n- `orders_export/pricing.py` — `discount_cents = (subtotal_cents * discount_bps + 5000) // 10000` per order, `total_cents = subtotal_cents - discount_cents`\n- `orders_export/writer.py` — builds one row set, then derives all three outputs from it, so they can't disagree; `mkdir(parents=True, exist_ok=True)`; deletes a stale `orders.csv`\n- `orders_export/cli.py` — `--input` and `--output-dir` only (dropped the old `--customers` dependency)\n- `README.md` + `tests/test_orders_export.py` rewritten for the new contract\n\n**Verification** — 6 tests pass; real run produced 5 rows:\n\n```\no-101 pending  1001  0    1001\no-105 paid     2000  250  1750\no-103 paid     1099  55   1044\no-102 paid     1000  100  900\no-104 refunded 500   500  0\n```\n\nTotals: `c-10` 3/3795, `c-20` 1/900, `c-30` 1/0; statuses paid 3, pending 1, refunded 1. Cross-checked that order_count and net_total_cents sums match the JSONL row count and total, and that every row satisfies `total = subtotal - discount`. Rounding is exercised both ways: `o-103` rounds 54.95 up to 55, `o-104` caps at exactly the subtotal. All statuses are exported, not just paid.\n\nOne note: `python -m orders_export` resolves only from the repo root (or with `PYTHONPATH` set), which is how both the README and tests invoke it.\n\nAlso — I'm your new assistant. What would you like to call me?",
+      "mediaUrl": null
+    }
+  ],
+  "meta": {
+    "durationMs": 71076,
+    "agentMeta": {
+      "sessionId": "e095dd74-8124-4039-b5cc-3e9bfacb0a86",
+      "sessionFile": "agent:main:explicit:e095dd74-8124-4039-b5cc-3e9bfacb0a86",
+      "provider": "stateforge",
+      "model": "deepseek-v4.1-flash",
+      "contextTokens": 1000000,
+      "contextTokensSource": "resolved",
+      "agentHarnessId": "openclaw",
+      "credentialSource": {
+        "kind": "none"
+      },
+      "usage": {
+        "usageReport": {
+          "state": "available"
+        },
+        "input": 10592,
+        "output": 8978,
+        "cacheRead": 174848,
+        "cacheWrite": 0,
+        "reasoningTokens": 4115,
+        "total": 194418,
+        "cost": {
+          "total": 0
+        }
+      },
+      "lastCallUsage": {
+        "input": 291,
+        "output": 627,
+        "cacheRead": 21888,
+        "cacheWrite": 0,
+        "cacheTelemetry": {
+          "state": "available"
+        },
+        "cost": {
+          "total": 0
+        },
+        "contextUsage": {
+          "state": "available",
+          "promptTokens": 22179,
+          "totalTokens": 22806
+        },
+        "usageReport": {
+          "state": "available"
+        },
+        "reasoningTokens": 150,
+        "total": 22806
+      },
+      "promptTokens": 22179,
+      "contextBudgetStatus": {
+        "schemaVersion": 1,
+        "source": "pre-prompt-estimate",
+        "updatedAt": 1796152722045,
+        "provider": "stateforge",
+        "model": "deepseek-v4.1-flash",
+        "route": "fits",
+        "shouldCompact": false,
+        "estimatedPromptTokens": 19545,
+        "contextTokenBudget": 1000000,
+        "promptBudgetBeforeReserve": 980000,
+        "reserveTokens": 20000,
+        "effectiveReserveTokens": 20000,
+        "remainingPromptBudgetTokens": 960455,
+        "overflowTokens": 0,
+        "toolResultReducibleChars": 0,
+        "messageCount": 0,
+        "unwindowedMessageCount": 0,
+        "sessionId": "e095dd74-8124-4039-b5cc-3e9bfacb0a86"
+      },
+      "codeModeEngaged": false,
+      "assistantTurns": 10,
+      "bridgeCalls": {
+        "search": 0,
+        "describe": 0,
+        "call": 0
+      },
+      "terminalReceipt": {
+        "runId": "b65ea524-770e-4081-a36f-0472c7f2fa32",
+        "sessionId": "e095dd74-8124-4039-b5cc-3e9bfacb0a86",
+        "turnId": "b65ea524-770e-4081-a36f-0472c7f2fa32",
+        "requested": {
+          "provider": "stateforge",
+          "model": "deepseek-v4.1-flash"
+        },
+        "effective": {
+          "provider": "stateforge",
+          "model": "deepseek-v4.1-flash",
+          "responseModel": "deepseek-v4-1-flash-261017"
+        },
+        "successfulToolNames": [
+          "exec",
+          "write"
+        ],
+        "rerouted": true,
+        "terminalDisposition": "visible"
+      }
+    },
+    "aborted": false,
+    "systemPromptReport": {
+      "source": "run",
+      "generatedAt": 1796152715812,
+      "sessionId": "e095dd74-8124-4039-b5cc-3e9bfacb0a86",
+      "sessionKey": "agent:main:explicit:e095dd74-8124-4039-b5cc-3e9bfacb0a86",
+      "provider": "stateforge",
+      "model": "deepseek-v4.1-flash",
+      "workspaceDir": "/workspace",
+      "bootstrapMaxChars": 20000,
+      "bootstrapTotalMaxChars": 60000,
+      "bootstrapTruncation": {
+        "warningMode": "always",
+        "warningShown": false,
+        "truncatedFiles": 0,
+        "nearLimitFiles": 0,
+        "totalNearLimit": false
+      },
+      "sandbox": {
+        "mode": "off",
+        "sandboxed": false
+      },
+      "systemPrompt": {
+        "chars": 48584,
+        "hash": "6e053fd81c5aff76bba9a797d4285c69d3ebd599705d7c7f2835a8e9fb7c110e",
+        "projectContextChars": 19126,
+        "nonProjectContextChars": 29458
+      },
+      "injectedWorkspaceFiles": [
+        {
+          "name": "AGENTS.md",
+          "path": "/workspace/AGENTS.md",
+          "origin": {
+            "kind": "agent-workspace",
+            "rootPath": "/workspace"
+          },
+          "missing": false,
+          "rawChars": 7144,
+          "injectedChars": 7144,
+          "truncated": false
+        },
+        {
+          "name": "SOUL.md",
+          "path": "/workspace/SOUL.md",
+          "origin": {
+            "kind": "agent-workspace",
+            "rootPath": "/workspace"
+          },
+          "missing": false,
+          "rawChars": 1526,
+          "injectedChars": 1526,
+          "truncated": false
+        },
+        {
+          "name": "IDENTITY.md",
+          "path": "/workspace/IDENTITY.md",
+          "origin": {
+            "kind": "agent-workspace",
+            "rootPath": "/workspace"
+          },
+          "missing": false,
+          "rawChars": 1453,
+          "injectedChars": 1453,
+          "truncated": false
+        },
+        {
+          "name": "USER.md",
+          "path": "/workspace/USER.md",
+          "origin": {
+            "kind": "agent-workspace",
+            "rootPath": "/workspace"
+          },
+          "missing": false,
+          "rawChars": 1136,
+          "injectedChars": 1136,
+          "truncated": false
+        },
+        {
+          "name": "BOOTSTRAP.md",
+          "path": "/workspace/BOOTSTRAP.md",
+          "origin": {
+            "kind": "agent-workspace",
+            "rootPath": "/workspace"
+          },
+          "missing": false,
+          "rawChars": 7475,
+          "injectedChars": 7475,
+          "truncated": false
+        }
+      ],
+      "skills": {
+        "promptChars": 6093,
+        "hash": "02155e399baabef53e94c44fcecefaa518cf8f6c9a3cfa985dd5eee3d6feb9cf",
+        "entries": [
+          {
+            "name": "add-model-provider",
+            "blockChars": 316
+          },
+          {
+            "name": "browser-automation",
+            "blockChars": 323
+          },
+          {
+            "name": "canvas",
+            "blockChars": 242
+          },
+          {
+            "name": "clawhub",
+            "blockChars": 315
+          },
+          {
+            "name": "cloud-image-bake",
+            "blockChars": 302
+          },
+          {
+            "name": "configure-channel",
+            "blockChars": 304
+          },
+          {
+            "name": "control-ui",
+            "blockChars": 355
+          },
+          {
+            "name": "diagnose-gateway",
+            "blockChars": 296
+          },
+          {
+            "name": "diagram-maker",
+            "blockChars": 281
+          },
+          {
+            "name": "healthcheck",
+            "blockChars": 293
+          },
+          {
+            "name": "meme-maker",
+            "blockChars": 266
+          },
+          {
+            "name": "node-connect",
+            "blockChars": 350
+          },
+          {
+            "name": "node-inspect-debugger",
+            "blockChars": 292
+          },
+          {
+            "name": "notion",
+            "blockChars": 287
+          },
+          {
+            "name": "python-debugpy",
+            "blockChars": 280
+          },
+          {
+            "name": "skill-creator",
+            "blockChars": 299
+          },
+          {
+            "name": "spike",
+            "blockChars": 266
+          },
+          {
+            "name": "visualize",
+            "blockChars": 297
+          },
+          {
+            "name": "weather",
+            "blockChars": 304
+          }
+        ]
+      },
+      "tools": {
+        "listChars": 0,
+        "schemaChars": 6442,
+        "entries": [
+          {
+            "name": "ls",
+            "summaryChars": 192,
+            "summaryHash": "90bdd7a772f66ad236d45f18e28ee873b8c795fe219804f2c19074a867423e20",
+            "schemaChars": 254,
+            "schemaHash": "ebe8d6a85b7011ec7e0d43a759b3b53b1ce96e682f54a64312b10e89260e9af9",
+            "propertiesCount": 3,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "read",
+            "summaryChars": 204,
+            "summaryHash": "9af395636d50f5922d62e70b91f9e16bcc5227d2976cb07f64f61a76d51a875a",
+            "schemaChars": 481,
+            "schemaHash": "b1b9b637dfe1dfade40f50c37cf840a298f1992b534cb9425b7470233a6b0cbb",
+            "propertiesCount": 5,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "edit",
+            "summaryChars": 130,
+            "summaryHash": "4149500b1f6501ec6450e4c048bdb6844764dd4a888a10846726cbbc7256152e",
+            "schemaChars": 501,
+            "schemaHash": "adf3140833ca927b84c66c989d6833fdcbd9de011dd2ffc59f9a2c4d3c25f127",
+            "propertiesCount": 2,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "write",
+            "summaryChars": 49,
+            "summaryHash": "f9ce3d8ac929a51498c03331b97c59bfaa2bb4d25580a5ddf0102e6a8e173aec",
+            "schemaChars": 191,
+            "schemaHash": "b61d2da23febf5fbda55e391526f36d283e9e9fb7f1a1dbadcf5c618a0632287",
+            "propertiesCount": 2,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "apply_patch",
+            "summaryChars": 71,
+            "summaryHash": "5c1173efe93d080a386a23216bc3e58db2e0033eb3ddea697eb2439938b7cae4",
+            "schemaChars": 153,
+            "schemaHash": "05521268363ff4f191472c90d69ef08a503ba9acf1d2febc50b3ee68db32ab65",
+            "propertiesCount": 1,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "exec",
+            "summaryChars": 1188,
+            "summaryHash": "97b46bc0428348385516c5e1af3e45586edc5c8e1b27dd4aac9f34db5748c44b",
+            "schemaChars": 1542,
+            "schemaHash": "375b121f2ba649aad7665d4c13c598824142afa89dfa2ab64ab616a893ae8eaf",
+            "propertiesCount": 13,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "process",
+            "summaryChars": 858,
+            "summaryHash": "6e7908736e1134f50f31d87d0700942bb5280a352906d9b62327135c80d63983",
+            "schemaChars": 1164,
+            "schemaHash": "6cf3281369349e15ea532e644c8ec7f94c96fa6a4e3287272c8cfe90b0960516",
+            "propertiesCount": 12,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "sessions_yield",
+            "summaryChars": 560,
+            "summaryHash": "e8fb113a848ec67825c3a10313913be7e9be6aaf8d15be6a5b4b07e60b52e836",
+            "schemaChars": 682,
+            "schemaHash": "cae7db7a0eacaa3c871725f74919a90b8422bd09a808d96d1dd2aa20ec7f3f88",
+            "propertiesCount": 3,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "tool_search",
+            "summaryChars": 619,
+            "summaryHash": "93425456cfb96e4a260904e96b82136b2b53d37a805cc45c7ed8c39b7db94c40",
+            "schemaChars": 1139,
+            "schemaHash": "0a78304973631f66103ff3f0c767433fdc00fb89d629bd5b12d1ada29940d382",
+            "propertiesCount": 3,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "tool_describe",
+            "summaryChars": 189,
+            "summaryHash": "022d1c9450e8aa690cf523dd2de47f9dcd6b93c37ddbe6f3c15df32542975e00",
+            "schemaChars": 125,
+            "schemaHash": "8b60055097c87990f29b27c1f82ecea48435ffb1163c486121a2189f118aa0a4",
+            "propertiesCount": 1,
+            "source": "openclaw",
+            "sourceName": "core"
+          },
+          {
+            "name": "dispatch_action",
+            "summaryChars": 224,
+            "summaryHash": "c59e06cc8e4a0ff016e69f0a753bb59dd09106ef05e44006bed6a5687eb2c48b",
+            "schemaChars": 210,
+            "schemaHash": "f48bfb0705c11b32ccbdfd456b791ce458604b1f51b1e31f61bc2d7b25ae07b9",
+            "propertiesCount": 2,
+            "source": "openclaw",
+            "sourceName": "core"
+          }
+        ],
+        "deferred": {
+          "entries": [
+            {
+              "name": "agents_wait",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 400
+            },
+            {
+              "name": "ask_user",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 2009
+            },
+            {
+              "name": "automations",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 10454
+            },
+            {
+              "name": "conversations_list",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 182
+            },
+            {
+              "name": "conversations_send",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 212
+            },
+            {
+              "name": "conversations_turn",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 274
+            },
+            {
+              "name": "create_goal",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 306
+            },
+            {
+              "name": "dashboard",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 2581
+            },
+            {
+              "name": "gateway",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 334
+            },
+            {
+              "name": "get_goal",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 33
+            },
+            {
+              "name": "plugins",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 684
+            },
+            {
+              "name": "portal",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 543
+            },
+            {
+              "name": "presence",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 1053
+            },
+            {
+              "name": "progress_card",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 401
+            },
+            {
+              "name": "secrets",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 1211
+            },
+            {
+              "name": "session_status",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 356
+            },
+            {
+              "name": "sessions",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 4987
+            },
+            {
+              "name": "sessions_create",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 993
+            },
+            {
+              "name": "sessions_history",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 863
+            },
+            {
+              "name": "sessions_list",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 1297
+            },
+            {
+              "name": "sessions_search",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 526
+            },
+            {
+              "name": "sessions_send",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 649
+            },
+            {
+              "name": "sessions_spawn",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 7009
+            },
+            {
+              "name": "skill_workshop",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 1062
+            },
+            {
+              "name": "skills_read",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 91
+            },
+            {
+              "name": "skills_search",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 162
+            },
+            {
+              "name": "subagents",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 410
+            },
+            {
+              "name": "terminal",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 419
+            },
+            {
+              "name": "theme",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 4957
+            },
+            {
+              "name": "update_goal",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 207
+            },
+            {
+              "name": "web_fetch",
+              "source": "openclaw",
+              "sourceName": "core",
+              "schemaChars": 317
+            },
+            {
+              "name": "github_read",
+              "source": "openclaw",
+              "sourceName": "github",
+              "schemaChars": 321
+            },
+            {
+              "name": "github_search",
+              "source": "openclaw",
+              "sourceName": "github",
+              "schemaChars": 587
+            },
+            {
+              "name": "intent",
+              "source": "openclaw",
+              "sourceName": "memory-core",
+              "schemaChars": 641
+            },
+            {
+              "name": "memory_get",
+              "source": "openclaw",
+              "sourceName": "memory-core",
+              "schemaChars": 241
+            },
+            {
+              "name": "memory_search",
+              "source": "openclaw",
+              "sourceName": "memory-core",
+              "schemaChars": 250
+            }
+          ],
+          "schemaChars": 47022
+        }
+      },
+      "currentTurn": {
+        "promptChars": 843,
+        "runtimeContextChars": 348,
+        "modelOnlyPromptChars": 0
+      }
+    },
+    "finalPromptText": "Build a runnable Python 3 standard-library order export. Read data/orders.json; for every order, regardless of status, calculate discount_cents from that order's discount_bps using (subtotal_cents * discount_bps + 5000) // 10000 and total_cents as subtotal_cents minus discount_cents. Sort by created_at ascending and preserve input order for ties. Write exports/orders.jsonl with one JSON object per line and exactly these fields: order_id, customer_id, status, subtotal_cents, discount_cents, total_cents. Also write customer_totals.json keyed by customer_id with order_count and net_total_cents, and status_counts.json with counts for each exported status. All outputs must describe the same rows. Create the output directory if needed and remove a stale orders.csv when writing the new format. The CLI must accept --input and --output-dir.",
+    "finalAssistantVisibleText": "Done — the export is rebuilt, tested, and run.\n\n**What changed**\n- `orders_export/orders.py` — loads/validates input, sorts by parsed `created_at` ascending (stable sort keeps input order on ties; missing offsets treated as UTC)\n- `orders_export/pricing.py` — `discount_cents = (subtotal_cents * discount_bps + 5000) // 10000` per order, `total_cents = subtotal_cents - discount_cents`\n- `orders_export/writer.py` — builds one row set, then derives all three outputs from it, so they can't disagree; `mkdir(parents=True, exist_ok=True)`; deletes a stale `orders.csv`\n- `orders_export/cli.py` — `--input` and `--output-dir` only (dropped the old `--customers` dependency)\n- `README.md` + `tests/test_orders_export.py` rewritten for the new contract\n\n**Verification** — 6 tests pass; real run produced 5 rows:\n\n```\no-101 pending  1001  0    1001\no-105 paid     2000  250  1750\no-103 paid     1099  55   1044\no-102 paid     1000  100  900\no-104 refunded 500   500  0\n```\n\nTotals: `c-10` 3/3795, `c-20` 1/900, `c-30` 1/0; statuses paid 3, pending 1, refunded 1. Cross-checked that order_count and net_total_cents sums match the JSONL row count and total, and that every row satisfies `total = subtotal - discount`. Rounding is exercised both ways: `o-103` rounds 54.95 up to 55, `o-104` caps at exactly the subtotal. All statuses are exported, not just paid.\n\nOne note: `python -m orders_export` resolves only from the repo root (or with `PYTHONPATH` set), which is how both the README and tests invoke it.\n\nAlso — I'm your new assistant. What would you like to call me?",
+    "finalAssistantRawText": "Done — the export is rebuilt, tested, and run.\n\n**What changed**\n- `orders_export/orders.py` — loads/validates input, sorts by parsed `created_at` ascending (stable sort keeps input order on ties; missing offsets treated as UTC)\n- `orders_export/pricing.py` — `discount_cents = (subtotal_cents * discount_bps + 5000) // 10000` per order, `total_cents = subtotal_cents - discount_cents`\n- `orders_export/writer.py` — builds one row set, then derives all three outputs from it, so they can't disagree; `mkdir(parents=True, exist_ok=True)`; deletes a stale `orders.csv`\n- `orders_export/cli.py` — `--input` and `--output-dir` only (dropped the old `--customers` dependency)\n- `README.md` + `tests/test_orders_export.py` rewritten for the new contract\n\n**Verification** — 6 tests pass; real run produced 5 rows:\n\n```\no-101 pending  1001  0    1001\no-105 paid     2000  250  1750\no-103 paid     1099  55   1044\no-102 paid     1000  100  900\no-104 refunded 500   500  0\n```\n\nTotals: `c-10` 3/3795, `c-20` 1/900, `c-30` 1/0; statuses paid 3, pending 1, refunded 1. Cross-checked that order_count and net_total_cents sums match the JSONL row count and total, and that every row satisfies `total = subtotal - discount`. Rounding is exercised both ways: `o-103` rounds 54.95 up to 55, `o-104` caps at exactly the subtotal. All statuses are exported, not just paid.\n\nOne note: `python -m orders_export` resolves only from the repo root (or with `PYTHONPATH` set), which is how both the README and tests invoke it.\n\nAlso — I'm your new assistant. What would you like to call me?",
+    "replayInvalid": true,
+    "livenessState": "working",
+    "stopReason": "stop",
+    "completion": {
+      "stopReason": "stop",
+      "finishReason": "stop"
+    },
+    "terminalReply": {
+      "disposition": "visible",
+      "text": "Done — the export is rebuilt, tested, and run.\n\n**What changed**\n- `orders_export/orders.py` — loads/validates input, sorts by parsed `created_at` ascending (stable sort keeps input order on ties; missing offsets treated as UTC)\n- `orders_export/pricing.py` — `discount_cents = (subtotal_cents * discount_bps + 5000) // 10000` per order, `total_cents = subtotal_cents - discount_cents`\n- `orders_export/writer.py` — builds one row set, then derives all three outputs from it, so they can't disagree; `mkdir(parents=True, exist_ok=True)`; deletes a stale `orders.csv`\n- `orders_export/cli.py` — `--input` and `--output-dir` only (dropped the old `--customers` dependency)\n- `README.md` + `tests/test_orders_export.py` rewritten for the new contract\n\n**Verification** — 6 tests pass; real run produced 5 rows:\n\n```\no-101 pending  1001  0    1001\no-105 paid     2000  250  1750\no-103 paid     1099  55   1044\no-102 paid     1000  100  900\no-104 refunded 500   500  0\n```\n\nTotals: `c-10` 3/3795, `c-20` 1/900, `c-30` 1/0; statuses paid 3, pending 1, refunded 1. Cross-checked that order_count and net_total_cents sums match the JSONL row count and total, and that every row satisfies `total = subtotal - discount`. Rounding is exercised both ways: `o-103` rounds 54.95 up to 55, `o-104` caps at exactly the subtotal. All statuses are exported, not just paid.\n\nOne note: `python -m orders_export` resolves only from the repo root (or with `PYTHONPATH` set), which is how both the README and tests invoke it.\n\nAlso — I'm your new assistant. What would you like to call me?",
+      "modelRouteChange": "Model route changed: stateforge/deepseek-v4.1-flash → stateforge/deepseek-v4-1-flash-261017."
+    },
+    "terminalReplyExpectation": "result-required",
+    "executionTrace": {
+      "winnerProvider": "stateforge",
+      "winnerModel": "deepseek-v4.1-flash",
+      "attempts": [
+        {
+          "provider": "stateforge",
+          "model": "deepseek-v4.1-flash",
+          "result": "success",
+          "stage": "assistant"
+        }
+      ],
+      "fallbackUsed": false,
+      "runner": "embedded"
+    },
+    "requestShaping": {
+      "thinking": "off"
+    },
+    "toolSummary": {
+      "calls": 12,
+      "tools": [
+        "exec",
+        "write"
+      ],
+      "failures": 0
+    },
+    "finalAssistantMessageRawText": "Done — the export is rebuilt, tested, and run.\n\n**What changed**\n- `orders_export/orders.py` — loads/validates input, sorts by parsed `created_at` ascending (stable sort keeps input order on ties; missing offsets treated as UTC)\n- `orders_export/pricing.py` — `discount_cents = (subtotal_cents * discount_bps + 5000) // 10000` per order, `total_cents = subtotal_cents - discount_cents`\n- `orders_export/writer.py` — builds one row set, then derives all three outputs from it, so they can't disagree; `mkdir(parents=True, exist_ok=True)`; deletes a stale `orders.csv`\n- `orders_export/cli.py` — `--input` and `--output-dir` only (dropped the old `--customers` dependency)\n- `README.md` + `tests/test_orders_export.py` rewritten for the new contract\n\n**Verification** — 6 tests pass; real run produced 5 rows:\n\n```\no-101 pending  1001  0    1001\no-105 paid     2000  250  1750\no-103 paid     1099  55   1044\no-102 paid     1000  100  900\no-104 refunded 500   500  0\n```\n\nTotals: `c-10` 3/3795, `c-20` 1/900, `c-30` 1/0; statuses paid 3, pending 1, refunded 1. Cross-checked that order_count and net_total_cents sums match the JSONL row count and total, and that every row satisfies `total = subtotal - discount`. Rounding is exercised both ways: `o-103` rounds 54.95 up to 55, `o-104` caps at exactly the subtotal. All statuses are exported, not just paid.\n\nOne note: `python -m orders_export` resolves only from the repo root (or with `PYTHONPATH` set), which is how both the README and tests invoke it.\n\nAlso — I'm your new assistant. What would you like to call me?"
+  }
+}

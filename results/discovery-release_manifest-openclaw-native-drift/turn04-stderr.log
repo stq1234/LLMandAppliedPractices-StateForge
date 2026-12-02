@@ -1,0 +1,7 @@
+[agents/project-memory-bootstrap] project memory recall skipped: 1000ms budget exceeded; continuing without project candidates
+[memory] memory_index_chunks_vec not updated — semantic vector embeddings unavailable — no vector dimensions resolved. Vector recall degraded. Further duplicate warnings suppressed.
+[agent/embedded] Model "stateforge/deepseek-v4.1-flash" emitted reasoning while configured reasoning: false; reasoning was hidden. Set reasoning: true on the model in models.providers.<provider>.models, or choose a non-thinking model.
+[sqlite/transaction] slow SQLite transaction step async=false database=/tmp/agent-home/openclaw/agents/main/agent/openclaw-agent.sqlite.memory-reindex-75bfbf9c-7abc-45c1-a22e-1005c2fd7d4a operation=source.replace.inline elapsedMs=1611 isMainThread=false pid=648 step=commit threadId=22
+[sqlite/transaction] slow SQLite transaction hold async=false callbackKind=application-transaction database=/tmp/agent-home/openclaw/agents/main/agent/openclaw-agent.sqlite.memory-reindex-75bfbf9c-7abc-45c1-a22e-1005c2fd7d4a operation=source.replace.inline elapsedMs=1666 phases={"prepareMs":0,"beginMs":0,"sqlMs":10,"hostAdmissionWaitMs":0,"databaseAdmissionWaitMs":0,"commitMs":1656} isMainThread=false mode=immediate pid=648 threadId=22 thresholdMs=1000
+[agents/agent-command] [agent] run 986037d5-9c64-41e8-97ab-69ad94a2a523 ended with stopReason=stop
+[state/agent-db] agent database clean-close receipt: written; agent=main

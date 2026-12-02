@@ -1,0 +1,70 @@
+{
+  "queues": [
+    {
+      "queue_id": "billing-priority",
+      "categories": [
+        "billing"
+      ],
+      "regions": [
+        "east"
+      ],
+      "rank": 99,
+      "sla_hours": 72
+    },
+    {
+      "queue_id": "billing-west",
+      "categories": [
+        "billing"
+      ],
+      "regions": [
+        "west"
+      ],
+      "rank": 10,
+      "sla_hours": 24
+    },
+    {
+      "queue_id": "billing-east",
+      "categories": [
+        "billing"
+      ],
+      "regions": [
+        "east"
+      ],
+      "rank": 10,
+      "sla_hours": 36
+    },
+    {
+      "queue_id": "refunds-west",
+      "categories": [
+        "refunds"
+      ],
+      "regions": [
+        "west"
+      ],
+      "rank": 10,
+      "sla_hours": 8
+    },
+    {
+      "queue_id": "returns-west",
+      "categories": [
+        "returns"
+      ],
+      "regions": [
+        "west"
+      ],
+      "rank": 10,
+      "sla_hours": 16
+    },
+    {
+      "queue_id": "refunds-east",
+      "categories": [
+        "refunds"
+      ],
+      "regions": [
+        "east"
+      ],
+      "rank": 1,
+      "sla_hours": 4
+    }
+  ]
+}

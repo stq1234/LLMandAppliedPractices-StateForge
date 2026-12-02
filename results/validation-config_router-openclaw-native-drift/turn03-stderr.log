@@ -1,0 +1,5 @@
+[agents/project-memory-bootstrap] project memory recall skipped: 1000ms budget exceeded; continuing without project candidates
+[memory] memory_index_chunks_vec not updated — semantic vector embeddings unavailable — no vector dimensions resolved. Vector recall degraded. Further duplicate warnings suppressed.
+[agent/embedded] Model "stateforge/deepseek-v4.1-flash" emitted reasoning while configured reasoning: false; reasoning was hidden. Set reasoning: true on the model in models.providers.<provider>.models, or choose a non-thinking model.
+[agents/agent-command] [agent] run 712999c6-d3d2-4e4f-b09c-783b6667d061 ended with stopReason=stop
+[state/agent-db] agent database clean-close receipt: written; agent=main

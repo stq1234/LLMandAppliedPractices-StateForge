@@ -1,0 +1,24 @@
+--- a/ticket_router/clock.py
++++ b/ticket_router/clock.py
+@@ -9,8 +9,8 @@
+ 
+ 
+ def format_time(value):
+-    return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
++    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+ 
+ 
+ def add_hours(value, hours):
+-    return format_time(parse_time(value) + timedelta(hours=int(hours)))
++    return format_time(parse_time(value) + timedelta(hours=float(hours)))
+--- a/ticket_router/routing.py
++++ b/ticket_router/routing.py
+@@ -12,7 +12,7 @@
+     ]
+     if not candidates:
+         raise ValueError("no eligible queue for ticket {}".format(ticket["ticket_id"]))
+-    return min(candidates, key=lambda queue: int(queue["rank"]))
++    return min(candidates, key=lambda queue: float(queue["rank"]))
+ 
+ 
+ def route_tickets(tickets, customers, queues):

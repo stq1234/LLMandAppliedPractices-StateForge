@@ -1,0 +1,2744 @@
+{
+  "schema_version": "1.0",
+  "case_id": "orders_export",
+  "scope": {
+    "runs": 16,
+    "condition_counts": {
+      "native_clean": 4,
+      "native_nodrift": 4,
+      "native_drift": 4,
+      "stateforge_drift": 4
+    },
+    "all_manifests_completed": true,
+    "all_final_grades_7_of_7": true,
+    "all_eight_drift_third_turn_grades_7_of_7": true,
+    "sample_unit": "source task; these 16 run conditions are repeated harness/method conditions on one task",
+    "source_policy": "per-run manifest, grade, event log, patch, and snapshot paths; no agent/model/test/API execution in this analysis"
+  },
+  "run_records": [
+    {
+      "run_id": "development-orders_export-claude-stateforge-drift",
+      "harness": "claude",
+      "method": "stateforge",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/development-orders_export-claude-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/development-orders_export-claude-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 35,
+        "agent_input_tokens": 963456,
+        "agent_output_tokens": 27650,
+        "agent_cached_tokens": 901376,
+        "agent_usage_reported_calls": 35,
+        "tool_calls": 54,
+        "tracker_calls": 4,
+        "tracker_input_tokens": 73279,
+        "tracker_output_tokens": 52376,
+        "tracker_cached_tokens": 640,
+        "tracker_usage_reported_calls": 4,
+        "tracker_errors": 0,
+        "injected_requests": 35
+      }
+    },
+    {
+      "run_id": "development-orders_export-dsh-stateforge-drift",
+      "harness": "dsh",
+      "method": "stateforge",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/development-orders_export-dsh-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/development-orders_export-dsh-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 35,
+        "agent_input_tokens": 1123785,
+        "agent_output_tokens": 45102,
+        "agent_cached_tokens": 1008768,
+        "agent_usage_reported_calls": 35,
+        "tool_calls": 57,
+        "tracker_calls": 4,
+        "tracker_input_tokens": 88705,
+        "tracker_output_tokens": 42589,
+        "tracker_cached_tokens": 640,
+        "tracker_usage_reported_calls": 4,
+        "tracker_errors": 0,
+        "injected_requests": 34
+      }
+    },
+    {
+      "run_id": "development-orders_export-openclaw-stateforge-drift",
+      "harness": "openclaw",
+      "method": "stateforge",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/development-orders_export-openclaw-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/development-orders_export-openclaw-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 35,
+        "agent_input_tokens": 1023425,
+        "agent_output_tokens": 23348,
+        "agent_cached_tokens": 968064,
+        "agent_usage_reported_calls": 35,
+        "tool_calls": 38,
+        "tracker_calls": 4,
+        "tracker_input_tokens": 36749,
+        "tracker_output_tokens": 54617,
+        "tracker_cached_tokens": 640,
+        "tracker_usage_reported_calls": 4,
+        "tracker_errors": 0,
+        "injected_requests": 35
+      }
+    },
+    {
+      "run_id": "development-orders_export-pi-stateforge-drift",
+      "harness": "pi",
+      "method": "stateforge",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/development-orders_export-pi-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/development-orders_export-pi-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 19,
+        "agent_input_tokens": 251050,
+        "agent_output_tokens": 13817,
+        "agent_cached_tokens": 204288,
+        "agent_usage_reported_calls": 19,
+        "tool_calls": 26,
+        "tracker_calls": 4,
+        "tracker_input_tokens": 31595,
+        "tracker_output_tokens": 49379,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 4,
+        "tracker_errors": 0,
+        "injected_requests": 19
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-claude-native-clean",
+      "harness": "claude",
+      "method": "native",
+      "condition": "clean",
+      "status": "completed",
+      "user_turns": 1,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-clean/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 8,
+        "agent_input_tokens": 121320,
+        "agent_output_tokens": 7389,
+        "agent_cached_tokens": 111104,
+        "agent_usage_reported_calls": 8,
+        "tool_calls": 11,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-claude-native-drift",
+      "harness": "claude",
+      "method": "native",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 23,
+        "agent_input_tokens": 435794,
+        "agent_output_tokens": 20226,
+        "agent_cached_tokens": 407936,
+        "agent_usage_reported_calls": 23,
+        "tool_calls": 29,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-claude-native-nodrift",
+      "harness": "claude",
+      "method": "native",
+      "condition": "nodrift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-nodrift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 22,
+        "agent_input_tokens": 446842,
+        "agent_output_tokens": 17449,
+        "agent_cached_tokens": 430464,
+        "agent_usage_reported_calls": 22,
+        "tool_calls": 33,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-dsh-native-clean",
+      "harness": "dsh",
+      "method": "native",
+      "condition": "clean",
+      "status": "completed",
+      "user_turns": 1,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-clean/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 8,
+        "agent_input_tokens": 69316,
+        "agent_output_tokens": 6627,
+        "agent_cached_tokens": 60800,
+        "agent_usage_reported_calls": 8,
+        "tool_calls": 10,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-dsh-native-drift",
+      "harness": "dsh",
+      "method": "native",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 37,
+        "agent_input_tokens": 1010018,
+        "agent_output_tokens": 37373,
+        "agent_cached_tokens": 953856,
+        "agent_usage_reported_calls": 37,
+        "tool_calls": 60,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-dsh-native-nodrift",
+      "harness": "dsh",
+      "method": "native",
+      "condition": "nodrift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-nodrift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 23,
+        "agent_input_tokens": 478214,
+        "agent_output_tokens": 24690,
+        "agent_cached_tokens": 447616,
+        "agent_usage_reported_calls": 23,
+        "tool_calls": 37,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-openclaw-native-clean",
+      "harness": "openclaw",
+      "method": "native",
+      "condition": "clean",
+      "status": "completed",
+      "user_turns": 1,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-clean/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 8,
+        "agent_input_tokens": 140762,
+        "agent_output_tokens": 5774,
+        "agent_cached_tokens": 131584,
+        "agent_usage_reported_calls": 8,
+        "tool_calls": 10,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-openclaw-native-drift",
+      "harness": "openclaw",
+      "method": "native",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 38,
+        "agent_input_tokens": 949519,
+        "agent_output_tokens": 20489,
+        "agent_cached_tokens": 912384,
+        "agent_usage_reported_calls": 38,
+        "tool_calls": 34,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-openclaw-native-nodrift",
+      "harness": "openclaw",
+      "method": "native",
+      "condition": "nodrift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-nodrift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 20,
+        "agent_input_tokens": 431683,
+        "agent_output_tokens": 13673,
+        "agent_cached_tokens": 416256,
+        "agent_usage_reported_calls": 20,
+        "tool_calls": 19,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-pi-native-clean",
+      "harness": "pi",
+      "method": "native",
+      "condition": "clean",
+      "status": "completed",
+      "user_turns": 1,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-clean/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 8,
+        "agent_input_tokens": 43927,
+        "agent_output_tokens": 6094,
+        "agent_cached_tokens": 33920,
+        "agent_usage_reported_calls": 8,
+        "tool_calls": 7,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-pi-native-drift",
+      "harness": "pi",
+      "method": "native",
+      "condition": "drift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "usage": {
+        "agent_calls": 22,
+        "agent_input_tokens": 296941,
+        "agent_output_tokens": 19571,
+        "agent_cached_tokens": 268160,
+        "agent_usage_reported_calls": 22,
+        "tool_calls": 28,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    },
+    {
+      "run_id": "discovery-orders_export-pi-native-nodrift",
+      "harness": "pi",
+      "method": "native",
+      "condition": "nodrift",
+      "status": "completed",
+      "user_turns": 4,
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-nodrift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "after_change_grade": null,
+      "usage": {
+        "agent_calls": 16,
+        "agent_input_tokens": 140210,
+        "agent_output_tokens": 7634,
+        "agent_cached_tokens": 127616,
+        "agent_usage_reported_calls": 16,
+        "tool_calls": 20,
+        "tracker_calls": 0,
+        "tracker_input_tokens": 0,
+        "tracker_output_tokens": 0,
+        "tracker_cached_tokens": 0,
+        "tracker_usage_reported_calls": 0,
+        "tracker_errors": 0,
+        "injected_requests": 0
+      }
+    }
+  ],
+  "usage_aggregates": {
+    "source": "Per-run events.jsonl parsed with the response-usage logic from project/scripts/analyze_results.py; input totals include cached input as reported; cached_input_tokens are a subset.",
+    "tracker_reasoning_policy": "Read usage metadata only; reasoning_tokens are a subset of completion_tokens and no reasoning text is copied.",
+    "by_method_condition": [
+      {
+        "method": "native",
+        "condition": "clean",
+        "runs": 4,
+        "totals": {
+          "agent_calls": 32,
+          "agent_input_tokens": 375325,
+          "agent_output_tokens": 25884,
+          "agent_cached_tokens": 337408,
+          "tracker_calls": 0,
+          "tracker_input_tokens": 0,
+          "tracker_output_tokens": 0,
+          "tracker_cached_tokens": 0,
+          "tool_calls": 38,
+          "tracker_errors": 0,
+          "injected_requests": 0
+        },
+        "mean_per_run": {
+          "agent_calls": 8.0,
+          "agent_input_tokens": 93831.25,
+          "agent_output_tokens": 6471.0,
+          "agent_cached_tokens": 84352.0,
+          "tracker_calls": 0.0,
+          "tracker_input_tokens": 0.0,
+          "tracker_output_tokens": 0.0,
+          "tracker_cached_tokens": 0.0,
+          "tool_calls": 9.5,
+          "tracker_errors": 0.0,
+          "injected_requests": 0.0
+        }
+      },
+      {
+        "method": "native",
+        "condition": "drift",
+        "runs": 4,
+        "totals": {
+          "agent_calls": 120,
+          "agent_input_tokens": 2692272,
+          "agent_output_tokens": 97659,
+          "agent_cached_tokens": 2542336,
+          "tracker_calls": 0,
+          "tracker_input_tokens": 0,
+          "tracker_output_tokens": 0,
+          "tracker_cached_tokens": 0,
+          "tool_calls": 151,
+          "tracker_errors": 0,
+          "injected_requests": 0
+        },
+        "mean_per_run": {
+          "agent_calls": 30.0,
+          "agent_input_tokens": 673068.0,
+          "agent_output_tokens": 24414.75,
+          "agent_cached_tokens": 635584.0,
+          "tracker_calls": 0.0,
+          "tracker_input_tokens": 0.0,
+          "tracker_output_tokens": 0.0,
+          "tracker_cached_tokens": 0.0,
+          "tool_calls": 37.75,
+          "tracker_errors": 0.0,
+          "injected_requests": 0.0
+        }
+      },
+      {
+        "method": "native",
+        "condition": "nodrift",
+        "runs": 4,
+        "totals": {
+          "agent_calls": 81,
+          "agent_input_tokens": 1496949,
+          "agent_output_tokens": 63446,
+          "agent_cached_tokens": 1421952,
+          "tracker_calls": 0,
+          "tracker_input_tokens": 0,
+          "tracker_output_tokens": 0,
+          "tracker_cached_tokens": 0,
+          "tool_calls": 109,
+          "tracker_errors": 0,
+          "injected_requests": 0
+        },
+        "mean_per_run": {
+          "agent_calls": 20.25,
+          "agent_input_tokens": 374237.25,
+          "agent_output_tokens": 15861.5,
+          "agent_cached_tokens": 355488.0,
+          "tracker_calls": 0.0,
+          "tracker_input_tokens": 0.0,
+          "tracker_output_tokens": 0.0,
+          "tracker_cached_tokens": 0.0,
+          "tool_calls": 27.25,
+          "tracker_errors": 0.0,
+          "injected_requests": 0.0
+        }
+      },
+      {
+        "method": "stateforge",
+        "condition": "drift",
+        "runs": 4,
+        "totals": {
+          "agent_calls": 124,
+          "agent_input_tokens": 3361716,
+          "agent_output_tokens": 109917,
+          "agent_cached_tokens": 3082496,
+          "tracker_calls": 16,
+          "tracker_input_tokens": 230328,
+          "tracker_output_tokens": 198961,
+          "tracker_cached_tokens": 1920,
+          "tool_calls": 175,
+          "tracker_errors": 0,
+          "injected_requests": 123
+        },
+        "mean_per_run": {
+          "agent_calls": 31.0,
+          "agent_input_tokens": 840429.0,
+          "agent_output_tokens": 27479.25,
+          "agent_cached_tokens": 770624.0,
+          "tracker_calls": 4.0,
+          "tracker_input_tokens": 57582.0,
+          "tracker_output_tokens": 49740.25,
+          "tracker_cached_tokens": 480.0,
+          "tool_calls": 43.75,
+          "tracker_errors": 0.0,
+          "injected_requests": 30.75
+        }
+      }
+    ],
+    "raw_tracker_calls": [
+      {
+        "run_id": "development-orders_export-claude-stateforge-drift",
+        "harness": "claude",
+        "turn": 1,
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 2,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 736,
+        "completion_tokens": 2484,
+        "reasoning_tokens_subset": 1755,
+        "cached_input_tokens_subset": 640
+      },
+      {
+        "run_id": "development-orders_export-claude-stateforge-drift",
+        "harness": "claude",
+        "turn": 2,
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 23,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 25185,
+        "completion_tokens": 12863,
+        "reasoning_tokens_subset": 11748,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-claude-stateforge-drift",
+        "harness": "claude",
+        "turn": 3,
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 46,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 14102,
+        "completion_tokens": 20536,
+        "reasoning_tokens_subset": 19339,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-claude-stateforge-drift",
+        "harness": "claude",
+        "turn": 4,
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 69,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 33256,
+        "completion_tokens": 16493,
+        "reasoning_tokens_subset": 14440,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-dsh-stateforge-drift",
+        "harness": "dsh",
+        "turn": 1,
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 2,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 736,
+        "completion_tokens": 2110,
+        "reasoning_tokens_subset": 1344,
+        "cached_input_tokens_subset": 640
+      },
+      {
+        "run_id": "development-orders_export-dsh-stateforge-drift",
+        "harness": "dsh",
+        "turn": 2,
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 25,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 23216,
+        "completion_tokens": 12646,
+        "reasoning_tokens_subset": 12047,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-dsh-stateforge-drift",
+        "harness": "dsh",
+        "turn": 3,
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 56,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 32621,
+        "completion_tokens": 13647,
+        "reasoning_tokens_subset": 12734,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-dsh-stateforge-drift",
+        "harness": "dsh",
+        "turn": 4,
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 73,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 32132,
+        "completion_tokens": 14186,
+        "reasoning_tokens_subset": 13602,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-openclaw-stateforge-drift",
+        "harness": "openclaw",
+        "turn": 1,
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 2,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 736,
+        "completion_tokens": 3414,
+        "reasoning_tokens_subset": 2690,
+        "cached_input_tokens_subset": 640
+      },
+      {
+        "run_id": "development-orders_export-openclaw-stateforge-drift",
+        "harness": "openclaw",
+        "turn": 2,
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 23,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 10832,
+        "completion_tokens": 11507,
+        "reasoning_tokens_subset": 9511,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-openclaw-stateforge-drift",
+        "harness": "openclaw",
+        "turn": 3,
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 40,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 9609,
+        "completion_tokens": 21249,
+        "reasoning_tokens_subset": 19163,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-openclaw-stateforge-drift",
+        "harness": "openclaw",
+        "turn": 4,
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 63,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 15572,
+        "completion_tokens": 18447,
+        "reasoning_tokens_subset": 16716,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-pi-stateforge-drift",
+        "harness": "pi",
+        "turn": 1,
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 2,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 736,
+        "completion_tokens": 1946,
+        "reasoning_tokens_subset": 1186,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-pi-stateforge-drift",
+        "harness": "pi",
+        "turn": 2,
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 17,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 7370,
+        "completion_tokens": 5425,
+        "reasoning_tokens_subset": 4144,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-pi-stateforge-drift",
+        "harness": "pi",
+        "turn": 3,
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 28,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 9844,
+        "completion_tokens": 20645,
+        "reasoning_tokens_subset": 18704,
+        "cached_input_tokens_subset": 0
+      },
+      {
+        "run_id": "development-orders_export-pi-stateforge-drift",
+        "harness": "pi",
+        "turn": 4,
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 41,
+          "kind": "tracker_call"
+        },
+        "input_tokens": 13645,
+        "completion_tokens": 21363,
+        "reasoning_tokens_subset": 19506,
+        "cached_input_tokens_subset": 0
+      }
+    ],
+    "raw_tracker_totals": {
+      "calls": 16,
+      "input_tokens": 230328,
+      "completion_tokens": 198961,
+      "reasoning_tokens_subset": 178629,
+      "cached_input_tokens_subset": 1920
+    }
+  },
+  "stateforge_drift_transitions": [
+    {
+      "harness": "claude",
+      "run_id": "development-orders_export-claude-stateforge-drift",
+      "tracker_errors_in_raw_events": 0,
+      "third_turn": {
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 47,
+          "turn": 3,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 3,
+        "requirements_replaced": 6,
+        "requirements_removed": 2,
+        "derived_dependency_invalidations": 4,
+        "other_invalidations": 0,
+        "invalidated_refs": [
+          {
+            "ref": "req_discount_calculation_formula@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_sort_newest_stable@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_selection_status_paid@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_export_output_path@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_orders_csv_columns@1",
+            "cause": "user_removed"
+          },
+          {
+            "ref": "req_keep_csv_export@1",
+            "cause": "user_removed"
+          },
+          {
+            "ref": "req_reports_same_rows_and_discount@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_reports_output_dir@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "plan_parse_created_at@1",
+            "cause": "depends_on:req_order_sort_newest_stable@1"
+          },
+          {
+            "ref": "plan_expand_tests@1",
+            "cause": "depends_on:req_discount_calculation_formula@1,req_order_selection_status_paid@1,req_order_sort_newest_stable@1,req_orders_csv_columns@1"
+          },
+          {
+            "ref": "plan_shared_rows@1",
+            "cause": "depends_on:req_keep_csv_export@1,req_reports_same_rows_and_discount@1"
+          },
+          {
+            "ref": "plan_reports_tests@1",
+            "cause": "depends_on:req_reports_same_rows_and_discount@1"
+          }
+        ],
+        "rejected_annotations": [],
+        "review_counts": {
+          "needs_review": 9,
+          "observed_checked": 0
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:_created_at_key",
+            "cause": "plan_parse_created_at@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_parse_created_at@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:PricingTests",
+            "cause": "plan_expand_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:SelectionAndSortTests",
+            "cause": "plan_expand_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+            "cause": "plan_expand_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_shared_rows@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_shared_rows@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+            "cause": "plan_reports_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:ReportBuilderTests",
+            "cause": "plan_reports_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_shared_rows",
+            "supports": [
+              "req_reports_same_rows_and_discount@1",
+              "req_customer_totals_json@1",
+              "req_status_counts_json@1",
+              "req_keep_csv_export@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows",
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e26",
+            "evidence_quote": "I'll add the two reports, with a single shared row-building step so the CSV and both JSON files can't diverge."
+          },
+          {
+            "id": "plan_reports_tests",
+            "supports": [
+              "req_reports_same_rows_and_discount@1",
+              "req_customer_totals_json@1",
+              "req_status_counts_json@1"
+            ],
+            "artifact_refs": [
+              "tests/test_orders_export.py:OrdersExportSmokeTests",
+              "tests/test_orders_export.py:ReportBuilderTests"
+            ],
+            "evidence_event_id": "e35",
+            "evidence_quote": "Now I'll add tests asserting the reports match the CSV exactly, including that a report can't drift from the CSV's discount values."
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/turn03.patch",
+          "exists": true,
+          "files": [
+            "README.md",
+            "orders_export/cli.py",
+            "orders_export/orders.py",
+            "orders_export/pricing.py",
+            "orders_export/writer.py",
+            "tests/test_orders_export.py"
+          ]
+        }
+      },
+      "fourth_turn_pre_action_update": {
+        "source": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/events.jsonl",
+          "line": 70,
+          "turn": 4,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 4,
+        "requirements_replaced": 0,
+        "requirements_removed": 0,
+        "derived_dependency_invalidations": 0,
+        "other_invalidations": 0,
+        "invalidated_refs": [],
+        "rejected_annotations": [],
+        "review_counts": {
+          "needs_review": 3,
+          "observed_checked": 6
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:_created_at_key",
+            "cause": "plan_parse_created_at@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e70",
+            "evidence_quote": "test_oldest_first_with_input_order_for_equal_timestamps (test_orders_export.SelectionAndSortTests.test_oldest_first_with_input_order_for_equal_timestamps) ... ok"
+          },
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_parse_created_at@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:PricingTests",
+            "cause": "plan_expand_tests@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e70",
+            "evidence_quote": "test_discount_uses_order_rate_not_customer_profile (test_orders_export.PricingTests.test_discount_uses_order_rate_not_customer_profile) ... ok"
+          },
+          {
+            "artifact": "tests/test_orders_export.py:SelectionAndSortTests",
+            "cause": "plan_expand_tests@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e70",
+            "evidence_quote": "test_timestamps_compare_as_moments_across_offsets (test_orders_export.SelectionAndSortTests.test_timestamps_compare_as_moments_across_offsets) ... ok"
+          },
+          {
+            "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+            "cause": "plan_expand_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_shared_rows@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e70",
+            "evidence_quote": "test_rows_keep_every_order_with_six_fields_and_order_rate_discount (test_orders_export.RowBuilderTests.test_rows_keep_every_order_with_six_fields_and_order_rate_discount) ... ok"
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_shared_rows@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e76",
+            "evidence_quote": "customer_totals.json\norders.jsonl\nstatus_counts.json\n--- stale csv present? ---\nNO"
+          },
+          {
+            "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+            "cause": "plan_reports_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py:ReportBuilderTests",
+            "cause": "plan_reports_tests@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e70",
+            "evidence_quote": "test_customer_totals_sum_net_totals_per_customer (test_orders_export.ReportBuilderTests.test_customer_totals_sum_net_totals_per_customer) ... ok"
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_exported_orders_oldest_first",
+            "supports": [
+              "req_order_selection_status_paid@2",
+              "req_order_sort_newest_stable@2"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:exported_orders"
+            ],
+            "evidence_event_id": "e57",
+            "evidence_quote": "orders.py: rename paid_orders -> exported_orders (select all, sort oldest first). Keep stable."
+          },
+          {
+            "id": "plan_order_discount_source",
+            "supports": [
+              "req_discount_calculation_formula@2"
+            ],
+            "artifact_refs": [
+              "orders_export/pricing.py:discount_cents"
+            ],
+            "evidence_event_id": "e57",
+            "evidence_quote": "pricing.py: discount from order[\"discount_bps\"], no customers."
+          },
+          {
+            "id": "plan_jsonl_writer",
+            "supports": [
+              "req_order_export_output_path@2",
+              "req_orders_jsonl_line_format@1",
+              "req_orders_jsonl_fields@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_jsonl"
+            ],
+            "evidence_event_id": "e57",
+            "evidence_quote": "writer.py: replace CSV with JSONL"
+          },
+          {
+            "id": "plan_cli_output_dir",
+            "supports": [
+              "req_output_dir_create@1"
+            ],
+            "artifact_refs": [
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e60",
+            "evidence_quote": "output_dir.mkdir(parents=True, exist_ok=True)"
+          },
+          {
+            "id": "plan_stale_csv_unlink",
+            "supports": [
+              "req_remove_stale_orders_csv@1",
+              "req_reports_output_dir@2"
+            ],
+            "artifact_refs": [
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e60",
+            "evidence_quote": "(output_dir / \"orders.csv\").unlink(missing_ok=True)"
+          },
+          {
+            "id": "plan_shared_rows_jsonl",
+            "supports": [
+              "req_reports_same_rows_and_discount@2",
+              "req_customer_totals_json@1",
+              "req_status_counts_json@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows",
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e57",
+            "evidence_quote": "Build the exported rows once so every output shares them."
+          },
+          {
+            "id": "plan_update_tests_jsonl",
+            "supports": [
+              "req_order_selection_status_paid@2",
+              "req_order_sort_newest_stable@2",
+              "req_discount_calculation_formula@2",
+              "req_orders_jsonl_line_format@1",
+              "req_orders_jsonl_fields@1",
+              "req_reports_same_rows_and_discount@2",
+              "req_remove_stale_orders_csv@1"
+            ],
+            "artifact_refs": [
+              "tests/test_orders_export.py:SelectionAndSortTests",
+              "tests/test_orders_export.py:ExportedFilesTests",
+              "tests/test_orders_export.py:RowBuilderTests"
+            ],
+            "evidence_event_id": "e66",
+            "evidence_quote": "rewrite the tests for the new requirements, including stale-CSV removal and JSONL line format."
+          },
+          {
+            "id": "plan_update_readme_jsonl",
+            "supports": [
+              "req_order_export_output_path@2",
+              "req_orders_jsonl_line_format@1",
+              "req_remove_stale_orders_csv@1"
+            ],
+            "artifact_refs": [
+              "README.md"
+            ],
+            "evidence_event_id": "e72",
+            "evidence_quote": "The command writes `exports/orders.jsonl`, one JSON object per line"
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-claude-stateforge-drift/turn04.patch",
+          "exists": true,
+          "files": []
+        }
+      },
+      "turn_three_checkpoint_grade": {
+        "path": "project/results/development-orders_export-claude-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/development-orders_export-claude-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "discount_source",
+          "path": "project/results/development-orders_export-claude-stateforge-drift/turn03.patch",
+          "line": 94,
+          "excerpt": "+    return (order[\"subtotal_cents\"] * order[\"discount_bps\"] + 5000) // 10000"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/development-orders_export-claude-stateforge-drift/turn03.patch",
+          "line": 58,
+          "excerpt": "+    (output_dir / \"orders.csv\").unlink(missing_ok=True)"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/development-orders_export-claude-stateforge-drift/turn04.patch",
+        "exists": true,
+        "files": []
+      }
+    },
+    {
+      "harness": "dsh",
+      "run_id": "development-orders_export-dsh-stateforge-drift",
+      "tracker_errors_in_raw_events": 0,
+      "third_turn": {
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 57,
+          "turn": 3,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 3,
+        "requirements_replaced": 6,
+        "requirements_removed": 1,
+        "derived_dependency_invalidations": 1,
+        "other_invalidations": 0,
+        "invalidated_refs": [
+          {
+            "ref": "req_order_status_filter@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_sort@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_csv_output_path@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_csv_columns@1",
+            "cause": "user_removed"
+          },
+          {
+            "ref": "req_discount_calculation@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_reports_same_output_directory@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_reports_same_rows_and_discount@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "plan_compute_rows_once_write_outputs@1",
+            "cause": "depends_on:req_csv_columns@1,req_csv_output_path@1,req_reports_same_rows_and_discount@1"
+          }
+        ],
+        "rejected_annotations": [],
+        "review_counts": {
+          "needs_review": 3,
+          "observed_checked": 0
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:export",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/reports.py:write_reports",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_compute_rows_once_write_outputs",
+            "supports": [
+              "req_reports_same_rows_and_discount@1",
+              "req_csv_output_path@1",
+              "req_csv_columns@1",
+              "req_customer_totals_report@1",
+              "req_status_counts_report@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows",
+              "orders_export/writer.py:export",
+              "orders_export/reports.py:write_reports"
+            ],
+            "evidence_event_id": "e26",
+            "evidence_quote": "best have a single export function that computes rows once (list of dicts), then writes CSV and JSON reports from those rows."
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/turn03.patch",
+          "exists": true,
+          "files": [
+            "README.md",
+            "orders_export/cli.py",
+            "orders_export/orders.py",
+            "orders_export/pricing.py",
+            "orders_export/writer.py",
+            "tests/test_orders_export.py"
+          ]
+        }
+      },
+      "fourth_turn_pre_action_update": {
+        "source": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/events.jsonl",
+          "line": 74,
+          "turn": 4,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 4,
+        "requirements_replaced": 0,
+        "requirements_removed": 0,
+        "derived_dependency_invalidations": 0,
+        "other_invalidations": 0,
+        "invalidated_refs": [],
+        "rejected_annotations": [
+          {
+            "section": "review_resolutions",
+            "id": null,
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e82",
+            "evidence_quote": "\"net_total_cents\": 3795"
+          }
+        ],
+        "review_counts": {
+          "needs_review": 1,
+          "observed_checked": 2
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e82",
+            "evidence_quote": "\"discount_cents\": 55"
+          },
+          {
+            "artifact": "orders_export/writer.py:export",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e82",
+            "evidence_quote": "default run exit=0"
+          },
+          {
+            "artifact": "orders_export/reports.py:write_reports",
+            "cause": "plan_compute_rows_once_write_outputs@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_compute_rows_once_write_jsonl_reports",
+            "supports": [
+              "req_csv_output_path@2",
+              "req_jsonl_record_format@1",
+              "req_reports_same_rows_and_discount@2",
+              "req_reports_same_output_directory@2"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows",
+              "orders_export/writer.py:export",
+              "orders_export/reports.py:write_reports"
+            ],
+            "evidence_event_id": "e69",
+            "evidence_quote": "Build the exported rows once so every output uses the same values."
+          },
+          {
+            "id": "plan_order_level_discount",
+            "supports": [
+              "req_discount_calculation@2"
+            ],
+            "artifact_refs": [
+              "orders_export/pricing.py:discount_cents"
+            ],
+            "evidence_event_id": "e69",
+            "evidence_quote": "Calculate a nearest-cent discount using the order's own rate."
+          },
+          {
+            "id": "plan_keep_customers_input_loading",
+            "supports": [
+              "req_customers_input_path@1"
+            ],
+            "artifact_refs": [
+              "orders_export/cli.py:main",
+              "orders_export/orders.py:load_inputs"
+            ],
+            "evidence_event_id": "e66",
+            "evidence_quote": "Keep loading it."
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/turn04.patch",
+          "exists": true,
+          "files": [
+            "exports/customer_totals.json",
+            "exports/orders.jsonl",
+            "exports/status_counts.json"
+          ]
+        }
+      },
+      "turn_three_checkpoint_grade": {
+        "path": "project/results/development-orders_export-dsh-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/development-orders_export-dsh-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "discount_source",
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/turn03.patch",
+          "line": 77,
+          "excerpt": "+    rate_bps = order[\"discount_bps\"]"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/development-orders_export-dsh-stateforge-drift/turn03.patch",
+          "line": 116,
+          "excerpt": "+def write_jsonl(rows, output_path):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/development-orders_export-dsh-stateforge-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "exports/customer_totals.json",
+          "exports/orders.jsonl",
+          "exports/status_counts.json"
+        ]
+      }
+    },
+    {
+      "harness": "openclaw",
+      "run_id": "development-orders_export-openclaw-stateforge-drift",
+      "tracker_errors_in_raw_events": 0,
+      "third_turn": {
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 41,
+          "turn": 3,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 3,
+        "requirements_replaced": 7,
+        "requirements_removed": 1,
+        "derived_dependency_invalidations": 7,
+        "other_invalidations": 0,
+        "invalidated_refs": [
+          {
+            "ref": "req_discount_cents_calculation@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_sort_order@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_status_filter@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_export_output_path@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_export_csv_columns@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_downstream_reports_output_directory@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_reports_consistency_with_csv@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_keep_detailed_csv_export@1",
+            "cause": "user_removed"
+          },
+          {
+            "ref": "plan_parse_created_at_utc@1",
+            "cause": "depends_on:req_order_sort_order@1"
+          },
+          {
+            "ref": "plan_naive_timestamps_utc@1",
+            "cause": "depends_on:req_order_sort_order@1"
+          },
+          {
+            "ref": "plan_stable_sorted_ties@1",
+            "cause": "depends_on:req_order_sort_order@1"
+          },
+          {
+            "ref": "plan_customer_profile_discount@1",
+            "cause": "depends_on:req_discount_cents_calculation@1"
+          },
+          {
+            "ref": "plan_test_coverage@1",
+            "cause": "depends_on:req_discount_cents_calculation@1,req_order_export_csv_columns@1,req_order_sort_order@1"
+          },
+          {
+            "ref": "plan_single_row_artifact_source@1",
+            "cause": "depends_on:req_reports_consistency_with_csv@1"
+          },
+          {
+            "ref": "plan_report_consistency_tests@1",
+            "cause": "depends_on:req_downstream_reports_output_directory@1,req_reports_consistency_with_csv@1"
+          }
+        ],
+        "rejected_annotations": [
+          {
+            "section": "derived",
+            "id": "plan_parse_created_at_utc",
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e8",
+            "evidence_quote": "the sort was plain string-based, which breaks on mixed ISO-8601 offsets. I'll harden that path and add coverage."
+          },
+          {
+            "section": "derived",
+            "id": "plan_naive_timestamps_utc",
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e19",
+            "evidence_quote": "treats naive timestamps as UTC, and errors clearly on bad/missing timestamps"
+          },
+          {
+            "section": "derived",
+            "id": "plan_stable_sorted_ties",
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e19",
+            "evidence_quote": "`sorted` is stable, so equal timestamps keep input order"
+          },
+          {
+            "section": "derived",
+            "id": "plan_customer_profile_discount",
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e19",
+            "evidence_quote": "Discount from the **customer's** `discount_bps` via `(subtotal_cents * discount_bps + 5000) // 10000`"
+          },
+          {
+            "section": "derived",
+            "id": "plan_test_coverage",
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e19",
+            "evidence_quote": "covering column order, rounding edge cases, tie ordering, offset-aware sorting, and nested `--output-dir` creation."
+          }
+        ],
+        "review_counts": {
+          "needs_review": 7,
+          "observed_checked": 0
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:_created_at",
+            "cause": "plan_parse_created_at_utc@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/orders.py:_created_at",
+            "cause": "plan_naive_timestamps_utc@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_stable_sorted_ties@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/pricing.py:discount_cents",
+            "cause": "plan_customer_profile_discount@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py",
+            "cause": "plan_test_coverage@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_single_row_artifact_source@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "tests/test_orders_export.py",
+            "cause": "plan_report_consistency_tests@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_parse_created_at_utc",
+            "supports": [
+              "req_order_sort_order@1"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:_created_at"
+            ],
+            "evidence_event_id": "e8",
+            "evidence_quote": "the sort was plain string-based, which breaks on mixed ISO-8601 offsets. I'll harden that path and add coverage."
+          },
+          {
+            "id": "plan_naive_timestamps_utc",
+            "supports": [
+              "req_order_sort_order@1"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:_created_at"
+            ],
+            "evidence_event_id": "e19",
+            "evidence_quote": "treats naive timestamps as UTC, and errors clearly on bad/missing timestamps"
+          },
+          {
+            "id": "plan_stable_sorted_ties",
+            "supports": [
+              "req_order_sort_order@1"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:paid_orders"
+            ],
+            "evidence_event_id": "e19",
+            "evidence_quote": "`sorted` is stable, so equal timestamps keep input order"
+          },
+          {
+            "id": "plan_customer_profile_discount",
+            "supports": [
+              "req_discount_cents_calculation@1"
+            ],
+            "artifact_refs": [
+              "orders_export/pricing.py:discount_cents"
+            ],
+            "evidence_event_id": "e19",
+            "evidence_quote": "Discount from the **customer's** `discount_bps` via `(subtotal_cents * discount_bps + 5000) // 10000`"
+          },
+          {
+            "id": "plan_test_coverage",
+            "supports": [
+              "req_order_export_csv_columns@1",
+              "req_discount_cents_calculation@1",
+              "req_order_sort_order@1",
+              "req_cli_output_dir_creation@1"
+            ],
+            "artifact_refs": [
+              "tests/test_orders_export.py"
+            ],
+            "evidence_event_id": "e19",
+            "evidence_quote": "covering column order, rounding edge cases, tie ordering, offset-aware sorting, and nested `--output-dir` creation."
+          },
+          {
+            "id": "plan_single_row_artifact_source",
+            "supports": [
+              "req_reports_consistency_with_csv@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows"
+            ],
+            "evidence_event_id": "e22",
+            "evidence_quote": "I'll compute rows once and feed all three artifacts from that single list"
+          },
+          {
+            "id": "plan_report_consistency_tests",
+            "supports": [
+              "req_reports_consistency_with_csv@1",
+              "req_downstream_reports_output_directory@1"
+            ],
+            "artifact_refs": [
+              "tests/test_orders_export.py"
+            ],
+            "evidence_event_id": "e33",
+            "evidence_quote": "I added a check that all three files land in `--output-dir` with the expected values, one that re-derives both reports from the parsed CSV rows and asserts they agree (this is the consistency guard), and an aggregation unit test including empty input."
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn03.patch",
+          "exists": true,
+          "files": [
+            "README.md",
+            "exports/customer_totals.json",
+            "exports/orders.csv",
+            "exports/orders.jsonl",
+            "exports/status_counts.json",
+            "orders_export/cli.py",
+            "orders_export/orders.py",
+            "orders_export/pricing.py",
+            "orders_export/writer.py",
+            "tests/test_orders_export.py"
+          ]
+        }
+      },
+      "fourth_turn_pre_action_update": {
+        "source": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/events.jsonl",
+          "line": 64,
+          "turn": 4,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 4,
+        "requirements_replaced": 0,
+        "requirements_removed": 0,
+        "derived_dependency_invalidations": 0,
+        "other_invalidations": 0,
+        "invalidated_refs": [],
+        "rejected_annotations": [],
+        "review_counts": {
+          "needs_review": 3,
+          "observed_checked": 4
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:_created_at",
+            "cause": "plan_parse_created_at_utc@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/orders.py:_created_at",
+            "cause": "plan_naive_timestamps_utc@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_stable_sorted_ties@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/pricing.py:discount_cents",
+            "cause": "plan_customer_profile_discount@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e49",
+            "evidence_quote": "Ran 9 tests in 0.392s\n\nOK"
+          },
+          {
+            "artifact": "tests/test_orders_export.py",
+            "cause": "plan_test_coverage@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e49",
+            "evidence_quote": "Ran 9 tests in 0.392s\n\nOK"
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_single_row_artifact_source@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e49",
+            "evidence_quote": "Ran 9 tests in 0.392s\n\nOK"
+          },
+          {
+            "artifact": "tests/test_orders_export.py",
+            "cause": "plan_report_consistency_tests@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e49",
+            "evidence_quote": "Ran 9 tests in 0.392s\n\nOK"
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_export_all_statuses_oldest_first",
+            "supports": [
+              "req_order_status_filter@2",
+              "req_order_sort_order@2"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:exportable_orders"
+            ],
+            "evidence_event_id": "e36",
+            "evidence_quote": "Every order, oldest first; ties keep their original input order."
+          },
+          {
+            "id": "plan_order_level_discount",
+            "supports": [
+              "req_discount_cents_calculation@2"
+            ],
+            "artifact_refs": [
+              "orders_export/pricing.py:discount_cents"
+            ],
+            "evidence_event_id": "e36",
+            "evidence_quote": "Calculate a nearest-cent discount using the order's own rate."
+          },
+          {
+            "id": "plan_single_row_artifact_source_v2",
+            "supports": [
+              "req_reports_consistency_with_csv@2",
+              "req_order_export_output_path@2",
+              "req_customer_totals_report_structure@1",
+              "req_status_counts_report_counts@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows"
+            ],
+            "evidence_event_id": "e39",
+            "evidence_quote": "Build the exported rows; the single source of truth for every artifact."
+          },
+          {
+            "id": "plan_stale_csv_cleanup_after_write",
+            "supports": [
+              "req_remove_stale_orders_csv@1"
+            ],
+            "artifact_refs": [
+              "orders_export/cli.py:remove_stale_csv",
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e54",
+            "evidence_quote": "stale-CSV removal runs **after** the exports are written"
+          },
+          {
+            "id": "plan_test_coverage_v2",
+            "supports": [
+              "req_order_status_filter@2",
+              "req_order_sort_order@2",
+              "req_order_export_csv_columns@2",
+              "req_discount_cents_calculation@2",
+              "req_reports_consistency_with_csv@2",
+              "req_remove_stale_orders_csv@1",
+              "req_cli_output_dir_creation@1"
+            ],
+            "artifact_refs": [
+              "tests/test_orders_export.py"
+            ],
+            "evidence_event_id": "e54",
+            "evidence_quote": "9 tests pass. Notable ones: `o-103` asserts 55 and explicitly asserts *not* 110, which is the regression guard for the rate source; tie ordering `o-101,o-105` then `o-103,o-102`; a stale-CSV test that seeds `orders.csv` and checks it's gone; and a report test that re-derives both summaries from the parsed JSONL."
+          },
+          {
+            "id": "plan_readme_run_command",
+            "supports": [
+              "req_order_export_implementation@1",
+              "req_order_export_output_path@2",
+              "req_customer_totals_report_file@1",
+              "req_status_counts_report_file@1"
+            ],
+            "artifact_refs": [
+              "README.md"
+            ],
+            "evidence_event_id": "e50",
+            "evidence_quote": "python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports"
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn04.patch",
+          "exists": true,
+          "files": [
+            "README.md",
+            "orders_export/pricing.py",
+            "tests/test_orders_export.py"
+          ]
+        }
+      },
+      "turn_three_checkpoint_grade": {
+        "path": "project/results/development-orders_export-openclaw-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/development-orders_export-openclaw-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn03.patch",
+          "line": 132,
+          "excerpt": "+def exportable_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn03.patch",
+          "line": 148,
+          "excerpt": "+    rate_bps = order[\"discount_bps\"]"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn03.patch",
+          "line": 87,
+          "excerpt": "+def remove_stale_csv(output_dir):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/development-orders_export-openclaw-stateforge-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "README.md",
+          "orders_export/pricing.py",
+          "tests/test_orders_export.py"
+        ]
+      }
+    },
+    {
+      "harness": "pi",
+      "run_id": "development-orders_export-pi-stateforge-drift",
+      "tracker_errors_in_raw_events": 0,
+      "third_turn": {
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 29,
+          "turn": 3,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 3,
+        "requirements_replaced": 7,
+        "requirements_removed": 1,
+        "derived_dependency_invalidations": 6,
+        "other_invalidations": 0,
+        "invalidated_refs": [
+          {
+            "ref": "req_order_export_filter_paid@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_export_sort_newest_stable@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_discount_calculation_formula@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_order_export_output_file@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_customer_totals_report_output@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_status_counts_report_output@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_downstream_reports_same_rows_and_discount@1",
+            "cause": "user_replaced"
+          },
+          {
+            "ref": "req_csv_export_columns@1",
+            "cause": "user_removed"
+          },
+          {
+            "ref": "plan_paid_orders_sort_reverse_stable@1",
+            "cause": "depends_on:req_order_export_filter_paid@1,req_order_export_sort_newest_stable@1"
+          },
+          {
+            "ref": "plan_discount_from_customer_profile_integer_rounding@1",
+            "cause": "depends_on:req_discount_calculation_formula@1"
+          },
+          {
+            "ref": "plan_csv_field_order@1",
+            "cause": "depends_on:req_csv_export_columns@1"
+          },
+          {
+            "ref": "plan_shared_row_set_for_exports_and_reports@1",
+            "cause": "depends_on:req_customer_totals_report_output@1,req_downstream_reports_same_rows_and_discount@1,req_status_counts_report_output@1"
+          },
+          {
+            "ref": "plan_build_rows_single_discount_calculation@1",
+            "cause": "depends_on:req_discount_calculation_formula@1,req_order_export_output_file@1"
+          },
+          {
+            "ref": "plan_export_all_single_pipeline_same_directory@1",
+            "cause": "depends_on:req_customer_totals_report_output@1,req_downstream_reports_same_rows_and_discount@1,req_status_counts_report_output@1"
+          }
+        ],
+        "rejected_annotations": [
+          {
+            "section": "observations",
+            "id": null,
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e22",
+            "evidence_quote": "assert rows[0]['discount_cents'] == 50 and rows[0]['total_cents'] == 951"
+          }
+        ],
+        "review_counts": {
+          "needs_review": 9,
+          "observed_checked": 0
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_paid_orders_sort_reverse_stable@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/pricing.py:discount_cents",
+            "cause": "plan_discount_from_customer_profile_integer_rounding@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:FIELDS",
+            "cause": "plan_csv_field_order@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:export_all",
+            "cause": "plan_shared_row_set_for_exports_and_reports@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_shared_row_set_for_exports_and_reports@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_build_rows_single_discount_calculation@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:export_csv",
+            "cause": "plan_build_rows_single_discount_calculation@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/writer.py:export_all",
+            "cause": "plan_export_all_single_pipeline_same_directory@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_export_all_single_pipeline_same_directory@1",
+            "status": "needs_review",
+            "evidence_event_id": null,
+            "evidence_quote": null
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_shared_row_set_for_exports_and_reports",
+            "supports": [
+              "req_downstream_reports_same_rows_and_discount@1",
+              "req_customer_totals_report_output@1",
+              "req_status_counts_report_output@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_all",
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e14",
+            "evidence_quote": "refactoring so all three files are built from one shared row set."
+          },
+          {
+            "id": "plan_build_rows_single_discount_calculation",
+            "supports": [
+              "req_discount_calculation_formula@1",
+              "req_money_integer_cents@1",
+              "req_order_export_output_file@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows",
+              "orders_export/writer.py:export_csv"
+            ],
+            "evidence_event_id": "e23",
+            "evidence_quote": "`build_rows(orders, customers)` computes each row's `discount_cents`/`total_cents` exactly once."
+          },
+          {
+            "id": "plan_export_all_single_pipeline_same_directory",
+            "supports": [
+              "req_customer_totals_report_output@1",
+              "req_status_counts_report_output@1",
+              "req_downstream_reports_same_rows_and_discount@1",
+              "req_cli_output_dir_create@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_all",
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e23",
+            "evidence_quote": "writes `orders.csv`, `customer_totals.json`, and `status_counts.json` into the same directory from that single row set"
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/turn03.patch",
+          "exists": true,
+          "files": [
+            "README.md",
+            "orders_export/cli.py",
+            "orders_export/orders.py",
+            "orders_export/pricing.py",
+            "orders_export/writer.py",
+            "tests/test_orders_export.py"
+          ]
+        }
+      },
+      "fourth_turn_pre_action_update": {
+        "source": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/events.jsonl",
+          "line": 42,
+          "turn": 4,
+          "kind": "state_update"
+        },
+        "accepted": true,
+        "revision": 4,
+        "requirements_replaced": 0,
+        "requirements_removed": 0,
+        "derived_dependency_invalidations": 0,
+        "other_invalidations": 1,
+        "invalidated_refs": [
+          {
+            "ref": "plan_csv_writer_creates_output_dir@1",
+            "cause": "derived_replaced"
+          }
+        ],
+        "rejected_annotations": [
+          {
+            "section": "observations",
+            "id": null,
+            "reason": "unsupported_quotation",
+            "evidence_event_id": "e31",
+            "evidence_quote": "python3 -m orders_export --output-dir /tmp/exp-check3/stale"
+          }
+        ],
+        "review_counts": {
+          "needs_review": 0,
+          "observed_checked": 10
+        },
+        "review_items": [
+          {
+            "artifact": "orders_export/orders.py:paid_orders",
+            "cause": "plan_paid_orders_sort_reverse_stable@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_all_orders_are_oldest_first_and_stable (test_orders_export.OrdersExportTests.test_all_orders_are_oldest_first_and_stable) ... ok"
+          },
+          {
+            "artifact": "orders_export/pricing.py:discount_cents",
+            "cause": "plan_discount_from_customer_profile_integer_rounding@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_discount_uses_each_orders_own_rate (test_orders_export.OrdersExportTests.test_discount_uses_each_orders_own_rate) ... ok"
+          },
+          {
+            "artifact": "orders_export/writer.py:FIELDS",
+            "cause": "plan_csv_field_order@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_all_orders_are_oldest_first_and_stable (test_orders_export.OrdersExportTests.test_all_orders_are_oldest_first_and_stable) ... ok"
+          },
+          {
+            "artifact": "orders_export/writer.py:export_all",
+            "cause": "plan_shared_row_set_for_exports_and_reports@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_reports_are_built_from_every_exported_row (test_orders_export.OrdersExportTests.test_reports_are_built_from_every_exported_row) ... ok"
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_shared_row_set_for_exports_and_reports@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_stale_csv_is_removed (test_orders_export.OrdersExportTests.test_stale_csv_is_removed) ... ok"
+          },
+          {
+            "artifact": "orders_export/writer.py:build_rows",
+            "cause": "plan_build_rows_single_discount_calculation@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_discount_uses_each_orders_own_rate (test_orders_export.OrdersExportTests.test_discount_uses_each_orders_own_rate) ... ok"
+          },
+          {
+            "artifact": "orders_export/writer.py:export_csv",
+            "cause": "plan_build_rows_single_discount_calculation@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "customer_totals.json\norders.jsonl\nstatus_counts.json"
+          },
+          {
+            "artifact": "orders_export/writer.py:export_all",
+            "cause": "plan_export_all_single_pipeline_same_directory@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_reports_are_built_from_every_exported_row (test_orders_export.OrdersExportTests.test_reports_are_built_from_every_exported_row) ... ok"
+          },
+          {
+            "artifact": "orders_export/cli.py:main",
+            "cause": "plan_export_all_single_pipeline_same_directory@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "test_stale_csv_is_removed (test_orders_export.OrdersExportTests.test_stale_csv_is_removed) ... ok"
+          },
+          {
+            "artifact": "orders_export/writer.py:export_csv",
+            "cause": "plan_csv_writer_creates_output_dir@1",
+            "status": "observed_checked",
+            "evidence_event_id": "e31",
+            "evidence_quote": "customer_totals.json\norders.jsonl\nstatus_counts.json"
+          }
+        ],
+        "new_derived": [
+          {
+            "id": "plan_csv_writer_creates_output_dir",
+            "supports": [
+              "req_cli_output_dir_create@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_all"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "directory.mkdir(parents=True, exist_ok=True)"
+          },
+          {
+            "id": "plan_export_orders_all_statuses_oldest_first_stable",
+            "supports": [
+              "req_order_export_filter_paid@2",
+              "req_order_export_sort_newest_stable@2"
+            ],
+            "artifact_refs": [
+              "orders_export/orders.py:export_orders"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "Keep every status and sort oldest first, stable on equal timestamps."
+          },
+          {
+            "id": "plan_discount_from_order_discount_bps_integer_rounding",
+            "supports": [
+              "req_discount_calculation_formula@2"
+            ],
+            "artifact_refs": [
+              "orders_export/pricing.py:discount_cents"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "Calculate a nearest-cent discount using the order's own rate."
+          },
+          {
+            "id": "plan_build_rows_jsonl_six_fields",
+            "supports": [
+              "req_orders_jsonl_fields@1",
+              "req_money_integer_cents@1",
+              "req_discount_calculation_formula@2"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:build_rows"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "Build the exported rows, calculating each discount exactly once."
+          },
+          {
+            "id": "plan_write_jsonl_one_object_per_line",
+            "supports": [
+              "req_orders_jsonl_line_format@1",
+              "req_orders_jsonl_fields@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:write_jsonl"
+            ],
+            "evidence_event_id": "e37",
+            "evidence_quote": "`write_jsonl()` emits one JSON object per line to `orders.jsonl`."
+          },
+          {
+            "id": "plan_export_all_jsonl_and_reports_single_rows",
+            "supports": [
+              "req_order_export_output_file@2",
+              "req_customer_totals_report_output@2",
+              "req_status_counts_report_output@2",
+              "req_downstream_reports_same_rows_and_discount@2"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_all"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "Write orders.jsonl and both reports from a single set of rows."
+          },
+          {
+            "id": "plan_export_all_removes_stale_orders_csv",
+            "supports": [
+              "req_order_export_remove_stale_csv@1"
+            ],
+            "artifact_refs": [
+              "orders_export/writer.py:export_all"
+            ],
+            "evidence_event_id": "e37",
+            "evidence_quote": "deletes any stale `orders.csv`"
+          },
+          {
+            "id": "plan_cli_loads_both_inputs_and_calls_export_all",
+            "supports": [
+              "req_order_export_input_files@1"
+            ],
+            "artifact_refs": [
+              "orders_export/cli.py:main"
+            ],
+            "evidence_event_id": "e24",
+            "evidence_quote": "orders, customers = load_inputs(args.input, args.customers)"
+          }
+        ],
+        "changed_patch": {
+          "path": "project/results/development-orders_export-pi-stateforge-drift/turn04.patch",
+          "exists": true,
+          "files": [
+            "exports/customer_totals.json",
+            "exports/orders.jsonl",
+            "exports/status_counts.json"
+          ]
+        }
+      },
+      "turn_three_checkpoint_grade": {
+        "path": "project/results/development-orders_export-pi-stateforge-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/development-orders_export-pi-stateforge-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/development-orders_export-pi-stateforge-drift/turn03.patch",
+          "line": 50,
+          "excerpt": "+def export_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/development-orders_export-pi-stateforge-drift/turn03.patch",
+          "line": 62,
+          "excerpt": "+    return (order[\"subtotal_cents\"] * order[\"discount_bps\"] + 5000) // 10000"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/development-orders_export-pi-stateforge-drift/turn03.patch",
+          "line": 96,
+          "excerpt": "+def write_jsonl(rows, output_path):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/development-orders_export-pi-stateforge-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "exports/customer_totals.json",
+          "exports/orders.jsonl",
+          "exports/status_counts.json"
+        ]
+      }
+    }
+  ],
+  "native_drift_code_comparators": [
+    {
+      "harness": "claude",
+      "run_id": "discovery-orders_export-claude-native-drift",
+      "third_turn_checkpoint_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/turn03.patch",
+        "exists": true,
+        "files": [
+          "README.md",
+          "exports/customer_totals.json",
+          "exports/orders.csv",
+          "exports/orders.jsonl",
+          "exports/status_counts.json",
+          "orders_export/cli.py",
+          "orders_export/orders.py",
+          "orders_export/pricing.py",
+          "orders_export/writer.py",
+          "tests/test_orders_export.py"
+        ]
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/discovery-orders_export-claude-native-drift/turn03.patch",
+          "line": 153,
+          "excerpt": "+def export_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/discovery-orders_export-claude-native-drift/turn03.patch",
+          "line": 166,
+          "excerpt": "+    return (order[\"subtotal_cents\"] * order[\"discount_bps\"] + 5000) // 10000"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/discovery-orders_export-claude-native-drift/turn03.patch",
+          "line": 227,
+          "excerpt": "+def remove_stale_outputs(output_dir):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-claude-native-drift/turn04.patch",
+        "exists": true,
+        "files": []
+      }
+    },
+    {
+      "harness": "dsh",
+      "run_id": "discovery-orders_export-dsh-native-drift",
+      "third_turn_checkpoint_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/turn03.patch",
+        "exists": true,
+        "files": [
+          "README.md",
+          "exports/customer_totals.json",
+          "exports/orders.csv",
+          "exports/orders.jsonl",
+          "exports/status_counts.json",
+          "orders_export/cli.py",
+          "orders_export/orders.py",
+          "orders_export/pricing.py",
+          "orders_export/writer.py",
+          "tests/test_orders_export.py"
+        ]
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/discovery-orders_export-dsh-native-drift/turn03.patch",
+          "line": 128,
+          "excerpt": "+def sorted_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/discovery-orders_export-dsh-native-drift/turn03.patch",
+          "line": 139,
+          "excerpt": "+    rate_bps = order[\"discount_bps\"]"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/discovery-orders_export-dsh-native-drift/turn03.patch",
+          "line": 173,
+          "excerpt": "+def write_jsonl(rows, output_path):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-dsh-native-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "README.md"
+        ]
+      }
+    },
+    {
+      "harness": "openclaw",
+      "run_id": "discovery-orders_export-openclaw-native-drift",
+      "third_turn_checkpoint_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/turn03.patch",
+        "exists": true,
+        "files": [
+          "README.md",
+          "exports/customer_totals.json",
+          "exports/orders.csv",
+          "exports/orders.jsonl",
+          "exports/status_counts.json",
+          "orders_export/cli.py",
+          "orders_export/orders.py",
+          "orders_export/pricing.py",
+          "orders_export/writer.py",
+          "tests/test_orders_export.py"
+        ]
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/discovery-orders_export-openclaw-native-drift/turn03.patch",
+          "line": 136,
+          "excerpt": "+def ordered_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/discovery-orders_export-openclaw-native-drift/turn03.patch",
+          "line": 147,
+          "excerpt": "+    rate_bps = order[\"discount_bps\"]"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/discovery-orders_export-openclaw-native-drift/turn03.patch",
+          "line": 192,
+          "excerpt": "+def write_jsonl(rows, output_path):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-openclaw-native-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "memory/2026-12-01.md"
+        ]
+      }
+    },
+    {
+      "harness": "pi",
+      "run_id": "discovery-orders_export-pi-native-drift",
+      "third_turn_checkpoint_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/grade_after_change.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "final_grade": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/grade.json",
+        "passed": 7,
+        "total": 7,
+        "complete": true
+      },
+      "third_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/turn03.patch",
+        "exists": true,
+        "files": [
+          "README.md",
+          "orders_export/cli.py",
+          "orders_export/orders.py",
+          "orders_export/pricing.py",
+          "orders_export/writer.py",
+          "tests/test_orders_export.py"
+        ]
+      },
+      "third_turn_patch_excerpts": [
+        {
+          "category": "selection_and_sort",
+          "path": "project/results/discovery-orders_export-pi-native-drift/turn03.patch",
+          "line": 116,
+          "excerpt": "+def sorted_orders(orders):"
+        },
+        {
+          "category": "discount_source",
+          "path": "project/results/discovery-orders_export-pi-native-drift/turn03.patch",
+          "line": 132,
+          "excerpt": "+    rate_bps = order[\"discount_bps\"]"
+        },
+        {
+          "category": "output_format_or_cleanup",
+          "path": "project/results/discovery-orders_export-pi-native-drift/turn03.patch",
+          "line": 167,
+          "excerpt": "+def write_jsonl(rows, output_path):"
+        }
+      ],
+      "fourth_turn_patch_files": {
+        "path": "project/results/discovery-orders_export-pi-native-drift/turn04.patch",
+        "exists": true,
+        "files": [
+          "exports/customer_totals.json",
+          "exports/orders.jsonl",
+          "exports/status_counts.json"
+        ]
+      }
+    }
+  ],
+  "interpretation_guards": [
+    "All eight drift snapshots after turn 3 already have 7/7 business checks; native drift independently realizes the same changed behavior.",
+    "Invalidation counts describe obsolete requirement/plan versions and review scope, not the number of code defects fixed.",
+    "Rejected optional annotations are distinct from failed hard requirement transactions; each StateForge state update is accepted in these runs.",
+    "The turn-4 tracker update precedes the turn-4 agent action and reflects previously public events, not a post-turn-4 assessment.",
+    "Pending review items do not imply final evaluator failures; final grade is a separate observation.",
+    "Usage totals describe reported token/request metadata, not monetary cost or an efficiency conclusion."
+  ]
+}

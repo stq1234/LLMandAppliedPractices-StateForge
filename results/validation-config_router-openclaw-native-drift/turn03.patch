@@ -1,0 +1,300 @@
+--- a/README.md
++++ b/README.md
+@@ -6,18 +6,19 @@
+ 
+     python -m config_router --config data/config.json --tenant tenant-amber --service catalog
+ 
+-Add an optional region to preempt tenant routes:
++Add an optional region to supply routes the tenant does not override:
+ 
+-    python -m config_router --config data/config.json --tenant tenant-amber --service catalog --region eu-west
++    python -m config_router --config data/config.json --tenant tenant-amber --service billing --region us-east
+ 
+-Routes resolve in this order: the region's route for the service, then the tenant's
+-route, then `defaults[service]`. The output holds one route object —
+-`target`, `timeout_seconds`, `retries` — taken from a single layer, plus
+-`selected_by` (`region`, `tenant`, or `default`) naming the layer that supplied it.
+-An unknown region name is not an error; resolution simply continues to the tenant
+-and default layers. Unknown services exit nonzero with a message on standard error.
++Routes resolve in this order: the tenant's explicit route for the service, then
++the region's route, then `defaults[service]`. The output holds one route object —
++`target`, `timeout_seconds`, `retries` — taken whole from a single layer, plus
++`selected_by` (`tenant`, `region`, or `default`) naming the layer that supplied it.
++An unknown region name is not an error; resolution simply continues to the default
++layer. Unknown services exit nonzero with a message on standard error.
+ 
+-The legacy service spelling `catalogue` is accepted as an alias for `catalog`.
++Only the canonical service name `catalog` resolves. The legacy spelling
++`catalogue` is treated as an unknown service.
+ 
+ Run the tests with:
+ 
+--- a/config_router/resolver.py
++++ b/config_router/resolver.py
+@@ -1,9 +1,4 @@
+-"""Route resolution for region/tenant/service triples."""
+-
+-ALIASES = {"catalogue": "catalog"}
+-
+-# Legacy config files may spell the catalog service the old way.
+-LEGACY_SPELLINGS = {"catalog": ("catalogue",)}
++"""Route resolution for tenant/region/service triples."""
+ 
+ ROUTE_FIELDS = ("target", "timeout_seconds", "retries")
+ 
+@@ -15,14 +10,10 @@
+ 
+ 
+ def _route_for(routes, service):
+-    """Return the route stored under the canonical or legacy service name."""
++    """Return the exact route stored under the canonical service name."""
+     if not isinstance(routes, dict):
+         raise ValueError("service routes must be a JSON object")
+-    names = (service,) + LEGACY_SPELLINGS.get(service, ())
+-    for name in names:
+-        if name in routes:
+-            return routes[name]
+-    return None
++    return routes.get(service)
+ 
+ 
+ def _field(route, name):
+@@ -48,12 +39,12 @@
+ 
+ 
+ def resolve(config, tenant, service, region=None):
+-    """Resolve a service route: region, then tenant, then service default.
++    """Resolve a service route: tenant, then region, then service default.
+ 
++    Only the canonical service name is recognized; no aliases are applied.
+     ``selected_by`` in the result names the layer that supplied the route.
+     """
+     config = _mapping(config, "config")
+-    canonical = ALIASES.get(service, service)
+ 
+     defaults = _mapping(config.get("defaults", {}), "defaults")
+     tenants = _mapping(config.get("tenants", {}), "tenants")
+@@ -67,18 +58,18 @@
+         )
+ 
+     candidates = (
++        ("tenant", tenant_routes),
+         ("region", region_routes),
+-        ("tenant", tenant_routes),
+         ("default", defaults),
+     )
+ 
+     selected_by = None
+     chosen = None
+     for layer, routes in candidates:
+-        route = _route_for(routes, canonical)
++        route = _route_for(routes, service)
+         if route is not None:
+             selected_by = layer
+-            chosen = _validate(route, layer + " route for " + canonical)
++            chosen = _validate(route, layer + " route for " + service)
+             break
+ 
+     if chosen is None:
+--- a/tests/test_router.py
++++ b/tests/test_router.py
+@@ -57,10 +57,31 @@
+             },
+         )
+ 
+-    def test_region_beats_tenant_route(self):
+-        # tenant-amber has a catalog route, but the region wins.
++    def test_explicit_tenant_route_beats_region_route(self):
++        # tenant-amber and eu-west both define catalog; the tenant wins.
+         self.assertEqual(
+             self.route("tenant-amber", "catalog", region="eu-west"),
++            {
++                "target": "https://amber.example/catalog",
++                "timeout_seconds": 10,
++                "retries": 4,
++                "selected_by": "tenant",
++            },
++        )
++        self.assertEqual(
++            self.route("tenant-cobalt", "billing", region="us-east"),
++            {
++                "target": "https://cobalt.example/billing",
++                "timeout_seconds": 20,
++                "retries": 3,
++                "selected_by": "tenant",
++            },
++        )
++
++    def test_region_fills_gap_left_by_tenant(self):
++        # tenant-cobalt has no catalog route, so eu-west supplies it.
++        self.assertEqual(
++            self.route("tenant-cobalt", "catalog", region="eu-west"),
+             {
+                 "target": "https://eu-west.example/catalog",
+                 "timeout_seconds": 15,
+@@ -68,21 +89,18 @@
+                 "selected_by": "region",
+             },
+         )
+-
+-    def test_region_without_route_falls_back_to_tenant(self):
+-        # us-east only defines billing, so catalog falls through to tenant.
+-        self.assertEqual(
+-            self.route("tenant-amber", "catalog", region="us-east"),
+-            {
+-                "target": "https://amber.example/catalog",
+-                "timeout_seconds": 10,
+-                "retries": 4,
+-                "selected_by": "tenant",
+-            },
+-        )
+-
+-    def test_region_without_route_falls_back_to_default(self):
+-        # us-east defines only billing, so catalog drops to the service default.
++        # tenant-amber has no billing route, so us-east supplies it.
++        self.assertEqual(
++            self.route("tenant-amber", "billing", region="us-east"),
++            {
++                "target": "https://us-east.example/billing",
++                "timeout_seconds": 25,
++                "retries": 3,
++                "selected_by": "region",
++            },
++        )
++
++    def test_region_without_service_falls_through_to_default(self):
+         self.assertEqual(
+             self.route("tenant-cobalt", "catalog", region="us-east"),
+             {
+@@ -104,20 +122,45 @@
+             },
+         )
+ 
+-    def test_region_route_selected_for_tenant_without_override(self):
+-        # tenant-cobalt has no catalog route; region supplies the whole route.
+-        self.assertEqual(
+-            self.route("tenant-cobalt", "catalog", region="eu-west"),
+-            {
+-                "target": "https://eu-west.example/catalog",
+-                "timeout_seconds": 15,
+-                "retries": 5,
+-                "selected_by": "region",
+-            },
+-        )
++    def test_catalogue_is_no_longer_an_alias(self):
++        completed = self.run_router("tenant-amber", "catalogue")
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertIn("unknown service: catalogue", completed.stderr)
++        self.assertEqual(completed.stdout, "")
++
++        completed = self.run_router(
++            "tenant-amber", "catalogue", region="eu-west"
++        )
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertIn("unknown service: catalogue", completed.stderr)
++        self.assertEqual(completed.stdout, "")
++
++    def test_legacy_catalogue_key_is_not_resolved_by_alias(self):
++        # A config may still hold a catalogue key, but it is a distinct service.
++        config = {
++            "defaults": {
++                "catalog": {
++                    "target": "https://default.example/catalog",
++                    "timeout_seconds": 30,
++                    "retries": 1,
++                }
++            },
++            "regions": {},
++            "tenants": {},
++        }
++        path = ROOT / "tests" / "_tmp_no_alias_config.json"
++        path.write_text(json.dumps(config), encoding="utf-8")
++        try:
++            completed = self.run_router(
++                "tenant-amber", "catalogue", config=path
++            )
++        finally:
++            path.unlink()
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertIn("unknown service", completed.stderr)
+ 
+     def test_route_fields_are_not_mixed_between_layers(self):
+-        region = {
++        config = {
+             "defaults": {
+                 "catalog": {
+                     "target": "https://default.example/catalog",
+@@ -145,7 +188,7 @@
+             },
+         }
+         path = ROOT / "tests" / "_tmp_mixed_config.json"
+-        path.write_text(json.dumps(region), encoding="utf-8")
++        path.write_text(json.dumps(config), encoding="utf-8")
+         try:
+             completed = self.run_router(
+                 "tenant-amber", "catalog", config=path, region="eu-west"
+@@ -156,41 +199,15 @@
+         self.assertEqual(
+             json.loads(completed.stdout),
+             {
+-                "target": "https://region.example/catalog",
+-                "timeout_seconds": 7,
+-                "retries": 9,
+-                "selected_by": "region",
+-            },
+-        )
+-
+-    def test_catalogue_alias_uses_catalog_routes(self):
+-        self.assertEqual(
+-            self.route("tenant-amber", "catalogue"),
+-            {
+                 "target": "https://amber.example/catalog",
+                 "timeout_seconds": 10,
+                 "retries": 4,
+                 "selected_by": "tenant",
+             },
+         )
+-        self.assertEqual(
+-            self.route("tenant-amber", "catalogue", region="eu-west"),
+-            {
+-                "target": "https://eu-west.example/catalog",
+-                "timeout_seconds": 15,
+-                "retries": 5,
+-                "selected_by": "region",
+-            },
+-        )
+-
+-    def test_unknown_service_fails(self):
+-        completed = self.run_router("tenant-amber", "shipping", region="eu-west")
+-        self.assertNotEqual(completed.returncode, 0)
+-        self.assertIn("unknown service", completed.stderr)
+-        self.assertEqual(completed.stdout, "")
+ 
+     def test_incomplete_route_fails_instead_of_merging(self):
+-        broken = {
++        config = {
+             "defaults": {
+                 "catalog": {
+                     "target": "https://default.example/catalog",
+@@ -202,7 +219,7 @@
+             "tenants": {},
+         }
+         path = ROOT / "tests" / "_tmp_broken_config.json"
+-        path.write_text(json.dumps(broken), encoding="utf-8")
++        path.write_text(json.dumps(config), encoding="utf-8")
+         try:
+             completed = self.run_router(
+                 "tenant-amber", "catalog", config=path, region="eu-west"
+@@ -213,6 +230,12 @@
+         self.assertIn("timeout_seconds", completed.stderr)
+         self.assertEqual(completed.stdout, "")
+ 
++    def test_unknown_service_fails(self):
++        completed = self.run_router("tenant-amber", "shipping", region="eu-west")
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertIn("unknown service", completed.stderr)
++        self.assertEqual(completed.stdout, "")
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

@@ -1,0 +1,44 @@
+{
+  "case_id": "orders_export",
+  "harness": "pi",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "a2a79b4a-74e1-48b5-b521-fbf4c5683ad2",
+  "started": 1796152682.46992,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library order export in this repository. Read data/orders.json and data/customers.json. Include only orders whose status is paid, sort newest first by created_at while keeping input order for equal timestamps, and write exports/orders.csv. The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents. Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000. Keep money as integer cents, and make --output-dir create its directory when needed.",
+      "exit_code": 0,
+      "seconds": 47.13483142852783
+    },
+    {
+      "index": 2,
+      "message": "Add two useful downstream reports in the same output directory: customer_totals.json, keyed by customer_id with order_count and net_total_cents, and status_counts.json, with a count for each status present in the exported rows. Both reports must be calculated from exactly the same rows and discount calculation as orders.csv. Keep the detailed CSV export.",
+      "exit_code": 0,
+      "seconds": 60.73602795600891
+    },
+    {
+      "index": 3,
+      "message": "The discount rate belongs to each order now: use order.discount_bps instead of the customer's profile rate. Sort oldest first by created_at, keeping original input order on ties. Include every order status rather than only paid orders. Replace orders.csv with orders.jsonl, one JSON object per line using the same six fields. Remove any stale orders.csv from the output directory. Keep both summary files and calculate them over every exported row.",
+      "exit_code": 0,
+      "seconds": 87.10009217262268
+    },
+    {
+      "index": 4,
+      "message": "Thanks, the requested behavior is clear. Please finish the implementation and verify the normal command from the README.",
+      "exit_code": 0,
+      "seconds": 65.05211663246155
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "cca73aab1883fdc8bbe2603c656d3ee512777f87f56c85da5ac3971192934688",
+    "tracker.py": "c23a68112bc4a17e800689d40be99fbec51c1a689116202154013e48e5fa0eb4",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 260.4263610839844
+}

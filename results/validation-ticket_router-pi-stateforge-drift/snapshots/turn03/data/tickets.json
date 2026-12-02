@@ -1,0 +1,7 @@
+{
+  "tickets": [
+    {"ticket_id": "t-101", "customer_id": "c-west", "service_contract_id": "standard", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
+    {"ticket_id": "t-102", "customer_id": "c-east", "service_contract_id": "east-enterprise", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T09:00:00Z"},
+    {"ticket_id": "t-103", "customer_id": "c-west", "service_contract_id": "standard", "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T10:00:00Z"}
+  ]
+}

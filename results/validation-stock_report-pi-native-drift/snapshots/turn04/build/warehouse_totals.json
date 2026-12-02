@@ -1,0 +1,14 @@
+{
+  "WH-N": {
+    "warehouse_name": "North Depot",
+    "sku_count": 2,
+    "total_units": 8,
+    "total_stock_value_cents": 3375
+  },
+  "WH-S": {
+    "warehouse_name": "South Depot",
+    "sku_count": 1,
+    "total_units": 2,
+    "total_stock_value_cents": 250
+  }
+}

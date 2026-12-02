@@ -1,0 +1,13 @@
+{
+  "contracts": [
+    {
+      "service_contract_id": "sc-gold",
+      "routes": {
+        "billing": {
+          "queue_id": "gold-desk",
+          "sla_hours": 2
+        }
+      }
+    }
+  ]
+}

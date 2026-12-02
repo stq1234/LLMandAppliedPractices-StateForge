@@ -1,0 +1,93 @@
+--- a/README.md
++++ b/README.md
+@@ -5,10 +5,10 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --output-dir build
++python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --as-of 2026-12-02T00:00:00Z --output-dir build
+ ```
+ 
+-The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time.
++The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time. `sla_breaches.json` groups assignments already overdue at `--as-of` by queue.
+ 
+ Run the starter tests with:
+ 
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -2,8 +2,9 @@
+ import json
+ from pathlib import Path
+ 
++from .reports import group_sla_breaches
+ from .routing import route_tickets
+-from .writer import write_assignments
++from .writer import write_assignments, write_sla_breaches
+ 
+ 
+ def _load(path, key):
+@@ -21,6 +22,7 @@
+     parser.add_argument("--tickets", required=True)
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
++    parser.add_argument("--as-of", required=True)
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+@@ -28,7 +30,9 @@
+         customers = _load(args.customers, "customers")
+         queues = _load(args.queues, "queues")
+         rows = route_tickets(tickets, customers, queues)
++        breaches = group_sla_breaches(rows, args.as_of)
+         write_assignments(args.output_dir, rows)
++        write_sla_breaches(args.output_dir, breaches)
+     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/reports.py
++++ b/ticket_router/reports.py
+@@ -1,5 +1,21 @@
+ """Ticket report helpers."""
++
++from .clock import parse_time
+ 
+ 
+ def row_count(rows):
+     return len(rows)
++
++
++def group_sla_breaches(rows, as_of):
++    """Group overdue assignments by queue, preserving assignment order."""
++    cutoff = parse_time(as_of)
++    breaches = {}
++    for row in rows:
++        if parse_time(row["due_at"]) >= cutoff:
++            continue
++        queue_id = row["queue_id"]
++        group = breaches.setdefault(queue_id, {"overdue_count": 0, "ticket_ids": []})
++        group["overdue_count"] += 1
++        group["ticket_ids"].append(row["ticket_id"])
++    return breaches
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -2,9 +2,17 @@
+ from pathlib import Path
+ 
+ 
+-def write_assignments(output_dir, rows):
++def _write_json(output_dir, filename, value):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "assignments.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / filename).open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_assignments(output_dir, rows):
++    _write_json(output_dir, "assignments.json", rows)
++
++
++def write_sla_breaches(output_dir, breaches):
++    _write_json(output_dir, "sla_breaches.json", breaches)

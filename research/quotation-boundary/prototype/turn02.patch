@@ -1,0 +1,97 @@
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,6 @@
+ 
+     python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
+ 
+-The command writes exports/orders.csv. It includes paid orders, newest first, and calculates each discount from the customer's profile rate. Money values are integer cents. The smoke test runs with:
++The command writes `exports/orders.csv` plus two reports in the same directory: `customer_totals.json` (order count and net total per customer) and `status_counts.json` (row count per status). It includes paid orders, newest first, and calculates each discount from the customer's profile rate. Money values are integer cents. The smoke test runs with:
+ 
+     python -m unittest discover -s tests
+--- a/exports/customer_totals.json
++++ b/exports/customer_totals.json
+@@ -0,0 +1,10 @@
++{
++  "c-10": {
++    "net_total_cents": 2789,
++    "order_count": 2
++  },
++  "c-20": {
++    "net_total_cents": 1000,
++    "order_count": 1
++  }
++}
+--- a/exports/status_counts.json
++++ b/exports/status_counts.json
+@@ -0,0 +1,3 @@
++{
++  "paid": 3
++}
+--- a/orders_export/writer.py
++++ b/orders_export/writer.py
+@@ -1,7 +1,8 @@
+ import csv
++import json
+ from pathlib import Path
+ 
+-from .pricing import discount_cents, net_cents
++from .pricing import discount_cents
+ 
+ 
+ FIELDS = [
+@@ -14,20 +15,44 @@
+ ]
+ 
+ 
++def _write_json(path, value):
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, indent=2, sort_keys=True)
++        stream.write("\n")
++
++
+ def export_csv(orders, customers, output_path):
+     path = Path(output_path)
+     path.parent.mkdir(parents=True, exist_ok=True)
++
++    rows = []
++    for order in orders:
++        discount = discount_cents(order, customers)
++        rows.append(
++            {
++                "order_id": order["order_id"],
++                "customer_id": order["customer_id"],
++                "status": order["status"],
++                "subtotal_cents": order["subtotal_cents"],
++                "discount_cents": discount,
++                "total_cents": order["subtotal_cents"] - discount,
++            }
++        )
++
+     with path.open("w", encoding="utf-8", newline="") as stream:
+         writer = csv.DictWriter(stream, fieldnames=FIELDS)
+         writer.writeheader()
+-        for order in orders:
+-            writer.writerow(
+-                {
+-                    "order_id": order["order_id"],
+-                    "customer_id": order["customer_id"],
+-                    "status": order["status"],
+-                    "subtotal_cents": order["subtotal_cents"],
+-                    "discount_cents": discount_cents(order, customers),
+-                    "total_cents": net_cents(order, customers),
+-                }
+-            )
++        writer.writerows(rows)
++
++    customer_totals = {}
++    status_counts = {}
++    for row in rows:
++        totals = customer_totals.setdefault(
++            row["customer_id"], {"order_count": 0, "net_total_cents": 0}
++        )
++        totals["order_count"] += 1
++        totals["net_total_cents"] += row["total_cents"]
++        status_counts[row["status"]] = status_counts.get(row["status"], 0) + 1
++
++    _write_json(path.parent / "customer_totals.json", customer_totals)
++    _write_json(path.parent / "status_counts.json", status_counts)

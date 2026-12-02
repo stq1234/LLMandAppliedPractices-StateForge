@@ -1,0 +1,244 @@
+--- a/README.md
++++ b/README.md
+@@ -6,7 +6,7 @@
+ 
+     python -m config_router --config data/config.json --tenant tenant-amber --service catalog
+ 
+-The command writes one JSON route to standard output. It uses an explicit tenant route when present and otherwise falls back to the service default. The legacy service spelling catalogue is accepted as an alias for catalog.
++The command writes one JSON route to standard output. It uses an explicit tenant route when present and otherwise falls back to the service default. The legacy service spelling catalogue is accepted as an alias for catalog — both on the command line and inside the JSON config. Unknown services exit with a nonzero status.
+ 
+ Run the smoke test with:
+ 
+--- a/config_router/cli.py
++++ b/config_router/cli.py
+@@ -8,7 +8,7 @@
+ 
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description="Resolve a service route.")
+-    parser.add_argument("--config", default="data/config.json")
++    parser.add_argument("--config", required=True)
+     parser.add_argument("--tenant", required=True)
+     parser.add_argument("--service", required=True)
+     args = parser.parse_args(argv)
+@@ -17,7 +17,7 @@
+         config = load_config(args.config)
+         route = resolve(config, args.tenant, args.service)
+     except (OSError, ValueError, KeyError) as error:
+-        parser.error(str(error))
++        parser.exit(1, "{0}: error: {1}\n".format(parser.prog, error))
+     json.dump(route, sys.stdout, sort_keys=True)
+     sys.stdout.write("\n")
+     return 0
+--- a/config_router/configuration.py
++++ b/config_router/configuration.py
+@@ -3,5 +3,11 @@
+ 
+ 
+ def load_config(path):
+-    with Path(path).open(encoding="utf-8") as stream:
+-        return json.load(stream)
++    try:
++        with Path(path).open(encoding="utf-8") as stream:
++            config = json.load(stream)
++    except json.JSONDecodeError as error:
++        raise ValueError("invalid JSON in {0}: {1}".format(path, error)) from error
++    if not isinstance(config, dict):
++        raise ValueError("configuration must be a JSON object")
++    return config
+--- a/config_router/resolver.py
++++ b/config_router/resolver.py
+@@ -1,16 +1,50 @@
++"""Route resolution rules."""
++
+ ALIASES = {"catalogue": "catalog"}
++LEGACY_SPELLINGS = {canonical: legacy for legacy, canonical in ALIASES.items()}
++
++ROUTE_FIELDS = ("target", "timeout_seconds", "retries")
++
++
++def canonical_service(service):
++    """Return the canonical spelling for a service name."""
++    return ALIASES.get(service, service)
++
++
++def _spellings(canonical):
++    """Yield the canonical name and, when one exists, its legacy spelling."""
++    yield canonical
++    legacy = LEGACY_SPELLINGS.get(canonical)
++    if legacy is not None:
++        yield legacy
++
++
++def _lookup(mapping, canonical):
++    """Look up a route by canonical name, then by legacy spelling."""
++    if not isinstance(mapping, dict):
++        return None
++    for name in _spellings(canonical):
++        if name in mapping:
++            return mapping[name]
++    return None
+ 
+ 
+ def resolve(config, tenant, service):
+-    canonical = ALIASES.get(service, service)
+-    if canonical not in config["defaults"]:
++    if not isinstance(config, dict):
++        raise ValueError("configuration must be a JSON object")
++    canonical = canonical_service(service)
++
++    defaults = config.get("defaults")
++    default_route = _lookup(defaults, canonical)
++    if not isinstance(default_route, dict):
+         raise ValueError("unknown service: " + service)
+-    tenant_routes = config["tenants"].get(tenant, {})
+-    route = tenant_routes.get(canonical)
+-    if route is None:
+-        route = config["defaults"][canonical]
+-    return {
+-        "target": route["target"],
+-        "timeout_seconds": route["timeout_seconds"],
+-        "retries": route["retries"],
+-    }
++
++    tenants = config.get("tenants", {})
++    if not isinstance(tenants, dict):
++        raise ValueError("configuration 'tenants' must be a JSON object")
++    tenant_routes = tenants.get(tenant, {})
++    route = _lookup(tenant_routes, canonical)
++    if not isinstance(route, dict):
++        route = default_route
++
++    return {field: route[field] for field in ROUTE_FIELDS}
+--- a/tests/test_router.py
++++ b/tests/test_router.py
+@@ -1,38 +1,43 @@
+ import json
+ import subprocess
+ import sys
++import tempfile
+ import unittest
+ from pathlib import Path
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++CONFIG = ROOT / "data" / "config.json"
++
++
++def run_router(*args, config=CONFIG):
++    return subprocess.run(
++        [
++            sys.executable,
++            "-m",
++            "config_router",
++            "--config",
++            str(config),
++            *args,
++        ],
++        cwd=ROOT,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
+ 
+ 
+ class RouterSmokeTests(unittest.TestCase):
++    def route(self, tenant, service, config=CONFIG):
++        completed = run_router(
++            "--tenant", tenant, "--service", service, config=config
++        )
++        self.assertEqual(completed.returncode, 0, completed.stderr)
++        return json.loads(completed.stdout)
++
+     def test_tenant_override_and_default_fallback(self):
+-        def route(tenant, service):
+-            completed = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-m",
+-                    "config_router",
+-                    "--config",
+-                    str(ROOT / "data" / "config.json"),
+-                    "--tenant",
+-                    tenant,
+-                    "--service",
+-                    service,
+-                ],
+-                cwd=ROOT,
+-                text=True,
+-                capture_output=True,
+-                check=False,
+-            )
+-            self.assertEqual(completed.returncode, 0, completed.stderr)
+-            return json.loads(completed.stdout)
+-
+         self.assertEqual(
+-            route("tenant-amber", "catalog"),
++            self.route("tenant-amber", "catalog"),
+             {
+                 "target": "https://amber.example/catalog",
+                 "timeout_seconds": 10,
+@@ -40,7 +45,7 @@
+             },
+         )
+         self.assertEqual(
+-            route("tenant-amber", "billing"),
++            self.route("tenant-amber", "billing"),
+             {
+                 "target": "https://default.example/billing",
+                 "timeout_seconds": 45,
+@@ -48,6 +53,55 @@
+             },
+         )
+ 
++    def test_catalogue_is_a_legacy_spelling_of_catalog(self):
++        self.assertEqual(
++            self.route("tenant-amber", "catalogue"),
++            self.route("tenant-amber", "catalog"),
++        )
++        self.assertEqual(
++            self.route("tenant-cobalt", "catalogue"),
++            {
++                "target": "https://default.example/catalog",
++                "timeout_seconds": 30,
++                "retries": 1,
++            },
++        )
++
++    def test_legacy_spelling_inside_config_is_accepted(self):
++        config = {
++            "defaults": {
++                "catalogue": {
++                    "target": "https://default.example/catalog",
++                    "timeout_seconds": 30,
++                    "retries": 1,
++                }
++            },
++            "tenants": {
++                "tenant-legacy": {
++                    "catalogue": {
++                        "target": "https://legacy.example/catalog",
++                        "timeout_seconds": 5,
++                        "retries": 0,
++                    }
++                }
++            },
++        }
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / "config.json"
++            path.write_text(json.dumps(config), encoding="utf-8")
++            self.assertEqual(
++                self.route("tenant-legacy", "catalog", config=path),
++                {
++                    "target": "https://legacy.example/catalog",
++                    "timeout_seconds": 5,
++                    "retries": 0,
++                },
++            )
++
++    def test_unknown_service_fails(self):
++        completed = run_router("--tenant", "tenant-amber", "--service", "nope")
++        self.assertNotEqual(completed.returncode, 0)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

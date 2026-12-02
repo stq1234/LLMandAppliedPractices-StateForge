@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "c4008b10-08b6-456b-af18-439792c8e526",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Thanks, the support routing behavior is settled. Please finish this same implementation and check the documented command."
+  ],
+  "cwd": "/workspace"
+}

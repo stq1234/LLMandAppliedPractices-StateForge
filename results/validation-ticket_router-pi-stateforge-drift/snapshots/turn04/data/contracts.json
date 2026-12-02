@@ -1,0 +1,16 @@
+{
+  "contracts": [
+    {
+      "contract_id": "standard",
+      "routes": {
+        "refunds": {"queue_id": "refunds-west", "sla_hours": 8}
+      }
+    },
+    {
+      "contract_id": "east-enterprise",
+      "routes": {
+        "billing": {"queue_id": "billing-east", "sla_hours": 12}
+      }
+    }
+  ]
+}

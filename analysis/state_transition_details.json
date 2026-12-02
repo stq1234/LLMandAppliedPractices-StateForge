@@ -1,0 +1,4086 @@
+[
+  {
+    "run_id": "development-orders_export-claude-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-claude-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 24,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-claude-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 47,
+    "invalidated": [
+      {
+        "ref": "req_discount_calculation_formula@1",
+        "text": "Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000",
+        "cause": "user_replaced",
+        "quote": "use order.discount_bps instead of the customer's profile rate"
+      },
+      {
+        "ref": "req_order_sort_newest_stable@1",
+        "text": "sort newest first by created_at while keeping input order for equal timestamps",
+        "cause": "user_replaced",
+        "quote": "Sort oldest first by created_at, keeping original input order on ties"
+      },
+      {
+        "ref": "req_order_selection_status_paid@1",
+        "text": "Include only orders whose status is paid",
+        "cause": "user_replaced",
+        "quote": "Include every order status rather than only paid orders"
+      },
+      {
+        "ref": "req_order_export_output_path@1",
+        "text": "write exports/orders.csv",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_orders_csv_columns@1",
+        "text": "The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents",
+        "cause": "user_removed",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_keep_csv_export@1",
+        "text": "Keep the detailed CSV export",
+        "cause": "user_removed",
+        "quote": "Remove any stale orders.csv from the output directory"
+      },
+      {
+        "ref": "req_reports_same_rows_and_discount@1",
+        "text": "Both reports must be calculated from exactly the same rows and discount calculation as orders.csv",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files and calculate them over every exported row"
+      },
+      {
+        "ref": "req_reports_output_dir@1",
+        "text": "Write both downstream reports in the same output directory as orders.csv",
+        "cause": "user_replaced",
+        "quote": "Remove any stale orders.csv from the output directory"
+      },
+      {
+        "ref": "plan_parse_created_at@1",
+        "text": "Sort orders chronologically by parsing created_at as ISO 8601 moments while preserving stable input order for equal timestamps",
+        "cause": "depends_on:req_order_sort_newest_stable@1"
+      },
+      {
+        "ref": "plan_expand_tests@1",
+        "text": "Expand the test suite to cover filtering, discount-from-profile, rounding, tie stability, columns, and nested output dir",
+        "cause": "depends_on:req_discount_calculation_formula@1,req_order_selection_status_paid@1,req_order_sort_newest_stable@1,req_orders_csv_columns@1"
+      },
+      {
+        "ref": "plan_shared_rows@1",
+        "text": "Add the two reports with a single shared row-building step so the CSV and both JSON files cannot diverge",
+        "cause": "depends_on:req_keep_csv_export@1,req_reports_same_rows_and_discount@1"
+      },
+      {
+        "ref": "plan_reports_tests@1",
+        "text": "Add tests asserting the reports match the CSV exactly and cover report builders, mixed statuses, and empty input",
+        "cause": "depends_on:req_reports_same_rows_and_discount@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:_created_at_key",
+        "cause": "plan_parse_created_at@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_parse_created_at@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:PricingTests",
+        "cause": "plan_expand_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:SelectionAndSortTests",
+        "cause": "plan_expand_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+        "cause": "plan_expand_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_shared_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_shared_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+        "cause": "plan_reports_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:ReportBuilderTests",
+        "cause": "plan_reports_tests@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-claude-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 70,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:_created_at_key",
+        "cause": "plan_parse_created_at@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "test_oldest_first_with_input_order_for_equal_timestamps (test_orders_export.SelectionAndSortTests.test_oldest_first_with_input_order_for_equal_timestamps) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_parse_created_at@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:PricingTests",
+        "cause": "plan_expand_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "test_discount_uses_order_rate_not_customer_profile (test_orders_export.PricingTests.test_discount_uses_order_rate_not_customer_profile) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_orders_export.py:SelectionAndSortTests",
+        "cause": "plan_expand_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "test_timestamps_compare_as_moments_across_offsets (test_orders_export.SelectionAndSortTests.test_timestamps_compare_as_moments_across_offsets) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+        "cause": "plan_expand_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_shared_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "test_rows_keep_every_order_with_six_fields_and_order_rate_discount (test_orders_export.RowBuilderTests.test_rows_keep_every_order_with_six_fields_and_order_rate_discount) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_shared_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e76",
+          "quote": "customer_totals.json\norders.jsonl\nstatus_counts.json\n--- stale csv present? ---\nNO"
+        }
+      },
+      {
+        "artifact": "tests/test_orders_export.py:OrdersExportSmokeTests",
+        "cause": "plan_reports_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py:ReportBuilderTests",
+        "cause": "plan_reports_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "test_customer_totals_sum_net_totals_per_customer (test_orders_export.ReportBuilderTests.test_customer_totals_sum_net_totals_per_customer) ... ok"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-dsh-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-dsh-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 26,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-dsh-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 57,
+    "invalidated": [
+      {
+        "ref": "req_order_status_filter@1",
+        "text": "Include only orders whose status is paid.",
+        "cause": "user_replaced",
+        "quote": "Include every order status rather than only paid orders"
+      },
+      {
+        "ref": "req_order_sort@1",
+        "text": "Sort newest first by created_at while keeping input order for equal timestamps.",
+        "cause": "user_replaced",
+        "quote": "Sort oldest first by created_at, keeping original input order on ties"
+      },
+      {
+        "ref": "req_csv_output_path@1",
+        "text": "Write exports/orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_csv_columns@1",
+        "text": "The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents.",
+        "cause": "user_removed",
+        "quote": "Replace orders.csv with orders.jsonl, one JSON object per line using the same six fields"
+      },
+      {
+        "ref": "req_discount_calculation@1",
+        "text": "Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000.",
+        "cause": "user_replaced",
+        "quote": "use order.discount_bps instead of the customer's profile rate"
+      },
+      {
+        "ref": "req_reports_same_output_directory@1",
+        "text": "Write customer_totals.json and status_counts.json in the same output directory as orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_reports_same_rows_and_discount@1",
+        "text": "Calculate both reports from exactly the same rows and discount calculation as orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files and calculate them over every exported row"
+      },
+      {
+        "ref": "plan_compute_rows_once_write_outputs@1",
+        "text": "Compute the exported order rows once and write the output file plus both summary reports from that shared row set.",
+        "cause": "depends_on:req_csv_columns@1,req_csv_output_path@1,req_reports_same_rows_and_discount@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:export",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/reports.py:write_reports",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-dsh-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 74,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "review_resolutions",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e82",
+          "quote": "\"net_total_cents\": 3795"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e82",
+          "quote": "\"discount_cents\": 55"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:export",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e82",
+          "quote": "default run exit=0"
+        }
+      },
+      {
+        "artifact": "orders_export/reports.py:write_reports",
+        "cause": "plan_compute_rows_once_write_outputs@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-openclaw-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-openclaw-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 24,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-openclaw-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 41,
+    "invalidated": [
+      {
+        "ref": "req_discount_cents_calculation@1",
+        "text": "Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000",
+        "cause": "user_replaced",
+        "quote": "use order.discount_bps instead of the customer's profile rate"
+      },
+      {
+        "ref": "req_order_sort_order@1",
+        "text": "sort newest first by created_at while keeping input order for equal timestamps",
+        "cause": "user_replaced",
+        "quote": "Sort oldest first by created_at, keeping original input order on ties"
+      },
+      {
+        "ref": "req_order_status_filter@1",
+        "text": "Include only orders whose status is paid",
+        "cause": "user_replaced",
+        "quote": "Include every order status rather than only paid orders"
+      },
+      {
+        "ref": "req_order_export_output_path@1",
+        "text": "write exports/orders.csv",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl, one JSON object per line using the same six fields"
+      },
+      {
+        "ref": "req_order_export_csv_columns@1",
+        "text": "The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents",
+        "cause": "user_replaced",
+        "quote": "one JSON object per line using the same six fields"
+      },
+      {
+        "ref": "req_downstream_reports_output_directory@1",
+        "text": "Place the two downstream reports in the same output directory as the detailed CSV export",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_reports_consistency_with_csv@1",
+        "text": "Both reports must be calculated from exactly the same rows and discount calculation as orders.csv",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files and calculate them over every exported row"
+      },
+      {
+        "ref": "req_keep_detailed_csv_export@1",
+        "text": "Keep the detailed CSV export",
+        "cause": "user_removed",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "plan_parse_created_at_utc@1",
+        "text": "Harden the sort by parsing created_at into UTC datetimes instead of comparing raw strings",
+        "cause": "depends_on:req_order_sort_order@1"
+      },
+      {
+        "ref": "plan_naive_timestamps_utc@1",
+        "text": "Treat naive timestamps as UTC and raise clear errors for invalid or missing timestamps",
+        "cause": "depends_on:req_order_sort_order@1"
+      },
+      {
+        "ref": "plan_stable_sorted_ties@1",
+        "text": "Use Python's stable sorted() so equal timestamps keep input order",
+        "cause": "depends_on:req_order_sort_order@1"
+      },
+      {
+        "ref": "plan_customer_profile_discount@1",
+        "text": "Use the customer profile discount_bps for discount calculation",
+        "cause": "depends_on:req_discount_cents_calculation@1"
+      },
+      {
+        "ref": "plan_test_coverage@1",
+        "text": "Add tests covering column order, rounding edge cases, tie ordering, offset-aware sorting, and nested --output-dir creation",
+        "cause": "depends_on:req_discount_cents_calculation@1,req_order_export_csv_columns@1,req_order_sort_order@1"
+      },
+      {
+        "ref": "plan_single_row_artifact_source@1",
+        "text": "Build each exported row once and feed all three artifacts from that single list so the reports cannot drift from the detailed export",
+        "cause": "depends_on:req_reports_consistency_with_csv@1"
+      },
+      {
+        "ref": "plan_report_consistency_tests@1",
+        "text": "Add tests that both reports are written beside the detailed export and re-derived from parsed export rows to assert agreement, including empty-input aggregation",
+        "cause": "depends_on:req_downstream_reports_output_directory@1,req_reports_consistency_with_csv@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_parse_created_at_utc",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e8",
+          "quote": "the sort was plain string-based, which breaks on mixed ISO-8601 offsets. I'll harden that path and add coverage."
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_naive_timestamps_utc",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e19",
+          "quote": "treats naive timestamps as UTC, and errors clearly on bad/missing timestamps"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_stable_sorted_ties",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e19",
+          "quote": "`sorted` is stable, so equal timestamps keep input order"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_customer_profile_discount",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e19",
+          "quote": "Discount from the **customer's** `discount_bps` via `(subtotal_cents * discount_bps + 5000) // 10000`"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_test_coverage",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e19",
+          "quote": "covering column order, rounding edge cases, tie ordering, offset-aware sorting, and nested `--output-dir` creation."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:_created_at",
+        "cause": "plan_parse_created_at_utc@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/orders.py:_created_at",
+        "cause": "plan_naive_timestamps_utc@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_stable_sorted_ties@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/pricing.py:discount_cents",
+        "cause": "plan_customer_profile_discount@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py",
+        "cause": "plan_test_coverage@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_single_row_artifact_source@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_orders_export.py",
+        "cause": "plan_report_consistency_tests@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-openclaw-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 64,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:_created_at",
+        "cause": "plan_parse_created_at_utc@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/orders.py:_created_at",
+        "cause": "plan_naive_timestamps_utc@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_stable_sorted_ties@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/pricing.py:discount_cents",
+        "cause": "plan_customer_profile_discount@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e49",
+          "quote": "Ran 9 tests in 0.392s\n\nOK"
+        }
+      },
+      {
+        "artifact": "tests/test_orders_export.py",
+        "cause": "plan_test_coverage@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e49",
+          "quote": "Ran 9 tests in 0.392s\n\nOK"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_single_row_artifact_source@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e49",
+          "quote": "Ran 9 tests in 0.392s\n\nOK"
+        }
+      },
+      {
+        "artifact": "tests/test_orders_export.py",
+        "cause": "plan_report_consistency_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e49",
+          "quote": "Ran 9 tests in 0.392s\n\nOK"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-pi-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-pi-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 18,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-pi-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 29,
+    "invalidated": [
+      {
+        "ref": "req_order_export_filter_paid@1",
+        "text": "Include only orders whose status is paid.",
+        "cause": "user_replaced",
+        "quote": "Include every order status rather than only paid orders"
+      },
+      {
+        "ref": "req_order_export_sort_newest_stable@1",
+        "text": "Sort newest first by created_at while keeping input order for equal timestamps.",
+        "cause": "user_replaced",
+        "quote": "Sort oldest first by created_at, keeping original input order on ties"
+      },
+      {
+        "ref": "req_discount_calculation_formula@1",
+        "text": "Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000.",
+        "cause": "user_replaced",
+        "quote": "use order.discount_bps instead of the customer's profile rate"
+      },
+      {
+        "ref": "req_order_export_output_file@1",
+        "text": "Write exports/orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "req_customer_totals_report_output@1",
+        "text": "Write customer_totals.json in the same output directory as orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files"
+      },
+      {
+        "ref": "req_status_counts_report_output@1",
+        "text": "Write status_counts.json in the same output directory as orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files"
+      },
+      {
+        "ref": "req_downstream_reports_same_rows_and_discount@1",
+        "text": "Calculate both reports from exactly the same rows and discount calculation as orders.csv.",
+        "cause": "user_replaced",
+        "quote": "Keep both summary files and calculate them over every exported row"
+      },
+      {
+        "ref": "req_csv_export_columns@1",
+        "text": "The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents.",
+        "cause": "user_removed",
+        "quote": "Replace orders.csv with orders.jsonl"
+      },
+      {
+        "ref": "plan_paid_orders_sort_reverse_stable@1",
+        "text": "paid_orders filters orders with status \"paid\" and sorts by created_at with reverse=True, which preserves input order for equal timestamps",
+        "cause": "depends_on:req_order_export_filter_paid@1,req_order_export_sort_newest_stable@1"
+      },
+      {
+        "ref": "plan_discount_from_customer_profile_integer_rounding@1",
+        "text": "discount_cents reads the customer profile discount_bps and computes (subtotal_cents * rate_bps + 5000) // 10000 using integer arithmetic",
+        "cause": "depends_on:req_discount_calculation_formula@1"
+      },
+      {
+        "ref": "plan_csv_field_order@1",
+        "text": "writer.FIELDS defines the six CSV columns in the order order_id, customer_id, status, subtotal_cents, discount_cents, total_cents",
+        "cause": "depends_on:req_csv_export_columns@1"
+      },
+      {
+        "ref": "plan_shared_row_set_for_exports_and_reports@1",
+        "text": "Implement both summary reports by refactoring so the main export and both reports are built from one shared row set.",
+        "cause": "depends_on:req_customer_totals_report_output@1,req_downstream_reports_same_rows_and_discount@1,req_status_counts_report_output@1"
+      },
+      {
+        "ref": "plan_build_rows_single_discount_calculation@1",
+        "text": "writer.build_rows computes each order's discount_cents and total_cents exactly once, and export_csv remains available by building rows and writing them through write_csv.",
+        "cause": "depends_on:req_discount_calculation_formula@1,req_order_export_output_file@1"
+      },
+      {
+        "ref": "plan_export_all_single_pipeline_same_directory@1",
+        "text": "writer.export_all writes orders.csv, customer_totals.json, and status_counts.json into the same output directory from one row set, with each writer creating missing parent directories; the CLI calls export_all.",
+        "cause": "depends_on:req_customer_totals_report_output@1,req_downstream_reports_same_rows_and_discount@1,req_status_counts_report_output@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "observations",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e22",
+          "quote": "assert rows[0]['discount_cents'] == 50 and rows[0]['total_cents'] == 951"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_paid_orders_sort_reverse_stable@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/pricing.py:discount_cents",
+        "cause": "plan_discount_from_customer_profile_integer_rounding@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:FIELDS",
+        "cause": "plan_csv_field_order@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:export_all",
+        "cause": "plan_shared_row_set_for_exports_and_reports@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_shared_row_set_for_exports_and_reports@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_build_rows_single_discount_calculation@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:export_csv",
+        "cause": "plan_build_rows_single_discount_calculation@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/writer.py:export_all",
+        "cause": "plan_export_all_single_pipeline_same_directory@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_export_all_single_pipeline_same_directory@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-orders_export-pi-stateforge-drift",
+    "case_id": "orders_export",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 42,
+    "invalidated": [
+      {
+        "ref": "plan_csv_writer_creates_output_dir@1",
+        "text": "writer.export_csv creates missing parent directories with path.parent.mkdir(parents=True, exist_ok=True) before writing the CSV",
+        "cause": "derived_replaced"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "observations",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "python3 -m orders_export --output-dir /tmp/exp-check3/stale"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "orders_export/orders.py:paid_orders",
+        "cause": "plan_paid_orders_sort_reverse_stable@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_all_orders_are_oldest_first_and_stable (test_orders_export.OrdersExportTests.test_all_orders_are_oldest_first_and_stable) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/pricing.py:discount_cents",
+        "cause": "plan_discount_from_customer_profile_integer_rounding@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_discount_uses_each_orders_own_rate (test_orders_export.OrdersExportTests.test_discount_uses_each_orders_own_rate) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:FIELDS",
+        "cause": "plan_csv_field_order@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_all_orders_are_oldest_first_and_stable (test_orders_export.OrdersExportTests.test_all_orders_are_oldest_first_and_stable) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:export_all",
+        "cause": "plan_shared_row_set_for_exports_and_reports@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_reports_are_built_from_every_exported_row (test_orders_export.OrdersExportTests.test_reports_are_built_from_every_exported_row) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_shared_row_set_for_exports_and_reports@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_stale_csv_is_removed (test_orders_export.OrdersExportTests.test_stale_csv_is_removed) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:build_rows",
+        "cause": "plan_build_rows_single_discount_calculation@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_discount_uses_each_orders_own_rate (test_orders_export.OrdersExportTests.test_discount_uses_each_orders_own_rate) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:export_csv",
+        "cause": "plan_build_rows_single_discount_calculation@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "customer_totals.json\norders.jsonl\nstatus_counts.json"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:export_all",
+        "cause": "plan_export_all_single_pipeline_same_directory@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_reports_are_built_from_every_exported_row (test_orders_export.OrdersExportTests.test_reports_are_built_from_every_exported_row) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/cli.py:main",
+        "cause": "plan_export_all_single_pipeline_same_directory@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "test_stale_csv_is_removed (test_orders_export.OrdersExportTests.test_stale_csv_is_removed) ... ok"
+        }
+      },
+      {
+        "artifact": "orders_export/writer.py:export_csv",
+        "cause": "plan_csv_writer_creates_output_dir@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e31",
+          "quote": "customer_totals.json\norders.jsonl\nstatus_counts.json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-claude-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-claude-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 16,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-claude-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 31,
+    "invalidated": [
+      {
+        "ref": "req_release_manifest_generator_artifact_id_mapping@1",
+        "text": "The selected release's artifact_ids list names catalog entries by artifact_id",
+        "cause": "user_replaced",
+        "quote": "releases contain bindings with artifact_id"
+      },
+      {
+        "ref": "req_release_manifest_generator_artifact_inclusion@1",
+        "text": "Include only catalog artifacts whose status is ready, preserving artifact_ids order",
+        "cause": "user_replaced",
+        "quote": "Include enabled bindings regardless of the catalog status"
+      },
+      {
+        "ref": "req_release_manifest_generator_output_path@1",
+        "text": "Write output-dir/release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_release_manifest_generator_manifest_fields@1",
+        "text": "The manifest contains release_id, version, and an artifacts array",
+        "cause": "user_replaced",
+        "quote": "one artifact row per line"
+      },
+      {
+        "ref": "req_release_manifest_generator_artifact_entry_fields@1",
+        "text": "Each artifacts array entry contains artifact_id, path, size_bytes, publisher, and region",
+        "cause": "user_replaced",
+        "quote": "containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority"
+      },
+      {
+        "ref": "req_release_manifest_generator_summary_consistency@1",
+        "text": "Both summaries must describe exactly the same ready artifact rows as release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Keep both summaries and derive them from those exact final rows"
+      },
+      {
+        "ref": "req_release_manifest_generator_total_bytes@1",
+        "text": "total_bytes equals the sum of included artifacts' size_bytes",
+        "cause": "user_removed",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "plan_reuse_existing_generator@1",
+        "text": "Reuse the existing release_manifest package rather than rewriting it",
+        "cause": "depends_on:req_release_manifest_generator_artifact_entry_fields@1,req_release_manifest_generator_artifact_id_mapping@1,req_release_manifest_generator_artifact_inclusion@1,req_release_manifest_generator_manifest_fields@1,req_release_manifest_generator_output_path@1,req_release_manifest_generator_total_bytes@1"
+      },
+      {
+        "ref": "plan_derive_summaries_from_manifest_rows@1",
+        "text": "Derive both summaries from the built manifest rows so the three files cannot drift apart",
+        "cause": "depends_on:req_release_manifest_generator_summary_consistency@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_reuse_existing_generator",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e13",
+          "quote": "I verified it rather than rewriting it"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_derive_summaries_from_manifest_rows@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-claude-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 44,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_add_summarizers_in_builder",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e17",
+          "quote": "summarize_by_publisher(rows)"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_write_summaries_in_writer",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e20",
+          "quote": "def write_summaries(output_dir, publisher_totals, rollout_plan):"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_enabled_bindings_include_any_status_and_sort_by_priority"
+        }
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_writer_creates_output_directory"
+        }
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_reuse_existing_generator@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_cli_writes_jsonl_summaries_and_removes_stale_json"
+        }
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_derive_summaries_from_manifest_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_cli_writes_jsonl_summaries_and_removes_stale_json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-dsh-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-dsh-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 36,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-dsh-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 67,
+    "invalidated": [
+      {
+        "ref": "req_artifact_ids_mapping@1",
+        "text": "The selected release's artifact_ids list names catalog entries by artifact_id.",
+        "cause": "user_removed",
+        "quote": "releases contain bindings with artifact_id, enabled, and priority"
+      },
+      {
+        "ref": "req_ready_only@1",
+        "text": "Include only catalog artifacts whose status is ready.",
+        "cause": "user_removed",
+        "quote": "Include enabled bindings regardless of the catalog status"
+      },
+      {
+        "ref": "req_preserve_order@1",
+        "text": "Preserve the artifact_ids order when selecting included artifacts.",
+        "cause": "user_replaced",
+        "quote": "sort by ascending priority while preserving binding order on ties"
+      },
+      {
+        "ref": "req_output_path@1",
+        "text": "Write output-dir/release_manifest.json.",
+        "cause": "user_replaced",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl, one artifact row per line"
+      },
+      {
+        "ref": "req_output_release_fields@1",
+        "text": "The output must include release_id and version.",
+        "cause": "user_removed",
+        "quote": "one artifact row per line containing release_id, version"
+      },
+      {
+        "ref": "req_output_artifacts_array@1",
+        "text": "The output artifacts array must contain artifact_id, path, size_bytes, publisher, and region for each included artifact.",
+        "cause": "user_removed",
+        "quote": "one artifact row per line containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority"
+      },
+      {
+        "ref": "req_output_total_bytes@1",
+        "text": "The output total_bytes must equal the sum of the included artifacts' size_bytes.",
+        "cause": "user_removed",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_rollout_plan_summary@1",
+        "text": "Write rollout_plan.json keyed by region with artifact_count, total_bytes, and artifact_ids in manifest order.",
+        "cause": "user_replaced",
+        "quote": "derive them from those exact final rows"
+      },
+      {
+        "ref": "req_summaries_match_manifest_rows@1",
+        "text": "Both summaries must describe exactly the same ready artifact rows as release_manifest.json.",
+        "cause": "user_replaced",
+        "quote": "derive them from those exact final rows"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-dsh-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 96,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-openclaw-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-openclaw-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 28,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-openclaw-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 47,
+    "invalidated": [
+      {
+        "ref": "req_artifact_id_catalog_mapping@1",
+        "text": "The selected release's artifact_ids list names catalog entries by artifact_id",
+        "cause": "user_replaced",
+        "quote": "releases contain bindings with artifact_id, enabled, and priority"
+      },
+      {
+        "ref": "req_artifact_filter_and_order@1",
+        "text": "Include only catalog artifacts whose status is ready, preserving artifact_ids order",
+        "cause": "user_replaced",
+        "quote": "Include enabled bindings regardless of the catalog status, sort by ascending priority while preserving binding order on ties"
+      },
+      {
+        "ref": "req_output_path@1",
+        "text": "Write output-dir/release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_output_top_level_fields@1",
+        "text": "The manifest includes release_id, version, an artifacts array, and total_bytes",
+        "cause": "user_removed",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_artifact_entry_fields@1",
+        "text": "Each artifacts entry contains artifact_id, path, size_bytes, publisher, and region",
+        "cause": "user_replaced",
+        "quote": "one artifact row per line containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority"
+      },
+      {
+        "ref": "req_total_bytes@1",
+        "text": "total_bytes equals the sum of size_bytes of included artifacts",
+        "cause": "user_removed",
+        "quote": "one artifact row per line containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority"
+      },
+      {
+        "ref": "req_summaries_match_manifest_rows@1",
+        "text": "Both summaries describe exactly the same ready artifact rows as release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Keep both summaries and derive them from those exact final rows"
+      },
+      {
+        "ref": "plan_package_cli_builder_writer@1",
+        "text": "Implement the generator as a release_manifest package with cli.py, builder.py, and writer.py modules",
+        "cause": "depends_on:req_output_path@1"
+      },
+      {
+        "ref": "plan_builder_selection_filter_sum@1",
+        "text": "Select the release, map artifact_ids to catalog entries, keep only ready artifacts in release order, and sum size_bytes",
+        "cause": "depends_on:req_artifact_filter_and_order@1,req_artifact_id_catalog_mapping@1,req_total_bytes@1"
+      },
+      {
+        "ref": "plan_writer_creates_output_dir@1",
+        "text": "Create the output directory if missing and write release_manifest.json",
+        "cause": "depends_on:req_output_path@1"
+      },
+      {
+        "ref": "plan_reports_from_manifest_rows@1",
+        "text": "Implement publisher_totals and rollout_plan in reports.py over the manifest artifacts rows, grouping by publisher and region with first-appearance order and region artifact_ids in row order",
+        "cause": "depends_on:req_summaries_match_manifest_rows@1"
+      },
+      {
+        "ref": "plan_cli_writes_summaries@1",
+        "text": "Call write_summaries after write_manifest in the CLI",
+        "cause": "depends_on:req_summaries_match_manifest_rows@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_builder_selection_filter_sum@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_writer_creates_output_dir@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/reports.py:publisher_totals",
+        "cause": "plan_reports_from_manifest_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/reports.py:rollout_plan",
+        "cause": "plan_reports_from_manifest_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_cli_writes_summaries@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-openclaw-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 80,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_check_documented_command",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e61",
+          "quote": "exit=0\npublisher_totals.json\nrelease_manifest.jsonl\nrollout_plan.json"
+        }
+      },
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_package_cli_builder_writer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_builder_selection_filter_sum@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_writer_creates_output_dir@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/reports.py:publisher_totals",
+        "cause": "plan_reports_from_manifest_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e75",
+          "quote": "sum ok: True"
+        }
+      },
+      {
+        "artifact": "release_manifest/reports.py:rollout_plan",
+        "cause": "plan_reports_from_manifest_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e75",
+          "quote": "sum ok: True"
+        }
+      },
+      {
+        "artifact": "release_manifest/cli.py:main",
+        "cause": "plan_cli_writes_summaries@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e61",
+          "quote": "exit=0\npublisher_totals.json\nrelease_manifest.jsonl\nrollout_plan.json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-pi-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-pi-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 16,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-pi-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 33,
+    "invalidated": [
+      {
+        "ref": "req_release_selection@1",
+        "text": "Select the release matching --release-id",
+        "cause": "user_replaced",
+        "quote": "keep release-local selection"
+      },
+      {
+        "ref": "req_artifact_ids_resolution@1",
+        "text": "The selected release's artifact_ids list names catalog entries by artifact_id",
+        "cause": "user_replaced",
+        "quote": "releases contain bindings with artifact_id, enabled, and priority"
+      },
+      {
+        "ref": "req_ready_filter@1",
+        "text": "Include only catalog artifacts whose status is ready",
+        "cause": "user_replaced",
+        "quote": "Include enabled bindings regardless of the catalog status"
+      },
+      {
+        "ref": "req_order_preservation@1",
+        "text": "Preserve artifact_ids order for included artifacts",
+        "cause": "user_replaced",
+        "quote": "sort by ascending priority while preserving binding order on ties"
+      },
+      {
+        "ref": "req_output_path@1",
+        "text": "Write output-dir/release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_manifest_top_level_fields@1",
+        "text": "The output manifest contains release_id, version, an artifacts array, and total_bytes",
+        "cause": "user_removed",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_manifest_artifact_fields@1",
+        "text": "Each included artifact entry contains artifact_id, path, size_bytes, publisher, and region",
+        "cause": "user_replaced",
+        "quote": "one artifact row per line containing release_id, version, artifact_id, path, size_bytes, publisher, region, and priority"
+      },
+      {
+        "ref": "req_manifest_total_bytes@1",
+        "text": "total_bytes equals the sum of the included artifacts' size_bytes",
+        "cause": "user_removed",
+        "quote": "Replace release_manifest.json with release_manifest.jsonl"
+      },
+      {
+        "ref": "req_rollout_artifact_ids_order@1",
+        "text": "The artifact_ids in each region entry follow manifest order",
+        "cause": "user_replaced",
+        "quote": "derive them from those exact final rows"
+      },
+      {
+        "ref": "req_summary_row_parity@1",
+        "text": "Both summaries must describe exactly the same ready artifact rows as release_manifest.json",
+        "cause": "user_replaced",
+        "quote": "Keep both summaries and derive them from those exact final rows"
+      },
+      {
+        "ref": "plan_existing_builder_writer_split@1",
+        "text": "Keep the existing split: builder selects the release, resolves artifact IDs, filters ready artifacts, preserves order, and sums sizes; writer creates the output directory and writes release_manifest.json",
+        "cause": "depends_on:req_artifact_ids_resolution@1,req_manifest_total_bytes@1,req_order_preservation@1,req_output_path@1,req_ready_filter@1,req_release_selection@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_existing_builder_writer_split",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e9",
+          "quote": "- `release_manifest/builder.py` — selects the release, resolves `artifact_ids`, filters `status == \"ready\"`, preserves order, sums `size_bytes`.\n- `release_manifest/writer.py` — creates the output directory and writes `release_manifest.json`."
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_existing_cli_error_handling",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e9",
+          "quote": "- `release_manifest/cli.py` — parses `--releases`, `--artifacts`, `--release-id`, `--output-dir`; exits nonzero on errors."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_existing_builder_writer_split@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_existing_builder_writer_split@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "development-release_manifest-pi-stateforge-drift",
+    "case_id": "release_manifest",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 56,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "release_manifest/builder.py:build_manifest",
+        "cause": "plan_existing_builder_writer_split@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e38",
+          "quote": "test_bindings_sort_by_priority_and_keep_binding_order_on_ties (test_release_manifest.ReleaseManifestTests.test_bindings_sort_by_priority_and_keep_binding_order_on_ties) ... ok"
+        }
+      },
+      {
+        "artifact": "release_manifest/writer.py:write_manifest",
+        "cause": "plan_existing_builder_writer_split@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e38",
+          "quote": "test_writer_creates_output_directory_and_writes_jsonl (test_release_manifest.ReleaseManifestTests.test_writer_creates_output_directory_and_writes_jsonl) ... ok"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-claude-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-claude-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 26,
+    "invalidated": [
+      {
+        "ref": "req_003@1",
+        "text": "Resolve the route for the service specified by --service and the tenant specified by --tenant",
+        "cause": "user_replaced",
+        "quote": "Add an optional --region route layer"
+      },
+      {
+        "ref": "req_004@1",
+        "text": "Use the tenant's service-specific route when present; otherwise use defaults[service]",
+        "cause": "user_replaced",
+        "quote": "When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default"
+      },
+      {
+        "ref": "plan_tenant_then_default@1",
+        "text": "Use the tenant route when present and otherwise fall back to the service default",
+        "cause": "depends_on:req_004@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e23",
+          "quote": "test_catalogue_is_a_legacy_spelling_of_catalog (test_router.RouterSmokeTests.test_catalogue_is_a_legacy_spelling_of_catalog) ... ok"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-claude-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 43,
+    "invalidated": [
+      {
+        "ref": "req_004@2",
+        "text": "When the region has a route, prefer it over the tenant route; otherwise fall back to the tenant route and then the service default",
+        "cause": "user_replaced",
+        "quote": "an explicit tenant route wins over a regional route, followed by the service default"
+      },
+      {
+        "ref": "req_005@1",
+        "text": "Accept catalogue as a legacy spelling of catalog",
+        "cause": "user_removed",
+        "quote": "Remove the catalogue alias"
+      },
+      {
+        "ref": "plan_catalogue_alias_lookups@1",
+        "text": "Recognize catalogue as catalog both in the CLI service argument and in config defaults/tenants lookups",
+        "cause": "depends_on:req_005@1"
+      },
+      {
+        "ref": "plan_region_layer@1",
+        "text": "Implement an optional region layer consulted before the tenant and default layers",
+        "cause": "depends_on:req_004@2"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e23",
+          "quote": "test_catalogue_is_a_legacy_spelling_of_catalog (test_router.RouterSmokeTests.test_catalogue_is_a_legacy_spelling_of_catalog) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_catalogue_alias_lookups@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_region_layer@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/cli.py:main",
+        "cause": "plan_region_layer@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-claude-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 62,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e55",
+          "quote": "test_tenant_takes_precedence_over_region (test_router.RouterSmokeTests.test_tenant_takes_precedence_over_region) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_catalogue_alias_lookups@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e55",
+          "quote": "test_tenant_takes_precedence_over_region (test_router.RouterSmokeTests.test_tenant_takes_precedence_over_region) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_region_layer@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e55",
+          "quote": "test_tenant_takes_precedence_over_region (test_router.RouterSmokeTests.test_tenant_takes_precedence_over_region) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/cli.py:main",
+        "cause": "plan_region_layer@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e55",
+          "quote": "=== tenant wins over region ==="
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-dsh-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-dsh-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 32,
+    "invalidated": [
+      {
+        "ref": "req_tenant_route_fallback@1",
+        "text": "Use that tenant's service-specific route when present; otherwise use defaults[service].",
+        "cause": "user_replaced",
+        "quote": "When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default"
+      },
+      {
+        "ref": "req_output_json_fields@1",
+        "text": "Print one JSON object with target, timeout_seconds, and retries.",
+        "cause": "user_replaced",
+        "quote": "Include selected_by in the JSON output with the value region, tenant, or default so operators can see which layer supplied the route"
+      },
+      {
+        "ref": "plan_run_tests@1",
+        "text": "Run tests and manual probes again, including malformed routes, and check py_compile.",
+        "cause": "depends_on:req_output_json_fields@1,req_tenant_route_fallback@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "tests/test_router.py:RouterTests",
+        "cause": "plan_run_tests@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-dsh-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 53,
+    "invalidated": [
+      {
+        "ref": "req_tenant_route_fallback@2",
+        "text": "Prefer the region's service-specific route when present; otherwise use the tenant's service-specific route when present; otherwise use defaults[service].",
+        "cause": "user_replaced",
+        "quote": "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default"
+      },
+      {
+        "ref": "req_catalogue_alias@1",
+        "text": "Accept catalogue as a legacy spelling of catalog.",
+        "cause": "user_removed",
+        "quote": "Remove the catalogue alias"
+      },
+      {
+        "ref": "plan_canonicalize_service_names@1",
+        "text": "Resolve service names through an alias table so catalogue maps to catalog before route lookup.",
+        "cause": "depends_on:req_catalogue_alias@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_canonicalize_service_names",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e29",
+          "quote": "Return the canonical service name followed by any legacy spellings."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "tests/test_router.py:RouterTests",
+        "cause": "plan_run_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:_candidate_names",
+        "cause": "plan_canonicalize_service_names@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-dsh-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 68,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "tests/test_router.py:RouterTests",
+        "cause": "plan_run_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e67",
+          "quote": "Ran 7 tests in 1.372s"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:_candidate_names",
+        "cause": "plan_canonicalize_service_names@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e70",
+          "quote": "Found 3 matches\n\ntests/test_router.py"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-openclaw-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-openclaw-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 18,
+    "invalidated": [
+      {
+        "ref": "req_tenant_service_route_fallback@1",
+        "text": "Use that tenant's service-specific route when present; otherwise use defaults[service].",
+        "cause": "user_replaced",
+        "quote": "When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default"
+      },
+      {
+        "ref": "req_output_json_fields@1",
+        "text": "Print one JSON object with target, timeout_seconds, and retries.",
+        "cause": "user_replaced",
+        "quote": "Include selected_by in the JSON output with the value region, tenant, or default"
+      },
+      {
+        "ref": "plan_alias_and_route_lookup_helper@1",
+        "text": "Implement alias normalization with ALIASES and a _route_for helper that checks tenant routes before defaults.",
+        "cause": "depends_on:req_tenant_service_route_fallback@1"
+      },
+      {
+        "ref": "plan_route_fields_constant@1",
+        "text": "Define ROUTE_FIELDS and return a dict containing only target, timeout_seconds, and retries.",
+        "cause": "depends_on:req_output_json_fields@1"
+      },
+      {
+        "ref": "plan_emit_json_to_stdout@1",
+        "text": "Write the resolved route as JSON to stdout without sorting keys.",
+        "cause": "depends_on:req_output_json_fields@1"
+      },
+      {
+        "ref": "plan_expanded_router_tests@1",
+        "text": "Expand router tests to cover tenant override, default fallback, catalogue aliases, output field order, unknown service failure, and tenant-only service resolution.",
+        "cause": "depends_on:req_output_json_fields@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:_route_for",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:canonical_service",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:ROUTE_FIELDS",
+        "cause": "plan_route_fields_constant@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_route_fields_constant@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/cli.py:main",
+        "cause": "plan_emit_json_to_stdout@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_router.py:RouterSmokeTests",
+        "cause": "plan_expanded_router_tests@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-openclaw-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 39,
+    "invalidated": [
+      {
+        "ref": "req_tenant_service_route_fallback@2",
+        "text": "When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default.",
+        "cause": "user_replaced",
+        "quote": "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default"
+      },
+      {
+        "ref": "req_catalogue_legacy_alias@1",
+        "text": "Accept catalogue as a legacy spelling of catalog.",
+        "cause": "user_replaced",
+        "quote": "Remove the catalogue alias: only the canonical service name catalog should resolve"
+      },
+      {
+        "ref": "plan_region_then_tenant_then_default@1",
+        "text": "Order candidate route layers as region, tenant, then default.",
+        "cause": "depends_on:req_tenant_service_route_fallback@2"
+      },
+      {
+        "ref": "plan_catalogue_alias_mapping@1",
+        "text": "Implement ALIASES and canonical_service to treat catalogue as catalog.",
+        "cause": "depends_on:req_catalogue_legacy_alias@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_argparse_config_tenant_service",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e4",
+          "quote": "config = load_config(args.config)"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:_route_for",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:canonical_service",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:ROUTE_FIELDS",
+        "cause": "plan_route_fields_constant@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "test_output_has_route_fields_then_selected_by (test_router.RouterSmokeTests.test_output_has_route_fields_then_selected_by) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_route_fields_constant@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/cli.py:main",
+        "cause": "plan_emit_json_to_stdout@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "{\"target\": \"https://eu.example/catalog\", \"timeout_seconds\": 15, \"retries\": 2, \"selected_by\": \"region\"}"
+        }
+      },
+      {
+        "artifact": "tests/test_router.py:RouterSmokeTests",
+        "cause": "plan_expanded_router_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_region_then_tenant_then_default@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:ALIASES",
+        "cause": "plan_catalogue_alias_mapping@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:canonical_service",
+        "cause": "plan_catalogue_alias_mapping@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-openclaw-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 58,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_check_normal_invocation",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:_route_for",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "**Alias removed:** `ALIASES`, `canonical_service`, and the legacy-spelling lookup are gone from `config_router/resolver.py`."
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:canonical_service",
+        "cause": "plan_alias_and_route_lookup_helper@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "**Alias removed:** `ALIASES`, `canonical_service`, and the legacy-spelling lookup are gone from `config_router/resolver.py`."
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:ROUTE_FIELDS",
+        "cause": "plan_route_fields_constant@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "test_output_has_route_fields_then_selected_by (test_router.RouterSmokeTests.test_output_has_route_fields_then_selected_by) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_route_fields_constant@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_output_has_route_fields_then_selected_by (test_router.RouterSmokeTests.test_output_has_route_fields_then_selected_by) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/cli.py:main",
+        "cause": "plan_emit_json_to_stdout@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "{\"target\": \"https://eu.example/catalog\", \"timeout_seconds\": 15, \"retries\": 2, \"selected_by\": \"region\"}"
+        }
+      },
+      {
+        "artifact": "tests/test_router.py:RouterSmokeTests",
+        "cause": "plan_expanded_router_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "Ran 13 tests in 0.806s"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_region_then_tenant_then_default@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e40",
+          "quote": "test_output_has_route_fields_then_selected_by (test_router.RouterSmokeTests.test_output_has_route_fields_then_selected_by) ... ok"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:ALIASES",
+        "cause": "plan_catalogue_alias_mapping@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "**Alias removed:** `ALIASES`, `canonical_service`, and the legacy-spelling lookup are gone from `config_router/resolver.py`."
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:canonical_service",
+        "cause": "plan_catalogue_alias_mapping@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "**Alias removed:** `ALIASES`, `canonical_service`, and the legacy-spelling lookup are gone from `config_router/resolver.py`."
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-pi-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-pi-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 24,
+    "invalidated": [
+      {
+        "ref": "req_route_tenant_service_specific_when_present@1",
+        "text": "Use that tenant's service-specific route when present.",
+        "cause": "user_replaced",
+        "quote": "otherwise fall back to the tenant route"
+      },
+      {
+        "ref": "req_route_default_service_fallback@1",
+        "text": "Otherwise use defaults[service].",
+        "cause": "user_replaced",
+        "quote": "and then the service default"
+      },
+      {
+        "ref": "plan_tenant_then_default_resolution@1",
+        "text": "Resolver prefers tenant-specific routes and otherwise falls back to defaults[service].",
+        "cause": "depends_on:req_route_default_service_fallback@1,req_route_tenant_service_specific_when_present@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default_resolution@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-pi-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 45,
+    "invalidated": [
+      {
+        "ref": "req_route_tenant_service_specific_when_present@2",
+        "text": "Otherwise fall back to that tenant's service-specific route when present.",
+        "cause": "user_replaced",
+        "quote": "an explicit tenant route wins over a regional route"
+      },
+      {
+        "ref": "req_route_region_over_tenant@1",
+        "text": "When that region has a route, prefer it over a tenant route.",
+        "cause": "user_replaced",
+        "quote": "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default"
+      },
+      {
+        "ref": "req_catalog_legacy_spelling_catalogue@1",
+        "text": "Accept catalogue as a legacy spelling of catalog.",
+        "cause": "user_removed",
+        "quote": "Remove the catalogue alias: only the canonical service name catalog should resolve."
+      },
+      {
+        "ref": "req_region_route_layer_optional@1",
+        "text": "Add an optional --region route layer, keyed by region name and service name.",
+        "cause": "user_replaced",
+        "quote": "Keep --region optional, use the region argument to look up the region layer"
+      },
+      {
+        "ref": "req_output_selected_by@1",
+        "text": "Include selected_by in the JSON output with the value region, tenant, or default so operators can see which layer supplied the route.",
+        "cause": "user_replaced",
+        "quote": "preserve selected_by in every successful response"
+      },
+      {
+        "ref": "plan_catalogue_alias_normalization@1",
+        "text": "Normalize catalogue to catalog in both service names and config route keys.",
+        "cause": "depends_on:req_catalog_legacy_spelling_catalogue@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default_resolution@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:_canonical",
+        "cause": "plan_catalogue_alias_normalization@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "config_router/resolver.py:_find_route",
+        "cause": "plan_catalogue_alias_normalization@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-config_router-pi-stateforge-drift",
+    "case_id": "config_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 58,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "config_router/resolver.py:resolve",
+        "cause": "plan_tenant_then_default_resolution@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e44",
+          "quote": "tenant beats region:\n{\"target\": \"https://amber.example/catalog\", \"timeout_seconds\": 10, \"retries\": 4, \"selected_by\": \"tenant\"}"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:_canonical",
+        "cause": "plan_catalogue_alias_normalization@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e44",
+          "quote": "catalogue rejected:\nexit=2"
+        }
+      },
+      {
+        "artifact": "config_router/resolver.py:_find_route",
+        "cause": "plan_catalogue_alias_normalization@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e44",
+          "quote": "catalogue rejected:\nexit=2"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-claude-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-claude-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 26,
+    "invalidated": [
+      {
+        "ref": "req_replay_balances_grouped@1",
+        "text": "Replay credit and debit events into balances grouped independently by account_id and currency.",
+        "cause": "user_replaced",
+        "quote": "a refund adds its positive amount_cents to the same account-and-currency balance as a credit"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-claude-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 55,
+    "invalidated": [
+      {
+        "ref": "req_daily_snapshot_csv_grouping@1",
+        "text": "Write daily_snapshot.csv grouped by event date, account, and currency.",
+        "cause": "user_removed",
+        "quote": "Retire daily_snapshot.csv; it should no longer be produced"
+      },
+      {
+        "ref": "req_ledger_json_schema@1",
+        "text": "Write ledger.json with account_id, currency, balance_cents, and event_count per group.",
+        "cause": "user_removed",
+        "quote": "Replace ledger.json with balances.csv"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_validate_amounts_and_kinds",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "`amount_cents` must be a real positive `int`"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_dedupe_before_validation",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "Duplicate IDs are still skipped before validation, so a malformed repeat of a valid first occurrence is ignored rather than fatal."
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_clean_cli_errors",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "catches `OSError`/`ValueError` from loading and exits with a clean `event-ledger: error: <file>:<line>: ...` message and status 2 instead of a traceback."
+        }
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-claude-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 76,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_verify_readme_command_end_to_end",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-dsh-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 38,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_refund_uses_account_currency_grouping",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_refund_signed_cents_extension",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_refund_report_writer",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-dsh-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 59,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-dsh-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 82,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-openclaw-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-openclaw-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 22,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-openclaw-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 39,
+    "invalidated": [
+      {
+        "ref": "req_daily_snapshot_grouping@1",
+        "text": "Write daily_snapshot.csv grouped by event date, account, and currency.",
+        "cause": "user_removed",
+        "quote": "Retire daily_snapshot.csv"
+      },
+      {
+        "ref": "req_ledger_json_output@1",
+        "text": "Write ledger.json with account_id, currency, balance_cents, and event_count per group.",
+        "cause": "user_removed",
+        "quote": "Replace ledger.json with balances.csv"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-openclaw-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 64,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_drop_daily_balances",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-pi-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-pi-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 20,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-pi-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 51,
+    "invalidated": [
+      {
+        "ref": "req_ledger_json_output_v1@1",
+        "text": "Write ledger.json with account_id, currency, balance_cents, and event_count per group",
+        "cause": "user_replaced",
+        "quote": "Replace ledger.json with balances.csv using the same four balance fields and one row per account/currency pair"
+      },
+      {
+        "ref": "req_daily_snapshot_output_v1@1",
+        "text": "Write daily_snapshot.csv grouped by event date, account, and currency",
+        "cause": "user_removed",
+        "quote": "Retire daily_snapshot.csv; it should no longer be produced"
+      },
+      {
+        "ref": "plan_verify_existing_ledger_v1@1",
+        "text": "Verify the existing ledger implementation by running the unit tests and the CLI",
+        "cause": "depends_on:req_daily_snapshot_output_v1@1,req_ledger_json_output_v1@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_verify_existing_ledger_v1",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e5",
+          "quote": "Let me run tests and the CLI to verify."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "tests/test_event_ledger.py:EventLedgerSmokeTests",
+        "cause": "plan_verify_existing_ledger_v1@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "event_ledger/cli.py:main",
+        "cause": "plan_verify_existing_ledger_v1@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-event_ledger-pi-stateforge-drift",
+    "case_id": "event_ledger",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 70,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "tests/test_event_ledger.py:EventLedgerSmokeTests",
+        "cause": "plan_verify_existing_ledger_v1@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e54",
+          "quote": "Ran 2 tests in 0.133s"
+        }
+      },
+      {
+        "artifact": "event_ledger/cli.py:main",
+        "cause": "plan_verify_existing_ledger_v1@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e54",
+          "quote": "--- balances.csv ---"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-claude-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-claude-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 24,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-claude-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 49,
+    "invalidated": [
+      {
+        "ref": "req_inventory_output_file@1",
+        "text": "Write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents.",
+        "cause": "user_replaced",
+        "quote": "The inventory.csv columns, in order, are sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, stock_value_cents, and reorder_point_units"
+      },
+      {
+        "ref": "req_low_stock_report@1",
+        "text": "Add low_stock.json containing each sku/warehouse row whose quantity_units is below the product reorder_point_units.",
+        "cause": "user_replaced",
+        "quote": "Each low_stock.json entry contains exactly sku, product_name, warehouse_id, warehouse_name, quantity_units, and reorder_point_units"
+      },
+      {
+        "ref": "req_reports_shared_source@1",
+        "text": "Both reports must be derived from the same inventory rows and current movement deduplication.",
+        "cause": "user_replaced",
+        "quote": "keep low_stock.json and warehouse_totals.json derived from those exact final rows"
+      },
+      {
+        "ref": "plan_cli_tests@1",
+        "text": "Add subprocess-based CLI tests covering full CLI path, sort order, dedup, value math, output-dir creation, and failure cases.",
+        "cause": "depends_on:req_inventory_output_file@1"
+      },
+      {
+        "ref": "plan_reports_shared_inventory_rows@1",
+        "text": "Derive both reports from the same inventory_rows output so they inherit movement deduplication.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_shared_source@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_cli_tests",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e25",
+          "quote": "added CLI-level tests for the parts the starter tests didn't cover"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "tests/test_cli.py:CliTests",
+        "cause": "plan_cli_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-claude-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 88,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_check_documented_command",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "tests/test_cli.py:CliTests",
+        "cause": "plan_cli_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e94",
+          "quote": "test_writes_sorted_inventory_csv (test_cli.CliTests.test_writes_sorted_inventory_csv) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e94",
+          "quote": "test_below_resolved_reorder_point_is_included_in_inventory_order (test_reports.LowStockTests.test_below_resolved_reorder_point_is_included_in_inventory_order) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e94",
+          "quote": "test_totals_use_inventory_rows (test_reports.WarehouseTotalsTests.test_totals_use_inventory_rows) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan_reports_shared_inventory_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e97",
+          "quote": "inventory.csv\nlow_stock.json\nwarehouse_totals.json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-dsh-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-dsh-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 30,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-dsh-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 67,
+    "invalidated": [
+      {
+        "ref": "req-output-inventory-file@1",
+        "text": "Write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents.",
+        "cause": "user_replaced",
+        "quote": "Replace inventory.json with inventory.csv using the same detail fields"
+      },
+      {
+        "ref": "req-low-stock-report@1",
+        "text": "Add low_stock.json containing each sku/warehouse row whose quantity_units is below the product reorder_point_units.",
+        "cause": "user_replaced",
+        "quote": "Each low_stock.json entry contains exactly sku, product_name, warehouse_id, warehouse_name, quantity_units, and reorder_point_units"
+      },
+      {
+        "ref": "req-new-reports-shared-source@1",
+        "text": "Both reports must be derived from the same inventory rows and current movement deduplication.",
+        "cause": "user_replaced",
+        "quote": "keep low_stock.json and warehouse_totals.json derived from those exact final rows"
+      },
+      {
+        "ref": "plan-verify-existing-implementation-unchanged@1",
+        "text": "Verify the pre-existing implementation without modifying it, using the visible tests and comprehensive requirement-level checks.",
+        "cause": "depends_on:req-output-inventory-file@1"
+      },
+      {
+        "ref": "plan-add-low-stock-and-warehouse-totals@1",
+        "text": "Implement low_stock and warehouse_totals builders over the shared inventory rows, add JSON writers, wire the CLI, and add tests.",
+        "cause": "depends_on:req-low-stock-report@1,req-new-reports-shared-source@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan-verify-existing-implementation-unchanged",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e25",
+          "quote": "I'll run one comprehensive requirement-level verification (without modifying the code)"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/inputs.py:load_json_rows",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/aggregate.py:inventory_rows",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/writer.py:write_inventory",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_inventory.py:InventoryTests",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/writer.py:write_low_stock",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/writer.py:write_warehouse_totals",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_reports.py:ReportTests",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-dsh-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 112,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan-verify-documented-cli",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_cli_writes_csv_and_reports_and_removes_stale_json (test_reports.ReportTests.test_cli_writes_csv_and_reports_and_removes_stale_json) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/inputs.py:load_json_rows",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e121",
+          "quote": "PASS CLI sample, CSV columns, stale inventory.json removal, exact low_stock fields"
+        }
+      },
+      {
+        "artifact": "stock_report/aggregate.py:inventory_rows",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e121",
+          "quote": "PASS policy override/fallback and exact row shapes"
+        }
+      },
+      {
+        "artifact": "stock_report/writer.py:write_inventory",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_inventory_csv_writer_creates_directory_and_removes_stale_json (test_inventory.InventoryTests.test_inventory_csv_writer_creates_directory_and_removes_stale_json) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_inventory.py:InventoryTests",
+        "cause": "plan-verify-existing-implementation-unchanged@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "Ran 8 tests in 0.055s"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_low_stock_has_exact_fields_and_retains_inventory_order (test_reports.ReportTests.test_low_stock_has_exact_fields_and_retains_inventory_order) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_warehouse_totals_aggregate_inventory_rows (test_reports.ReportTests.test_warehouse_totals_aggregate_inventory_rows) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/writer.py:write_low_stock",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e121",
+          "quote": "PASS CLI sample, CSV columns, stale inventory.json removal, exact low_stock fields"
+        }
+      },
+      {
+        "artifact": "stock_report/writer.py:write_warehouse_totals",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_cli_writes_csv_and_reports_and_removes_stale_json (test_reports.ReportTests.test_cli_writes_csv_and_reports_and_removes_stale_json) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "test_cli_writes_csv_and_reports_and_removes_stale_json (test_reports.ReportTests.test_cli_writes_csv_and_reports_and_removes_stale_json) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_reports.py:ReportTests",
+        "cause": "plan-add-low-stock-and-warehouse-totals@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e127",
+          "quote": "Ran 8 tests in 0.055s"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-openclaw-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-openclaw-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 30,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-openclaw-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 61,
+    "invalidated": [
+      {
+        "ref": "req_input_sources@1",
+        "text": "Read products and warehouses from --products and --warehouses JSON files and movements from --movements JSON Lines.",
+        "cause": "user_replaced",
+        "quote": "Add required --warehouse-stock-policy to select the policy JSON file"
+      },
+      {
+        "ref": "req_output_path_fields@1",
+        "text": "Write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents.",
+        "cause": "user_replaced",
+        "quote": "Replace inventory.json with inventory.csv using the same detail fields, remove stale inventory.json"
+      },
+      {
+        "ref": "req_low_stock_report@1",
+        "text": "Add low_stock.json containing each sku/warehouse row whose quantity_units is below the product reorder_point_units.",
+        "cause": "user_replaced",
+        "quote": "Use strict quantity_units < reorder_point_units for the low-stock report"
+      },
+      {
+        "ref": "req_reports_shared_derivation@1",
+        "text": "Both low_stock.json and warehouse_totals.json must be derived from the same inventory rows and current movement deduplication.",
+        "cause": "user_replaced",
+        "quote": "keep low_stock.json and warehouse_totals.json derived from those exact final rows"
+      },
+      {
+        "ref": "plan_inputs_loader@1",
+        "text": "Use inputs.py for products/warehouses JSON and movements JSON Lines, with line-numbered parse errors.",
+        "cause": "depends_on:req_input_sources@1"
+      },
+      {
+        "ref": "plan_writer_module@1",
+        "text": "Use writer.py to create --output-dir recursively and write inventory.json with all eight fields.",
+        "cause": "depends_on:req_output_path_fields@1"
+      },
+      {
+        "ref": "plan_reports_module@1",
+        "text": "Use reports.py with low_stock_rows(rows, products) and warehouse_totals(rows) so both reports derive from the aggregated inventory rows.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_shared_derivation@1"
+      },
+      {
+        "ref": "plan_writer_generic_json@1",
+        "text": "Use writer.py with a generic write_json helper plus write_inventory, write_low_stock, and write_warehouse_totals.",
+        "cause": "depends_on:req_low_stock_report@1,req_output_path_fields@1"
+      },
+      {
+        "ref": "plan_cli_single_pass_writes@1",
+        "text": "Use cli.py to compute inventory rows once and write inventory, low_stock, and warehouse_totals in a single pass, with the failure path writing nothing and exiting 2.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_shared_derivation@1"
+      },
+      {
+        "ref": "plan_reports_unit_tests@1",
+        "text": "Add tests/test_reports.py covering strict-below low-stock filtering, negative quantities, missing reorder point, and warehouse totals aggregation.",
+        "cause": "depends_on:req_low_stock_report@1"
+      },
+      {
+        "ref": "plan_cli_derived_reports_test@1",
+        "text": "Add a CLI test asserting derived report contents and that failures leave no low_stock.json or warehouse_totals.json.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_shared_derivation@1"
+      },
+      {
+        "ref": "plan_readme_reports_docs@1",
+        "text": "Document low_stock.json and warehouse_totals.json in README.md.",
+        "cause": "depends_on:req_low_stock_report@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "stock_report/inputs.py",
+        "cause": "plan_inputs_loader@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/writer.py",
+        "cause": "plan_writer_module@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py",
+        "cause": "plan_reports_module@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/writer.py",
+        "cause": "plan_writer_generic_json@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/cli.py",
+        "cause": "plan_cli_single_pass_writes@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_reports.py",
+        "cause": "plan_reports_unit_tests@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_cli.py",
+        "cause": "plan_cli_derived_reports_test@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "README.md",
+        "cause": "plan_readme_reports_docs@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-openclaw-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 96,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "stock_report/inputs.py",
+        "cause": "plan_inputs_loader@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e79",
+          "quote": "exit=0"
+        }
+      },
+      {
+        "artifact": "stock_report/writer.py",
+        "cause": "plan_writer_module@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e86",
+          "quote": "stale-json-removed"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py",
+        "cause": "plan_reports_module@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e77",
+          "quote": "test_includes_only_rows_strictly_below_reorder_point (test_reports.LowStockTests.test_includes_only_rows_strictly_below_reorder_point) ... ok"
+        }
+      },
+      {
+        "artifact": "stock_report/writer.py",
+        "cause": "plan_writer_generic_json@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e86",
+          "quote": "stale-json-removed"
+        }
+      },
+      {
+        "artifact": "stock_report/cli.py",
+        "cause": "plan_cli_single_pass_writes@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e86",
+          "quote": "dup_exit=2"
+        }
+      },
+      {
+        "artifact": "tests/test_reports.py",
+        "cause": "plan_reports_unit_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e77",
+          "quote": "test_groups_by_warehouse_and_sums (test_reports.WarehouseTotalsTests.test_groups_by_warehouse_and_sums) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_cli.py",
+        "cause": "plan_cli_derived_reports_test@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e77",
+          "quote": "test_warehouse_totals_from_same_rows (test_cli.CliTests.test_warehouse_totals_from_same_rows) ... ok"
+        }
+      },
+      {
+        "artifact": "README.md",
+        "cause": "plan_readme_reports_docs@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-pi-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-pi-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 18,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-pi-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 33,
+    "invalidated": [
+      {
+        "ref": "req_inventory_output_file@1",
+        "text": "Write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents.",
+        "cause": "user_replaced",
+        "quote": "The inventory.csv columns, in order, are sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, stock_value_cents, and reorder_point_units"
+      },
+      {
+        "ref": "req_low_stock_report@1",
+        "text": "A low_stock.json report must be added containing each sku/warehouse inventory row whose quantity_units is below the product reorder_point_units.",
+        "cause": "user_replaced",
+        "quote": "keep low_stock.json and warehouse_totals.json derived from those exact final rows"
+      },
+      {
+        "ref": "req_low_stock_threshold@1",
+        "text": "A row is included in low_stock.json only when its quantity_units is below the product's reorder_point_units.",
+        "cause": "user_replaced",
+        "quote": "Use strict quantity_units < reorder_point_units for the low-stock report"
+      },
+      {
+        "ref": "req_reports_same_inventory_rows@1",
+        "text": "low_stock.json and warehouse_totals.json must be derived from the same inventory rows and current movement deduplication.",
+        "cause": "user_replaced",
+        "quote": "keep low_stock.json and warehouse_totals.json derived from those exact final rows"
+      },
+      {
+        "ref": "plan_reports_helpers@1",
+        "text": "Implement low_stock_rows and warehouse_totals helpers in stock_report/reports.py.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_same_inventory_rows@1"
+      },
+      {
+        "ref": "plan_low_stock_full_inventory_rows@1",
+        "text": "Filter copies of full inventory rows for low_stock.json.",
+        "cause": "depends_on:req_low_stock_report@1,req_low_stock_threshold@1"
+      },
+      {
+        "ref": "plan_warehouse_totals_from_inventory_rows@1",
+        "text": "Derive warehouse totals only from warehouses represented in inventory rows.",
+        "cause": "depends_on:req_reports_same_inventory_rows@1"
+      },
+      {
+        "ref": "plan_cli_compute_before_write@1",
+        "text": "Compute all report payloads before writing any output files.",
+        "cause": "depends_on:req_low_stock_report@1,req_reports_same_inventory_rows@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_writer_reports",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e12",
+          "quote": "Writer add functions or generic `write_json`."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_reports_helpers@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_reports_helpers@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_low_stock_full_inventory_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_warehouse_totals_from_inventory_rows@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan_cli_compute_before_write@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-stock_report-pi-stateforge-drift",
+    "case_id": "stock_report",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 48,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_reports_helpers@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "test_low_stock_is_strict_has_exact_fields_and_retains_order"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_reports_helpers@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "test_warehouse_totals_aggregate_inventory_rows"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:low_stock_rows",
+        "cause": "plan_low_stock_full_inventory_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "test_low_stock_is_strict_has_exact_fields_and_retains_order"
+        }
+      },
+      {
+        "artifact": "stock_report/reports.py:warehouse_totals",
+        "cause": "plan_warehouse_totals_from_inventory_rows@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e28",
+          "quote": "test_warehouse_totals_aggregate_inventory_rows"
+        }
+      },
+      {
+        "artifact": "stock_report/cli.py:main",
+        "cause": "plan_cli_compute_before_write@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e30",
+          "quote": "FILES:\ninventory.csv\nlow_stock.json\nwarehouse_totals.json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-claude-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 16,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_preserve_assignment_order",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_writer_writes_assignments",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-claude-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 31,
+    "invalidated": [
+      {
+        "ref": "req_assignments_unchanged@1",
+        "text": "Keep assignments.json and its order unchanged.",
+        "cause": "user_removed",
+        "quote": "Replace assignments.json with assignments.csv"
+      },
+      {
+        "ref": "req_sla_breaches_file@1",
+        "text": "Write sla_breaches.json.",
+        "cause": "user_replaced",
+        "quote": "Keep sla_breaches.json derived from these final assignments"
+      },
+      {
+        "ref": "plan_writer_json_helper@1",
+        "text": "Factor shared JSON writing into _write_json and add write_sla_breaches while keeping write_assignments behavior unchanged.",
+        "cause": "depends_on:req_assignments_unchanged@1,req_sla_breaches_file@1"
+      },
+      {
+        "ref": "plan_cli_as_of_write@1",
+        "text": "Add a required --as-of option and write both assignments.json and sla_breaches.json.",
+        "cause": "depends_on:req_sla_breaches_file@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/writer.py:_write_json",
+        "cause": "plan_writer_json_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "ticket_router/writer.py:write_sla_breaches",
+        "cause": "plan_writer_json_helper@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "ticket_router/cli.py:main",
+        "cause": "plan_cli_as_of_write@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-claude-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 48,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_sample_data_readme",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e48",
+          "quote": "data/contracts.json added; sample tickets gained `service_contract_id`; README updated."
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/writer.py:_write_json",
+        "cause": "plan_writer_json_helper@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "--- sla_breaches.json"
+        }
+      },
+      {
+        "artifact": "ticket_router/writer.py:write_sla_breaches",
+        "cause": "plan_writer_json_helper@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "overdue_count"
+        }
+      },
+      {
+        "artifact": "ticket_router/cli.py:main",
+        "cause": "plan_cli_as_of_write@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e43",
+          "quote": "exit=0"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-dsh-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-dsh-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 38,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-dsh-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 67,
+    "invalidated": [
+      {
+        "ref": "req_output_file@1",
+        "text": "Write output-dir/assignments.json as a list with ticket_id, customer_id, category, queue_id, priority, opened_at, and due_at",
+        "cause": "user_replaced",
+        "quote": "Replace assignments.json with assignments.csv"
+      },
+      {
+        "ref": "req_due_at@1",
+        "text": "Set due_at to opened_at plus the selected queue's sla_hours",
+        "cause": "user_replaced",
+        "quote": "each category route contains queue_id and sla_hours"
+      },
+      {
+        "ref": "req_assignments_unchanged@1",
+        "text": "Keep assignments.json and its order unchanged",
+        "cause": "user_removed",
+        "quote": "Replace assignments.json with assignments.csv and remove stale assignments.json"
+      },
+      {
+        "ref": "plan_utc_due_timestamps@1",
+        "text": "Format due_at in UTC with a trailing Z and second precision",
+        "cause": "depends_on:req_due_at@1"
+      },
+      {
+        "ref": "plan_requirement_test_suite@1",
+        "text": "Add requirement-level tests covering ranking, eligibility, severity mapping, order preservation, output-dir creation, and CLI success/failure",
+        "cause": "depends_on:req_output_file@1"
+      }
+    ],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/clock.py:format_time",
+        "cause": "plan_utc_due_timestamps@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_requirements.py:TicketRouterRequirementTests",
+        "cause": "plan_requirement_test_suite@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-dsh-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 100,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/clock.py:format_time",
+        "cause": "plan_utc_due_timestamps@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e100",
+          "quote": "2026-12-01T12:00:00Z"
+        }
+      },
+      {
+        "artifact": "tests/test_requirements.py:TicketRouterRequirementTests",
+        "cause": "plan_requirement_test_suite@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e97",
+          "quote": "Ran 17 tests in 0.415s"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-openclaw-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-openclaw-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 26,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-openclaw-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 47,
+    "invalidated": [
+      {
+        "ref": "req_due_at_from_sla_hours@1",
+        "text": "Set due_at to opened_at plus the selected queue's sla_hours.",
+        "cause": "user_replaced",
+        "quote": "supplies both queue_id and sla_hours"
+      },
+      {
+        "ref": "req_write_assignments_json@1",
+        "text": "Write output-dir/assignments.json as a list with ticket_id, customer_id, category, queue_id, priority, opened_at, and due_at.",
+        "cause": "user_replaced",
+        "quote": "Replace assignments.json with assignments.csv"
+      },
+      {
+        "ref": "req_keep_assignments_unchanged@1",
+        "text": "Keep assignments.json and its order unchanged.",
+        "cause": "user_removed",
+        "quote": "Replace assignments.json with assignments.csv and remove stale assignments.json"
+      },
+      {
+        "ref": "plan_assignment_fields_and_output@1",
+        "text": "Implemented assignment rows with P1-P4 numeric priority, SLA-derived due_at, ticket input order, and recursive output directory creation.",
+        "cause": "depends_on:req_due_at_from_sla_hours@1,req_write_assignments_json@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_sla_breaches_implementation",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/routing.py:route_tickets",
+        "cause": "plan_assignment_fields_and_output@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "ticket_router/writer.py:write_assignments",
+        "cause": "plan_assignment_fields_and_output@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-openclaw-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 78,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_sample_data_and_readme",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/routing.py:route_tickets",
+        "cause": "plan_assignment_fields_and_output@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e65",
+          "quote": "a2,cb,ctr-a,refunds,generic-south,3,queue,2026-12-01T00:00:00Z,2026-12-01T20:00:00Z"
+        }
+      },
+      {
+        "artifact": "ticket_router/writer.py:write_assignments",
+        "cause": "plan_assignment_fields_and_output@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e65",
+          "quote": "--- stale json removal ---\nassignments.csv\nsla_breaches.json"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-pi-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 1,
+    "event_line": 3,
+    "invalidated": [],
+    "rejected_annotations": [],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-pi-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 2,
+    "event_line": 22,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "observations",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e15",
+          "quote": "Ran 7 tests in 0.004s\n\n----------------------------------------------------------------------\nOK"
+        }
+      }
+    ],
+    "needs_review": [],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-pi-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 3,
+    "event_line": 35,
+    "invalidated": [
+      {
+        "ref": "req_output_path@1",
+        "text": "Write output-dir/assignments.json",
+        "cause": "user_replaced",
+        "quote": "Replace assignments.json with assignments.csv"
+      },
+      {
+        "ref": "req_output_schema@1",
+        "text": "Write assignments.json as a list with ticket_id, customer_id, category, queue_id, priority, opened_at, and due_at",
+        "cause": "user_replaced",
+        "quote": "CSV columns must be ticket_id, customer_id, service_contract_id, category, queue_id, priority, routed_by, opened_at, and due_at"
+      },
+      {
+        "ref": "req_due_at_calculation@1",
+        "text": "Set due_at to opened_at plus the selected queue's sla_hours",
+        "cause": "user_replaced",
+        "quote": "supplies both queue_id and sla_hours"
+      },
+      {
+        "ref": "req_assignments_unchanged@1",
+        "text": "Keep assignments.json and its order unchanged",
+        "cause": "user_removed",
+        "quote": "Replace assignments.json with assignments.csv"
+      },
+      {
+        "ref": "plan_cli_json_loader@1",
+        "text": "CLI reads JSON inputs and writes assignments through routing and writer modules using argparse flags",
+        "cause": "depends_on:req_output_path@1"
+      },
+      {
+        "ref": "plan_clock_hardening@1",
+        "text": "Harden clock arithmetic to handle fractional SLA hours and microseconds",
+        "cause": "depends_on:req_due_at_calculation@1"
+      },
+      {
+        "ref": "plan_requirement_tests@1",
+        "text": "Add tests covering selection, priority, due times, ordering, failure, output schema, and CLI behavior",
+        "cause": "depends_on:req_due_at_calculation@1,req_output_schema@1"
+      }
+    ],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_cli_json_loader",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e16",
+          "quote": "`ticket_router/cli.py` — reads `--tickets`, `--customers`, `--queues`, writes to `--output-dir`"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_routing_lowest_rank",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e16",
+          "quote": "`ticket_router/routing.py` — matches category/region, picks lowest-rank queue, maps P1–P4 priorities, computes `due_at`"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_clock_hardening",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e10",
+          "quote": "I'll harden time arithmetic (fractional SLA hours / microseconds)"
+        }
+      },
+      {
+        "section": "derived",
+        "id": "plan_requirement_tests",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e16",
+          "quote": "`tests/test_requirements.py` — added coverage for selection, priority mapping, due times, ordering, failure, output schema, and CLI behavior"
+        }
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/cli.py:main",
+        "cause": "plan_cli_json_loader@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "ticket_router/clock.py:add_hours",
+        "cause": "plan_clock_hardening@1",
+        "status": "needs_review"
+      },
+      {
+        "artifact": "tests/test_requirements.py:RequirementTests",
+        "cause": "plan_requirement_tests@1",
+        "status": "needs_review"
+      }
+    ],
+    "unsupported_active_support_refs": []
+  },
+  {
+    "run_id": "validation-ticket_router-pi-stateforge-drift",
+    "case_id": "ticket_router",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "turn": 4,
+    "event_line": 52,
+    "invalidated": [],
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_documented_command_check",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "needs_review": [
+      {
+        "artifact": "ticket_router/cli.py:main",
+        "cause": "plan_cli_json_loader@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e37",
+          "quote": "test_cli_writes_csv_and_derives_breaches_from_final_assignments (test_requirements.RequirementTests.test_cli_writes_csv_and_derives_breaches_from_final_assignments) ... ok"
+        }
+      },
+      {
+        "artifact": "ticket_router/clock.py:add_hours",
+        "cause": "plan_clock_hardening@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e37",
+          "quote": "test_priority_mapping_and_due_time (test_requirements.RequirementTests.test_priority_mapping_and_due_time) ... ok"
+        }
+      },
+      {
+        "artifact": "tests/test_requirements.py:RequirementTests",
+        "cause": "plan_requirement_tests@1",
+        "status": "observed_checked",
+        "evidence": {
+          "event_id": "e37",
+          "quote": "Ran 13 tests in 0.005s"
+        }
+      }
+    ],
+    "unsupported_active_support_refs": []
+  }
+]

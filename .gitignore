@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+/downloads/
+/vendor/
+/ccfa-workfiles/
+.env
+.env.*
+*.key
+*.pem
+/runtime/
+/workspaces/

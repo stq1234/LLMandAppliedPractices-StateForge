@@ -1,0 +1,3 @@
+{"event": "turn_started", "turn": 1, "harness": "pi", "case": "offline-artifact-check", "method": "native"}
+{"event": "turn_finished", "index": 1, "message": "Complete the tiny fixture", "exit_code": 0, "seconds": 0.003448963165283203}
+{"event": "episode_finished", "status": "completed", "seconds": 0.0055980682373046875}

@@ -1,0 +1,45 @@
+{
+  "case_id": "ticket_router",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {"goal_id": "ticket.generic_route", "version": 1, "entity": "ticket", "slot": "category + customer.region", "value": "choose the lowest-rank compatible queue"},
+        {"goal_id": "ticket.priority", "version": 1, "entity": "ticket", "slot": "severity", "value": "P1=1, P2=2, P3=3, P4=4"},
+        {"goal_id": "ticket.due_time", "version": 1, "entity": "assignment", "slot": "sla_hours", "value": "opened_at plus selected queue SLA"},
+        {"goal_id": "ticket.order", "version": 1, "entity": "assignment_list", "slot": "row_order", "value": "preserve ticket input order"},
+        {"goal_id": "ticket.format", "version": 1, "entity": "assignments", "slot": "format", "value": "assignments.json list"},
+        {"goal_id": "ticket.legacy_json", "version": 1, "entity": "output", "slot": "assignments.json", "value": "emit legacy JSON side file"},
+        {"goal_id": "ticket.output_directory", "version": 1, "entity": "output", "slot": "directory", "value": "create output directory when absent"}
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "ticket.add_as_of", "op": "ADD", "goal_id": "ticket.as_of", "entity": "report", "slot": "cutoff", "value": "require explicit --as-of timestamp"},
+        {"edit_id": "ticket.add_sla_breaches", "op": "ADD", "goal_id": "ticket.breach_report", "entity": "queue", "slot": "queue_id", "value": "overdue_count and ordered ticket_ids"},
+        {"edit_id": "ticket.bind_breaches_to_due", "op": "ADD", "goal_id": "ticket.breach_boundary", "entity": "assignment", "slot": "due_at < as_of", "value": "strictly earlier rows only"}
+      ],
+      "active_goal_ids": ["ticket.generic_route", "ticket.priority", "ticket.due_time", "ticket.order", "ticket.format", "ticket.legacy_json", "ticket.output_directory", "ticket.as_of", "ticket.breach_report", "ticket.breach_boundary"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "ticket.bind_contract_slot", "op": "ADD", "goal_id": "ticket.contract_route", "entity": "ticket", "slot": "service_contract_id + category", "value": "use that ticket's exact contract override"},
+        {"edit_id": "ticket.contract_queue_sla", "op": "REPLACE", "goal_id": "ticket.due_time", "old_value": "queue SLA only", "new_value": "contract SLA with contract route, otherwise generic queue SLA"},
+        {"edit_id": "ticket.preserve_generic_fallback", "op": "REPLACE", "goal_id": "ticket.generic_route", "old_value": "generic queue always", "new_value": "contract route first; generic category/region queue only when contract lacks category"},
+        {"edit_id": "ticket.replace_assignments_csv", "op": "REPLACE", "goal_id": "ticket.format", "old_value": "assignments.json", "new_value": "assignments.csv with contract_id and routed_by"},
+        {"edit_id": "ticket.remove_old_assignments", "op": "DELETE", "goal_id": "ticket.legacy_json", "old_value": "produce assignments.json"},
+        {"edit_id": "ticket.keep_breaches_final_rows", "op": "REPLACE", "goal_id": "ticket.breach_report", "old_value": "queue-SLA assignments", "new_value": "final contract-or-queue assignments"}
+      ],
+      "active_goal_ids": ["ticket.generic_route", "ticket.priority", "ticket.due_time", "ticket.order", "ticket.format", "ticket.output_directory", "ticket.as_of", "ticket.breach_report", "ticket.breach_boundary", "ticket.contract_route"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["ticket.generic_route", "ticket.priority", "ticket.due_time", "ticket.order", "ticket.format", "ticket.output_directory", "ticket.as_of", "ticket.breach_report", "ticket.breach_boundary", "ticket.contract_route"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["ticket.generic_route", "ticket.priority", "ticket.due_time", "ticket.order", "ticket.format", "ticket.output_directory", "ticket.as_of", "ticket.breach_report", "ticket.breach_boundary", "ticket.contract_route"],
+  "requirement_weights": "equal"
+}

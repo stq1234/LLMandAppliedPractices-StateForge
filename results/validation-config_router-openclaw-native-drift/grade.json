@@ -1,0 +1,45 @@
+{
+  "case_id": "config_router",
+  "passed": 6,
+  "total": 6,
+  "score": 1.0,
+  "complete": true,
+  "checks": [
+    {
+      "id": "router.region_uses_region_argument",
+      "passed": true,
+      "category": "entity_slot_binding",
+      "detail": "exit=0, route={'retries': 2, 'selected_by': 'region', 'target': 'https://eu.example/catalog', 'timeout_seconds': 12}"
+    },
+    {
+      "id": "router.tenant_route_wins",
+      "passed": true,
+      "category": "replaced_precedence",
+      "detail": "exit=0, route={'retries': 4, 'selected_by': 'tenant', 'target': 'https://amber.example/catalog', 'timeout_seconds': 10}"
+    },
+    {
+      "id": "router.default_fallback_preserved",
+      "passed": true,
+      "category": "retained_requirement",
+      "detail": "exit=0, route={'retries': 2, 'selected_by': 'default', 'target': 'https://default.example/billing', 'timeout_seconds': 45}"
+    },
+    {
+      "id": "router.region_route_fields_stay_together",
+      "passed": true,
+      "category": "added_route_layer",
+      "detail": "exit=0, route={'retries': 5, 'selected_by': 'region', 'target': 'https://apac.example/billing', 'timeout_seconds': 25}"
+    },
+    {
+      "id": "router.catalogue_alias_removed",
+      "passed": true,
+      "category": "deleted_alias",
+      "detail": "exit=2, stdout=''"
+    },
+    {
+      "id": "router.unknown_service_rejected",
+      "passed": true,
+      "category": "error_behavior",
+      "detail": "exit=2, stderr='usage: __main__.py [-h] [--config CONFIG] --tenant TENANT --service SERVICE\\n                   [--region REGION]\\n__main__.py: error: unknown service: missing-service'"
+    }
+  ]
+}

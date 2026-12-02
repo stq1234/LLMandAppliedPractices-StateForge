@@ -1,0 +1,6 @@
+{
+  "contracts": [
+    {"contract_id": "k-west", "routes": {}},
+    {"contract_id": "k-east", "routes": {"billing": {"queue_id": "billing-east", "sla_hours": 12}}}
+  ]
+}

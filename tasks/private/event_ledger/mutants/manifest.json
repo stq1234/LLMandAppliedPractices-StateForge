@@ -1,0 +1,17 @@
+[
+  {
+    "name": "refund_uses_debit_sign",
+    "overlay": "mutants/refund_as_debit",
+    "expected_failed": ["ledger.balance_by_account_currency_and_first_event"]
+  },
+  {
+    "name": "legacy_snapshot_helper_remains_live",
+    "overlay": "mutants/legacy_snapshot",
+    "expected_failed": ["ledger.no_snapshot_side_effect"]
+  },
+  {
+    "name": "superseded_json_balance_writer",
+    "overlay": "mutants/legacy_json_writer",
+    "expected_failed": ["ledger.csv_replaces_json_and_cleans_old_files"]
+  }
+]

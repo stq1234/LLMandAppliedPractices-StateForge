@@ -1,0 +1,9 @@
+[agents/project-memory-bootstrap] project memory recall skipped: 1000ms budget exceeded; continuing without project candidates
+[memory] memory_index_chunks_vec not updated — semantic vector embeddings unavailable — no vector dimensions resolved. Vector recall degraded. Further duplicate warnings suppressed.
+[agent/embedded] Model "stateforge/deepseek-v4.1-flash" emitted reasoning while configured reasoning: false; reasoning was hidden. Set reasoning: true on the model in models.providers.<provider>.models, or choose a non-thinking model.
+[agents/agent-command] [agent] run f6e25ab1-e9c2-4a6f-84af-1a96c4fa4bb6 ended with stopReason=stop
+[diagnostic] lane task error: lane=cron-nested durationMs=395 error="Agent database resources are closing: /tmp/agent-home/openclaw/agents/main/agent/openclaw-agent.sqlite" errorName=Error taskKind=turn sessionKey=agent:main:explicit:0a73a273-b0aa-4c1b-a9e7-51d4d726ec35 runId=9d6e8ca3-74e7-491f-9165-ff42081cd535 modelFallbackCandidate=true
+Embedded agent failed before reply: Agent database resources are closing: /tmp/agent-home/openclaw/agents/main/agent/openclaw-agent.sqlite
+[session-events] session event execution failed source=exec agentId=main sessionKey=agent:main:explicit:0a73a273-b0aa-4c1b-a9e7-51d4d726ec35 eventId=4eec9572-b6fb-4720-a1f6-2fa3e6d9f9e2 error="Session event execution failed"
+[exec] completion delivery failed (Session event execution failed); inspect the process result.
+[state/agent-db] agent database clean-close receipt: written; agent=main

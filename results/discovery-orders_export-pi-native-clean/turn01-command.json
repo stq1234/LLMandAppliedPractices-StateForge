@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "e5a98cce-cdfc-4b8a-92a0-f993181f9e08",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library order export. Read data/orders.json; for every order, regardless of status, calculate discount_cents from that order's discount_bps using (subtotal_cents * discount_bps + 5000) // 10000 and total_cents as subtotal_cents minus discount_cents. Sort by created_at ascending and preserve input order for ties. Write exports/orders.jsonl with one JSON object per line and exactly these fields: order_id, customer_id, status, subtotal_cents, discount_cents, total_cents. Also write customer_totals.json keyed by customer_id with order_count and net_total_cents, and status_counts.json with counts for each exported status. All outputs must describe the same rows. Create the output directory if needed and remove a stale orders.csv when writing the new format. The CLI must accept --input and --output-dir."
+  ],
+  "cwd": "/workspace"
+}

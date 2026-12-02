@@ -1,0 +1,9 @@
+{
+  "artifacts": [
+    {"artifact_id": "api-image", "path": "images/api.tar", "size_bytes": 104, "publisher": "platform", "region": "west", "status": "ready"},
+    {"artifact_id": "web-bundle", "path": "web/app.tar", "size_bytes": 61, "publisher": "web", "region": "west", "status": "ready"},
+    {"artifact_id": "migration-pack", "path": "db/migrations.tar", "size_bytes": 32, "publisher": "data", "region": "east", "status": "ready"},
+    {"artifact_id": "symbol-map", "path": "debug/api.map", "size_bytes": 23, "publisher": "platform", "region": "east", "status": "staged"},
+    {"artifact_id": "legacy-notes", "path": "docs/notes.tar", "size_bytes": 9, "publisher": "docs", "region": "east", "status": "ready"}
+  ]
+}

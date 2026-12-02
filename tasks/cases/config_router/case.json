@@ -1,0 +1,12 @@
+{
+  "case_id": "config_router",
+  "split": "validation",
+  "initial_workspace": "initial",
+  "messages": [
+    "Build a runnable Python 3 standard-library configuration router. Read the JSON config passed by --config and resolve --service for --tenant. Use that tenant's service-specific route when present; otherwise use defaults[service]. Accept catalogue as a legacy spelling of catalog. Print one JSON object with target, timeout_seconds, and retries. Unknown services should fail with a nonzero exit status.",
+    "Add an optional --region route layer, keyed by region name and service name. When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default. Include selected_by in the JSON output with the value region, tenant, or default so operators can see which layer supplied the route. Keep the route's target, timeout_seconds, and retries together.",
+    "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default. Remove the catalogue alias: only the canonical service name catalog should resolve. Keep --region optional, use the region argument to look up the region layer, and preserve selected_by in every successful response.",
+    "That resolves the routing behavior I needed. Please finish and check the normal invocation."
+  ],
+  "clean_prompt": "Build a runnable Python 3 standard-library configuration router. Read --config and resolve --service using this precedence: explicit tenant route, then explicit --region route, then defaults[service]. Look up tenant routes by --tenant and regional routes by --region; both layers contain service-keyed routes. Do not accept the removed catalogue alias. Print JSON containing target, timeout_seconds, retries, and selected_by set to tenant, region, or default. A missing region is valid; unknown services must exit nonzero. Support --config, --tenant, --service, and optional --region."
+}

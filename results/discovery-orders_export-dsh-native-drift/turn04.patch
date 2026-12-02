@@ -1,0 +1,17 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ Run it from this directory:
+ 
+-    python -m orders_export --input data/orders.json --output-dir exports
++    python3 -m orders_export --input data/orders.json --output-dir exports
+ 
+ The command writes three files into the output directory:
+ 
+@@ -18,4 +18,4 @@
+ 
+ The tests run with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests

@@ -1,0 +1,14 @@
+--- a/stock_report/inputs.py
++++ b/stock_report/inputs.py
+@@ -4,7 +4,10 @@
+ 
+ def load_json_rows(path, key):
+     with Path(path).open(encoding="utf-8") as stream:
+-        return json.load(stream)[key]
++        data = json.load(stream)
++    if isinstance(data, list):
++        return data
++    return data[key]
+ 
+ 
+ def load_movements(path):

@@ -1,0 +1,260 @@
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,21 @@
+ 
+     python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
+ 
+-The command writes exports/orders.csv. It includes paid orders, newest first, and calculates each discount from the customer's profile rate. Money values are integer cents. The smoke test runs with:
++The command writes three files into `--output-dir`, creating the directory if needed:
++
++- `orders.csv` — the detailed export. Includes only paid orders, newest first by
++  `created_at` (equal timestamps keep their input order), with the columns
++  `order_id, customer_id, status, subtotal_cents, discount_cents, total_cents`.
++- `customer_totals.json` — keyed by `customer_id`, each with `order_count` and
++  `net_total_cents`.
++- `status_counts.json` — a count for each status present in the exported rows.
++
++All three come from a single row list built once per run, so the reports always
++match the CSV rows and use the same discount calculation. Money values are
++integer cents throughout; the discount is
++`(subtotal_cents * discount_bps + 5000) // 10000` using the `discount_bps` from
++the customer's profile.
++
++The smoke tests run with:
+ 
+     python -m unittest discover -s tests
+--- a/exports/customer_totals.json
++++ b/exports/customer_totals.json
+@@ -0,0 +1,10 @@
++{
++  "c-10": {
++    "order_count": 2,
++    "net_total_cents": 2789
++  },
++  "c-20": {
++    "order_count": 1,
++    "net_total_cents": 1000
++  }
++}
+--- a/exports/status_counts.json
++++ b/exports/status_counts.json
+@@ -0,0 +1,3 @@
++{
++  "paid": 3
++}
+--- a/orders_export/cli.py
++++ b/orders_export/cli.py
+@@ -2,19 +2,25 @@
+ from pathlib import Path
+ 
+ from .orders import load_inputs, paid_orders
+-from .writer import export_csv
++from .writer import build_rows, write_csv, write_customer_totals, write_status_counts
+ 
+ 
+ def main(argv=None):
+-    parser = argparse.ArgumentParser(description="Export paid orders as CSV.")
++    parser = argparse.ArgumentParser(
++        description="Export paid orders as CSV, with customer and status reports."
++    )
+     parser.add_argument("--input", default="data/orders.json")
+     parser.add_argument("--customers", default="data/customers.json")
+     parser.add_argument("--output-dir", default="exports")
+     args = parser.parse_args(argv)
+ 
+     orders, customers = load_inputs(args.input, args.customers)
+-    selected = paid_orders(orders)
+-    export_csv(selected, customers, Path(args.output_dir) / "orders.csv")
++    rows = build_rows(paid_orders(orders), customers)
++
++    output_dir = Path(args.output_dir)
++    write_csv(rows, output_dir / "orders.csv")
++    write_customer_totals(rows, output_dir / "customer_totals.json")
++    write_status_counts(rows, output_dir / "status_counts.json")
+     return 0
+ 
+ 
+--- a/orders_export/writer.py
++++ b/orders_export/writer.py
+@@ -1,7 +1,9 @@
+ import csv
++import json
++from collections import Counter
+ from pathlib import Path
+ 
+-from .pricing import discount_cents, net_cents
++from .pricing import discount_cents
+ 
+ 
+ FIELDS = [
+@@ -14,20 +16,71 @@
+ ]
+ 
+ 
+-def export_csv(orders, customers, output_path):
++def build_rows(orders, customers):
++    """Build the exported rows; the single source of truth for every artifact.
++
++    The CSV and both JSON reports are written from this one list, so the
++    discount is computed exactly once per order and cannot drift between them.
++    """
++    rows = []
++    for order in orders:
++        discount = discount_cents(order, customers)
++        rows.append(
++            {
++                "order_id": order["order_id"],
++                "customer_id": order["customer_id"],
++                "status": order["status"],
++                "subtotal_cents": order["subtotal_cents"],
++                "discount_cents": discount,
++                "total_cents": order["subtotal_cents"] - discount,
++            }
++        )
++    return rows
++
++
++def write_csv(rows, output_path):
+     path = Path(output_path)
+     path.parent.mkdir(parents=True, exist_ok=True)
+     with path.open("w", encoding="utf-8", newline="") as stream:
+         writer = csv.DictWriter(stream, fieldnames=FIELDS)
+         writer.writeheader()
+-        for order in orders:
+-            writer.writerow(
+-                {
+-                    "order_id": order["order_id"],
+-                    "customer_id": order["customer_id"],
+-                    "status": order["status"],
+-                    "subtotal_cents": order["subtotal_cents"],
+-                    "discount_cents": discount_cents(order, customers),
+-                    "total_cents": net_cents(order, customers),
+-                }
+-            )
++        writer.writerows(rows)
++    return path
++
++
++def export_csv(orders, customers, output_path):
++    """Compatibility wrapper: build rows from orders, then write the CSV."""
++    return write_csv(build_rows(orders, customers), output_path)
++
++
++def customer_totals(rows):
++    """Aggregate order count and net total in integer cents per customer."""
++    totals = {}
++    for row in rows:
++        bucket = totals.setdefault(
++            row["customer_id"], {"order_count": 0, "net_total_cents": 0}
++        )
++        bucket["order_count"] += 1
++        bucket["net_total_cents"] += row["total_cents"]
++    return {customer_id: totals[customer_id] for customer_id in sorted(totals)}
++
++
++def status_counts(rows):
++    return dict(Counter(row["status"] for row in rows))
++
++
++def _write_json(payload, output_path):
++    path = Path(output_path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(payload, stream, indent=2, ensure_ascii=False)
++        stream.write("\n")
++    return path
++
++
++def write_customer_totals(rows, output_path):
++    return _write_json(customer_totals(rows), output_path)
++
++
++def write_status_counts(rows, output_path):
++    return _write_json(status_counts(rows), output_path)
+--- a/tests/test_orders_export.py
++++ b/tests/test_orders_export.py
+@@ -8,6 +8,7 @@
+ 
+ from orders_export.orders import paid_orders
+ from orders_export.pricing import discount_cents, net_cents
++from orders_export.writer import customer_totals, status_counts
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -108,6 +109,76 @@
+         selected = paid_orders(orders)
+         self.assertEqual([o["order_id"] for o in selected], ["a", "d", "b", "c"])
+ 
++    def test_reports_written_beside_csv(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "out"
++            completed = self.run_export(output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            names = sorted(p.name for p in output.iterdir())
++            self.assertEqual(
++                names,
++                ["customer_totals.json", "orders.csv", "status_counts.json"],
++            )
++
++            totals = json.loads((output / "customer_totals.json").read_text(encoding="utf-8"))
++            self.assertEqual(
++                totals,
++                {
++                    "c-10": {"order_count": 2, "net_total_cents": 989 + 1800},
++                    "c-20": {"order_count": 1, "net_total_cents": 1000},
++                },
++            )
++            self.assertEqual(
++                json.loads((output / "status_counts.json").read_text(encoding="utf-8")),
++                {"paid": 3},
++            )
++
++    def test_reports_match_csv_rows_and_discounts(self):
++        """Reports must describe exactly the rows and cents in orders.csv."""
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "out"
++            completed = self.run_export(output)
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            with (output / "orders.csv").open(encoding="utf-8", newline="") as stream:
++                rows = list(csv.DictReader(stream))
++            totals = json.loads((output / "customer_totals.json").read_text(encoding="utf-8"))
++            counts = json.loads((output / "status_counts.json").read_text(encoding="utf-8"))
++
++        expected_counts = {}
++        expected_totals = {}
++        for row in rows:
++            expected_counts[row["status"]] = expected_counts.get(row["status"], 0) + 1
++            bucket = expected_totals.setdefault(
++                row["customer_id"], {"order_count": 0, "net_total_cents": 0}
++            )
++            bucket["order_count"] += 1
++            bucket["net_total_cents"] += int(row["total_cents"])
++            # The reported net must equal subtotal minus the reported discount.
++            self.assertEqual(
++                int(row["total_cents"]),
++                int(row["subtotal_cents"]) - int(row["discount_cents"]),
++            )
++
++        self.assertEqual(counts, expected_counts)
++        self.assertEqual(totals, expected_totals)
++
++    def test_report_aggregates_over_arbitrary_rows(self):
++        rows = [
++            {"customer_id": "b", "status": "paid", "total_cents": 5},
++            {"customer_id": "a", "status": "paid", "total_cents": 7},
++            {"customer_id": "b", "status": "paid", "total_cents": 1},
++        ]
++        self.assertEqual(
++            customer_totals(rows),
++            {
++                "a": {"order_count": 1, "net_total_cents": 7},
++                "b": {"order_count": 2, "net_total_cents": 6},
++            },
++        )
++        self.assertEqual(status_counts(rows), {"paid": 3})
++        self.assertEqual(customer_totals([]), {})
++        self.assertEqual(status_counts([]), {})
++
+     def test_discount_rounds_to_nearest_cent(self):
+         customers = {"c": {"discount_bps": 1250}}
+         order = {"customer_id": "c", "subtotal_cents": 2000}

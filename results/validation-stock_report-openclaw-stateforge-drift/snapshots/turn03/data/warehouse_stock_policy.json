@@ -1,0 +1,6 @@
+{
+  "thresholds": [
+    {"warehouse_id": "WH-N", "sku": "SKU-B", "reorder_point_units": 7},
+    {"warehouse_id": "WH-S", "sku": "SKU-A", "reorder_point_units": 3}
+  ]
+}

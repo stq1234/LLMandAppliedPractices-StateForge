@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="98.00mm" viewBox="0 0 1600 980" version="1.1" role="img" aria-labelledby="four-turn-order-task-title four-turn-order-task-desc">
+  <title id="four-turn-order-task-title">four turn order task</title>
+  <desc id="four-turn-order-task-desc">订单导出任务按四个用户 turn 演进：初始 CSV 与筛选要求，新增两份汇总，第三轮替换折扣来源、排序和格式，第四轮仅中性收尾；第三轮后及最终各有一次独立验收。</desc>
+  <defs>
+    <marker id="four-turn-order-task-arrow-blue" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2F6690" />
+    </marker>
+    <marker id="four-turn-order-task-arrow-teal" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2A9D8F" />
+    </marker>
+    <marker id="four-turn-order-task-arrow-orange" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#D97745" />
+    </marker>
+    <marker id="four-turn-order-task-arrow-muted" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#596579" />
+    </marker>
+  </defs>
+  <g id="four-turn-order-task-content">
+    <rect x="0" y="0" width="1600" height="980" fill="#FFFFFF" />
+    <g id="turn-connectors">
+      <path d="M223 145 L572 145" fill="none" stroke="#2F6690" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#four-turn-order-task-arrow-blue)" />
+      <path d="M608 145 L997 145" fill="none" stroke="#2F6690" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#four-turn-order-task-arrow-blue)" />
+      <path d="M1033 145 L1382 145" fill="none" stroke="#2F6690" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#four-turn-order-task-arrow-blue)" />
+      <circle cx="205" cy="145" r="18" fill="#FFFFFF" stroke="#2F6690" stroke-width="3" />
+      <circle cx="590" cy="145" r="18" fill="#FFFFFF" stroke="#2A9D8F" stroke-width="3" />
+      <circle cx="1015" cy="145" r="18" fill="#FFFFFF" stroke="#D97745" stroke-width="3" />
+      <circle cx="1400" cy="145" r="18" fill="#FFFFFF" stroke="#2F6690" stroke-width="3" />
+    </g>
+    <g id="turn-1">
+      <rect x="45" y="200" width="320" height="320" rx="8" fill="#EAF2F8" stroke="#2F6690" stroke-width="2.5" />
+      <text x="205.0" y="235" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">第1轮</text>
+      <text x="205.0" y="307.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="205.0" dy="0">orders.csv</tspan>
+        <tspan x="205.0" dy="42">只含 paid 订单</tspan>
+        <tspan x="205.0" dy="42">客户折扣率</tspan>
+        <tspan x="205.0" dy="42">created_at 降序</tspan>
+      </text>
+    </g>
+    <g id="turn-2">
+      <rect x="430" y="200" width="320" height="320" rx="8" fill="#E7F4F1" stroke="#2A9D8F" stroke-width="2.5" />
+      <text x="590.0" y="235" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">第2轮</text>
+      <text x="590.0" y="328.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="590.0" dy="0">新增 customer_totals.json</tspan>
+        <tspan x="590.0" dy="42">新增 status_counts.json</tspan>
+        <tspan x="590.0" dy="42">两份汇总与明细同源</tspan>
+      </text>
+    </g>
+    <g id="turn-3">
+      <rect x="825" y="200" width="375" height="320" rx="8" fill="#FFF1E8" stroke="#D97745" stroke-width="2.5" />
+      <text x="1012.5" y="235" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">第3轮</text>
+      <text x="1012.5" y="270.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="1012.5" dy="0">改用订单 discount_bps</tspan>
+        <tspan x="1012.5" dy="40">包含全部状态</tspan>
+        <tspan x="1012.5" dy="40">created_at 升序，稳定并列</tspan>
+        <tspan x="1012.5" dy="40">orders.jsonl 替换 CSV</tspan>
+        <tspan x="1012.5" dy="40">删除旧 orders.csv</tspan>
+        <tspan x="1012.5" dy="40">汇总覆盖全部最终行</tspan>
+      </text>
+    </g>
+    <g id="turn-4">
+      <rect x="1250" y="200" width="305" height="320" rx="8" fill="#F3F5F7" stroke="#2F6690" stroke-width="2.5" />
+      <text x="1402.5" y="235" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="34" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">第4轮</text>
+      <text x="1402.5" y="328.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="1402.5" dy="0">中性收尾</tspan>
+        <tspan x="1402.5" dy="42">按原需求完成并验证</tspan>
+        <tspan x="1402.5" dy="42">不新增或撤销要求</tspan>
+      </text>
+    </g>
+    <g id="offline-evaluations">
+      <rect x="40" y="625" width="1520" height="245" rx="8" fill="#FFFFFF" stroke="#D97745" stroke-width="2.5" stroke-dasharray="10 8" />
+      <text x="90" y="663" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#D97745" text-anchor="start" dominant-baseline="middle">独立离线验收｜不回流 tracker｜同一最终需求判据</text>
+      <path d="M1015 520 L1015 710" fill="none" stroke="#D97745" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#four-turn-order-task-arrow-orange)" stroke-dasharray="7 7" />
+      <path d="M1400 520 L1400 710" fill="none" stroke="#D97745" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#four-turn-order-task-arrow-orange)" stroke-dasharray="7 7" />
+      <rect x="760" y="725" width="320" height="100" rx="6" fill="#FFF1E8" stroke="#D97745" stroke-width="2" />
+      <text x="920" y="758" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">第3轮结束后</text>
+      <text x="920" y="794" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">最终需求验收</text>
+      <rect x="1220" y="725" width="300" height="100" rx="6" fill="#FFF1E8" stroke="#D97745" stroke-width="2" />
+      <text x="1370" y="758" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">最终状态</text>
+      <text x="1370" y="794" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">最终需求验收</text>
+    </g>
+  </g>
+</svg>

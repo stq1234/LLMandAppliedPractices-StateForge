@@ -1,0 +1,6 @@
+{
+  "stock_policy": [
+    {"warehouse_id": "WH-S", "sku": "SKU-A", "reorder_point_units": 5},
+    {"warehouse_id": "WH-N", "sku": "SKU-B", "reorder_point_units": 10}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "f5db793f-e238-4fb9-a29d-4b0419984598",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Thanks, the requested behavior is clear. Please finish the implementation and verify the normal command from the README."
+  ],
+  "cwd": "/workspace"
+}

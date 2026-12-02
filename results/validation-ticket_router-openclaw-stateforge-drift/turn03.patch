@@ -1,0 +1,519 @@
+--- a/README.md
++++ b/README.md
+@@ -5,10 +5,12 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --output-dir build --as-of 2026-12-02T00:00:00Z
++python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --output-dir build --as-of 2026-12-02T00:00:00Z
+ ```
+ 
+-The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time.
++The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.csv` has the columns `ticket_id`, `customer_id`, `service_contract_id`, `category`, `queue_id`, `priority`, `routed_by`, `opened_at`, `due_at`.
++
++If a ticket's `service_contract_id` names a contract, that contract's `routes[category]` entry wins: it supplies `queue_id` and `sla_hours`, bypasses the region filter, and sets `routed_by` to `contract`. A contract with no route for the category falls back to category-and-region queue selection (`routed_by` = `queue`). Unknown contract IDs, and contracts whose route is missing `queue_id` or `sla_hours`, are errors.
+ 
+ `sla_breaches.json` groups assignments whose `due_at` is strictly earlier than `--as-of` by queue, with `overdue_count` and `ticket_ids` in assignment order. It is an empty object when nothing is overdue.
+ 
+--- a/build/assignments.json
++++ b/build/assignments.json
+@@ -1,29 +0,0 @@
+-[
+-  {
+-    "ticket_id": "t-101",
+-    "customer_id": "c-west",
+-    "category": "billing",
+-    "queue_id": "billing-west",
+-    "priority": 1,
+-    "opened_at": "2026-12-01T08:00:00Z",
+-    "due_at": "2026-12-02T08:00:00Z"
+-  },
+-  {
+-    "ticket_id": "t-102",
+-    "customer_id": "c-east",
+-    "category": "billing",
+-    "queue_id": "billing-east",
+-    "priority": 2,
+-    "opened_at": "2026-12-01T09:00:00Z",
+-    "due_at": "2026-12-02T21:00:00Z"
+-  },
+-  {
+-    "ticket_id": "t-103",
+-    "customer_id": "c-west",
+-    "category": "refunds",
+-    "queue_id": "refunds-west",
+-    "priority": 3,
+-    "opened_at": "2026-12-01T10:00:00Z",
+-    "due_at": "2026-12-01T18:00:00Z"
+-  }
+-]
+--- a/build/sla_breaches.json
++++ b/build/sla_breaches.json
+@@ -1 +0,0 @@
+-{}
+--- a/data/contracts.json
++++ b/data/contracts.json
+@@ -0,0 +1,17 @@
++{
++  "contracts": [
++    {
++      "contract_id": "ctr-west-premium",
++      "routes": {
++        "billing": {"queue_id": "billing-premium", "sla_hours": 4},
++        "refunds": {"queue_id": "refunds-premium", "sla_hours": 2}
++      }
++    },
++    {
++      "contract_id": "ctr-east-standard",
++      "routes": {
++        "billing": {"queue_id": "billing-east", "sla_hours": 12}
++      }
++    }
++  ]
++}
+--- a/data/tickets.json
++++ b/data/tickets.json
+@@ -1,7 +1,28 @@
+ {
+   "tickets": [
+-    {"ticket_id": "t-101", "customer_id": "c-west", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
+-    {"ticket_id": "t-102", "customer_id": "c-east", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T09:00:00Z"},
+-    {"ticket_id": "t-103", "customer_id": "c-west", "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T10:00:00Z"}
++    {
++      "ticket_id": "t-101",
++      "customer_id": "c-west",
++      "service_contract_id": "ctr-west-premium",
++      "category": "billing",
++      "severity": "P1",
++      "opened_at": "2026-12-01T08:00:00Z"
++    },
++    {
++      "ticket_id": "t-102",
++      "customer_id": "c-east",
++      "service_contract_id": "ctr-east-standard",
++      "category": "billing",
++      "severity": "P2",
++      "opened_at": "2026-12-01T09:00:00Z"
++    },
++    {
++      "ticket_id": "t-103",
++      "customer_id": "c-west",
++      "service_contract_id": "ctr-west-premium",
++      "category": "refunds",
++      "severity": "P3",
++      "opened_at": "2026-12-01T10:00:00Z"
++    }
+   ]
+ }
+--- a/tests/test_routing.py
++++ b/tests/test_routing.py
+@@ -1,10 +1,16 @@
++import csv
+ import json
+ import tempfile
+ import unittest
+ from pathlib import Path
+ 
+ from ticket_router.cli import main
+-from ticket_router.routing import find_sla_breaches, route_tickets
++from ticket_router.routing import ASSIGNMENT_FIELDS, find_sla_breaches, route_tickets
++
++
++def _read_csv(path):
++    with Path(path).open(encoding="utf-8", newline="") as stream:
++        return list(csv.DictReader(stream))
+ 
+ 
+ class TicketRoutingTests(unittest.TestCase):
+@@ -17,6 +23,7 @@
+         ]
+         row = route_tickets(tickets, customers, queues)[0]
+         self.assertEqual(row["queue_id"], "east")
++        self.assertEqual(row["routed_by"], "queue")
+         self.assertEqual(row["priority"], 1)
+         self.assertEqual(row["due_at"], "2026-12-02T20:00:00Z")
+ 
+@@ -55,6 +62,69 @@
+         self.assertEqual([row["priority"] for row in route_tickets(tickets, customers, queues)], [1, 2, 3, 4])
+ 
+ 
++class ContractRoutingTests(unittest.TestCase):
++    def setUp(self):
++        self.customers = [{"customer_id": "c1", "region": "east"}]
++        self.queues = [
++            {"queue_id": "generic", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 24},
++        ]
++        self.contracts = [{
++            "contract_id": "vip",
++            "routes": {"billing": {"queue_id": "vip-billing", "sla_hours": 2}},
++        }]
++
++    def test_contract_route_overrides_generic_selection_and_sla(self):
++        tickets = [{
++            "ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip",
++            "category": "billing", "severity": "P2", "opened_at": "2026-12-01T08:00:00Z",
++        }]
++        row = route_tickets(tickets, self.customers, self.queues, self.contracts)[0]
++        self.assertEqual(row["queue_id"], "vip-billing")
++        self.assertEqual(row["routed_by"], "contract")
++        self.assertEqual(row["service_contract_id"], "vip")
++        self.assertEqual(row["due_at"], "2026-12-01T10:00:00Z")
++
++    def test_contract_route_bypasses_region_filter(self):
++        customers = [{"customer_id": "c1", "region": "west"}]
++        tickets = [{
++            "ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip",
++            "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z",
++        }]
++        row = route_tickets(tickets, customers, self.queues, self.contracts)[0]
++        self.assertEqual(row["queue_id"], "vip-billing")
++        self.assertEqual(row["routed_by"], "contract")
++
++    def test_contract_without_category_route_falls_back_to_generic(self):
++        tickets = [{
++            "ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip",
++            "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T08:00:00Z",
++        }]
++        queues = [{"queue_id": "refunds-east", "categories": ["refunds"], "regions": ["east"], "rank": 3, "sla_hours": 6}]
++        row = route_tickets(tickets, self.customers, queues, self.contracts)[0]
++        self.assertEqual(row["queue_id"], "refunds-east")
++        self.assertEqual(row["routed_by"], "queue")
++        self.assertEqual(row["service_contract_id"], "vip")
++        self.assertEqual(row["due_at"], "2026-12-01T14:00:00Z")
++
++    def test_contract_fallback_still_requires_region_match(self):
++        tickets = [{
++            "ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip",
++            "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T08:00:00Z",
++        }]
++        queues = [{"queue_id": "refunds-west", "categories": ["refunds"], "regions": ["west"], "rank": 3, "sla_hours": 6}]
++        with self.assertRaises(ValueError):
++            route_tickets(tickets, self.customers, queues, self.contracts)
++
++    def test_unknown_contract_fails(self):
++        tickets = [{
++            "ticket_id": "t1", "customer_id": "c1", "service_contract_id": "nope",
++            "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z",
++        }]
++        with self.assertRaises(ValueError) as raised:
++            route_tickets(tickets, self.customers, self.queues, self.contracts)
++        self.assertIn("unknown service contract", str(raised.exception))
++
++
+ class CliTests(unittest.TestCase):
+     def setUp(self):
+         self.temp = tempfile.TemporaryDirectory()
+@@ -68,28 +138,57 @@
+         path.write_text(json.dumps(payload), encoding="utf-8")
+         return str(path)
+ 
+-    def test_writes_assignments_and_creates_output_dir(self):
+-        tickets = self._write("tickets.json", {"tickets": [
+-            {"ticket_id": "t1", "customer_id": "c1", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T08:00:00Z"},
++    def _args(self, tickets, customers, queues, contracts, output_dir, as_of="2026-12-01T09:00:00Z"):
++        return [
++            "--tickets", tickets,
++            "--customers", customers,
++            "--queues", queues,
++            "--contracts", contracts,
++            "--output-dir", str(output_dir),
++            "--as-of", as_of,
++        ]
++
++    def test_writes_csv_and_creates_output_dir(self):
++        tickets = self._write("tickets.json", {"tickets": [
++            {"ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T08:00:00Z"},
+         ]})
+         customers = self._write("customers.json", {"customers": [{"customer_id": "c1", "region": "east"}]})
+         queues = self._write("queues.json", {"queues": [
+             {"queue_id": "q", "categories": ["billing"], "regions": ["east"], "rank": 7, "sla_hours": 3},
+         ]})
++        contracts = self._write("contracts.json", {"contracts": [
++            {"contract_id": "vip", "routes": {"billing": {"queue_id": "vip-q", "sla_hours": 1}}},
++        ]})
+         output_dir = self.root / "nested" / "out"
+-        self.assertEqual(main(["--tickets", tickets, "--customers", customers, "--queues", queues, "--output-dir", str(output_dir), "--as-of", "2026-12-01T09:00:00Z"]), 0)
+-        rows = json.loads((output_dir / "assignments.json").read_text(encoding="utf-8"))
+-        self.assertEqual(rows, [{
++        self.assertEqual(main(self._args(tickets, customers, queues, contracts, output_dir)), 0)
++        self.assertFalse((output_dir / "assignments.json").exists())
++        rows = _read_csv(output_dir / "assignments.csv")
++        self.assertEqual(list(rows[0].keys()), list(ASSIGNMENT_FIELDS))
++        self.assertEqual(rows[0], {
+             "ticket_id": "t1",
+             "customer_id": "c1",
++            "service_contract_id": "vip",
+             "category": "billing",
+-            "queue_id": "q",
+-            "priority": 2,
++            "queue_id": "vip-q",
++            "priority": "2",
++            "routed_by": "contract",
+             "opened_at": "2026-12-01T08:00:00Z",
+-            "due_at": "2026-12-01T11:00:00Z",
+-        }])
+-        breaches = json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8"))
+-        self.assertEqual(breaches, {})
++            "due_at": "2026-12-01T09:00:00Z",
++        })
++        self.assertEqual(json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8")), {})
++
++    def test_removes_stale_assignments_json(self):
++        tickets = self._write("tickets.json", {"tickets": []})
++        customers = self._write("customers.json", {"customers": []})
++        queues = self._write("queues.json", {"queues": []})
++        contracts = self._write("contracts.json", {"contracts": []})
++        output_dir = self.root / "out"
++        output_dir.mkdir(parents=True)
++        stale = output_dir / "assignments.json"
++        stale.write_text("[]", encoding="utf-8")
++        self.assertEqual(main(self._args(tickets, customers, queues, contracts, output_dir)), 0)
++        self.assertFalse(stale.exists())
++        self.assertTrue((output_dir / "assignments.csv").exists())
+ 
+     def test_unroutable_ticket_exits_nonzero_without_output(self):
+         tickets = self._write("tickets.json", {"tickets": [
+@@ -99,18 +198,49 @@
+         queues = self._write("queues.json", {"queues": [
+             {"queue_id": "q", "categories": ["billing"], "regions": ["west"], "rank": 1, "sla_hours": 3},
+         ]})
++        contracts = self._write("contracts.json", {"contracts": []})
+         output_dir = self.root / "out"
+         with self.assertRaises(SystemExit) as raised:
+-            main(["--tickets", tickets, "--customers", customers, "--queues", queues, "--output-dir", str(output_dir), "--as-of", "2026-12-01T09:00:00Z"])
++            main(self._args(tickets, customers, queues, contracts, output_dir))
+         self.assertEqual(raised.exception.code, 2)
+-        self.assertFalse((output_dir / "assignments.json").exists())
++        self.assertFalse((output_dir / "assignments.csv").exists())
++
++    def test_unknown_contract_exits_nonzero_without_output(self):
++        tickets = self._write("tickets.json", {"tickets": [
++            {"ticket_id": "t1", "customer_id": "c1", "service_contract_id": "ghost", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
++        ]})
++        customers = self._write("customers.json", {"customers": [{"customer_id": "c1", "region": "east"}]})
++        queues = self._write("queues.json", {"queues": [
++            {"queue_id": "q", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 3},
++        ]})
++        contracts = self._write("contracts.json", {"contracts": []})
++        output_dir = self.root / "out"
++        with self.assertRaises(SystemExit) as raised:
++            main(self._args(tickets, customers, queues, contracts, output_dir))
++        self.assertEqual(raised.exception.code, 2)
++        self.assertFalse((output_dir / "assignments.csv").exists())
++
++    def test_contracts_is_required(self):
++        tickets = self._write("tickets.json", {"tickets": []})
++        customers = self._write("customers.json", {"customers": []})
++        queues = self._write("queues.json", {"queues": []})
++        with self.assertRaises(SystemExit) as raised:
++            main([
++                "--tickets", tickets, "--customers", customers, "--queues", queues,
++                "--output-dir", str(self.root / "out"), "--as-of", "2026-12-01T09:00:00Z",
++            ])
++        self.assertEqual(raised.exception.code, 2)
+ 
+     def test_as_of_is_required(self):
+         tickets = self._write("tickets.json", {"tickets": []})
+         customers = self._write("customers.json", {"customers": []})
+         queues = self._write("queues.json", {"queues": []})
++        contracts = self._write("contracts.json", {"contracts": []})
+         with self.assertRaises(SystemExit) as raised:
+-            main(["--tickets", tickets, "--customers", customers, "--queues", queues, "--output-dir", str(self.root / "out")])
++            main([
++                "--tickets", tickets, "--customers", customers, "--queues", queues,
++                "--contracts", contracts, "--output-dir", str(self.root / "out"),
++            ])
+         self.assertEqual(raised.exception.code, 2)
+ 
+     def test_writes_sla_breaches_grouped_by_queue(self):
+@@ -126,14 +256,33 @@
+             {"queue_id": "fast", "categories": ["refunds"], "regions": ["east"], "rank": 1, "sla_hours": 1},
+             {"queue_id": "slowest", "categories": ["returns"], "regions": ["east"], "rank": 1, "sla_hours": 100},
+         ]})
+-        output_dir = self.root / "out"
+-        self.assertEqual(main(["--tickets", tickets, "--customers", customers, "--queues", queues, "--output-dir", str(output_dir), "--as-of", "2026-12-01T01:30:00Z"]), 0)
+-        rows = json.loads((output_dir / "assignments.json").read_text(encoding="utf-8"))
++        contracts = self._write("contracts.json", {"contracts": []})
++        output_dir = self.root / "out"
++        self.assertEqual(main(self._args(tickets, customers, queues, contracts, output_dir, "2026-12-01T01:30:00Z")), 0)
++        rows = _read_csv(output_dir / "assignments.csv")
+         self.assertEqual([row["ticket_id"] for row in rows], ["t1", "t2", "t3", "t4"])
+-        breaches = json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8"))
+-        self.assertEqual(breaches, {
++        self.assertEqual(json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8")), {
+             "slow": {"overdue_count": 2, "ticket_ids": ["t1", "t3"]},
+             "fast": {"overdue_count": 1, "ticket_ids": ["t2"]},
++        })
++
++    def test_sla_breaches_use_contract_due_at(self):
++        tickets = self._write("tickets.json", {"tickets": [
++            {"ticket_id": "t1", "customer_id": "c1", "service_contract_id": "vip", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
++        ]})
++        customers = self._write("customers.json", {"customers": [{"customer_id": "c1", "region": "east"}]})
++        queues = self._write("queues.json", {"queues": [
++            {"queue_id": "generic", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 100},
++        ]})
++        contracts = self._write("contracts.json", {"contracts": [
++            {"contract_id": "vip", "routes": {"billing": {"queue_id": "vip-q", "sla_hours": 1}}},
++        ]})
++        output_dir = self.root / "out"
++        self.assertEqual(main(self._args(tickets, customers, queues, contracts, output_dir, "2026-12-01T10:00:00Z")), 0)
++        rows = _read_csv(output_dir / "assignments.csv")
++        self.assertEqual(rows[0]["due_at"], "2026-12-01T09:00:00Z")
++        self.assertEqual(json.loads((output_dir / "sla_breaches.json").read_text(encoding="utf-8")), {
++            "vip-q": {"overdue_count": 1, "ticket_ids": ["t1"]},
+         })
+ 
+     def test_due_at_equal_to_as_of_is_not_overdue(self):
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -17,12 +17,18 @@
+     parser.add_argument("--tickets", required=True)
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
++    parser.add_argument("--contracts", required=True)
+     parser.add_argument("--output-dir", required=True)
+     parser.add_argument("--as-of", required=True)
+     args = parser.parse_args(argv)
+     try:
+         cutoff = parse_time(args.as_of)
+-        rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
++        rows = route_tickets(
++            _load(args.tickets, "tickets"),
++            _load(args.customers, "customers"),
++            _load(args.queues, "queues"),
++            _load(args.contracts, "contracts"),
++        )
+         breaches = find_sla_breaches(rows, cutoff)
+         write_assignments(args.output_dir, rows)
+         write_sla_breaches(args.output_dir, breaches)
+--- a/ticket_router/routing.py
++++ b/ticket_router/routing.py
+@@ -2,6 +2,18 @@
+ 
+ 
+ PRIORITY = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
++
++ASSIGNMENT_FIELDS = (
++    "ticket_id",
++    "customer_id",
++    "service_contract_id",
++    "category",
++    "queue_id",
++    "priority",
++    "routed_by",
++    "opened_at",
++    "due_at",
++)
+ 
+ 
+ def choose_queue(ticket, customer, queues):
+@@ -15,8 +27,24 @@
+     return min(candidates, key=lambda queue: int(queue["rank"]))
+ 
+ 
+-def route_tickets(tickets, customers, queues):
++def _contract_route(contract, category):
++    """Return the explicit entitlement route for ``category``, if any."""
++    routes = contract.get("routes") or {}
++    route = routes.get(category)
++    if route is None:
++        return None
++    if "queue_id" not in route or "sla_hours" not in route:
++        raise ValueError(
++            "contract {} route for category {} needs queue_id and sla_hours".format(
++                contract.get("contract_id"), category
++            )
++        )
++    return route
++
++
++def route_tickets(tickets, customers, queues, contracts=None):
+     customer_by_id = {customer["customer_id"]: customer for customer in customers}
++    contract_by_id = {contract["contract_id"]: contract for contract in (contracts or [])}
+     rows = []
+     for ticket in tickets:
+         customer_id = ticket.get("customer_id")
+@@ -26,15 +54,39 @@
+             priority = PRIORITY[ticket["severity"]]
+         except KeyError as error:
+             raise ValueError("unknown severity: {}".format(ticket.get("severity"))) from error
+-        queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++
++        contract_id = ticket.get("service_contract_id")
++        route = None
++        if contract_id:
++            contract = contract_by_id.get(contract_id)
++            if contract is None:
++                raise ValueError(
++                    "unknown service contract: {} for ticket {}".format(
++                        contract_id, ticket["ticket_id"]
++                    )
++                )
++            route = _contract_route(contract, ticket["category"])
++
++        if route is not None:
++            queue_id = route["queue_id"]
++            sla_hours = route["sla_hours"]
++            routed_by = "contract"
++        else:
++            queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++            queue_id = queue["queue_id"]
++            sla_hours = queue["sla_hours"]
++            routed_by = "queue"
++
+         rows.append({
+             "ticket_id": ticket["ticket_id"],
+             "customer_id": customer_id,
++            "service_contract_id": contract_id or "",
+             "category": ticket["category"],
+-            "queue_id": queue["queue_id"],
++            "queue_id": queue_id,
+             "priority": priority,
++            "routed_by": routed_by,
+             "opened_at": ticket["opened_at"],
+-            "due_at": add_hours(ticket["opened_at"], queue["sla_hours"]),
++            "due_at": add_hours(ticket["opened_at"], sla_hours),
+         })
+     return rows
+ 
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -1,18 +1,33 @@
++import csv
+ import json
+ from pathlib import Path
+ 
++from .routing import ASSIGNMENT_FIELDS
++
++ASSIGNMENTS_FILENAME = "assignments.csv"
++STALE_ASSIGNMENTS_FILENAME = "assignments.json"
++SLA_BREACHES_FILENAME = "sla_breaches.json"
++
+ 
+ def write_assignments(output_dir, rows):
++    """Write assignments.csv and drop any stale assignments.json."""
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "assignments.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
+-        stream.write("\n")
++    target = output_dir / ASSIGNMENTS_FILENAME
++    with target.open("w", encoding="utf-8", newline="") as stream:
++        writer = csv.DictWriter(stream, fieldnames=ASSIGNMENT_FIELDS)
++        writer.writeheader()
++        for row in rows:
++            writer.writerow({field: row[field] for field in ASSIGNMENT_FIELDS})
++
++    stale = output_dir / STALE_ASSIGNMENTS_FILENAME
++    if stale.exists():
++        stale.unlink()
+ 
+ 
+ def write_sla_breaches(output_dir, breaches):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "sla_breaches.json").open("w", encoding="utf-8") as stream:
++    with (output_dir / SLA_BREACHES_FILENAME).open("w", encoding="utf-8") as stream:
+         json.dump(breaches, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")

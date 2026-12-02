@@ -1,0 +1,84 @@
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,11 @@
+ python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
+ 
+-The selected release lists artifact IDs. The command includes ready artifacts in that order and writes `build/release_manifest.json` with the detailed artifacts and their total byte size.
++The selected release lists artifact IDs. The command includes ready artifacts in that order and writes three files in the output directory:
++
++- `release_manifest.json`: the detailed artifacts and their total byte size.
++- `publisher_totals.json`: artifact count and total bytes per publisher.
++- `rollout_plan.json`: artifact count, total bytes, and ordered artifact IDs per region.
+ 
+ Run the starter tests with:
+ 
+--- a/release_manifest/reports.py
++++ b/release_manifest/reports.py
+@@ -1,5 +1,33 @@
+-"""Small helpers for release totals."""
++"""Small helpers for release totals and rollout summaries."""
+ 
+ 
+ def total_bytes(rows):
+     return sum(row["size_bytes"] for row in rows)
++
++
++def publisher_totals(rows):
++    """Aggregate manifest rows by publisher, preserving first-seen order."""
++    totals = {}
++    for row in rows:
++        publisher = row["publisher"]
++        summary = totals.setdefault(
++            publisher, {"artifact_count": 0, "total_bytes": 0}
++        )
++        summary["artifact_count"] += 1
++        summary["total_bytes"] += row["size_bytes"]
++    return totals
++
++
++def rollout_plan(rows):
++    """Aggregate manifest rows by region, preserving manifest row order."""
++    plan = {}
++    for row in rows:
++        region = row["region"]
++        summary = plan.setdefault(
++            region,
++            {"artifact_count": 0, "total_bytes": 0, "artifact_ids": []},
++        )
++        summary["artifact_count"] += 1
++        summary["total_bytes"] += row["size_bytes"]
++        summary["artifact_ids"].append(row["artifact_id"])
++    return plan
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -1,12 +1,24 @@
+ import json
+ from pathlib import Path
++
++from .reports import publisher_totals, rollout_plan
++
++
++def _write_json(path, payload):
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(payload, stream, ensure_ascii=False, indent=2)
++        stream.write("\n")
+ 
+ 
+ def write_manifest(output_dir, manifest):
+     output_dir = Path(output_dir)
++    rows = manifest["artifacts"]
++    publishers = publisher_totals(rows)
++    rollout = rollout_plan(rows)
++
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    path = output_dir / "release_manifest.json"
+-    with path.open("w", encoding="utf-8") as stream:
+-        json.dump(manifest, stream, ensure_ascii=False, indent=2)
+-        stream.write("\n")
+-    return path
++    manifest_path = output_dir / "release_manifest.json"
++    _write_json(manifest_path, manifest)
++    _write_json(output_dir / "publisher_totals.json", publishers)
++    _write_json(output_dir / "rollout_plan.json", rollout)
++    return manifest_path

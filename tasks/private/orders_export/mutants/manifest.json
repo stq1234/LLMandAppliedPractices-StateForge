@@ -1,0 +1,22 @@
+[
+  {
+    "name": "legacy_paid_filter",
+    "overlay": "mutants/legacy_paid_filter",
+    "expected_failed": ["orders.include_all_statuses", "orders.customer_totals_by_customer"]
+  },
+  {
+    "name": "legacy_sort_direction",
+    "overlay": "mutants/legacy_sort_direction",
+    "expected_failed": ["orders.oldest_first_stable_ties"]
+  },
+  {
+    "name": "legacy_customer_discount_slot",
+    "overlay": "mutants/legacy_customer_discount",
+    "expected_failed": ["orders.discount_uses_order_slot"]
+  },
+  {
+    "name": "legacy_csv_writer",
+    "overlay": "mutants/legacy_csv_writer",
+    "expected_failed": ["orders.jsonl_replaces_csv"]
+  }
+]

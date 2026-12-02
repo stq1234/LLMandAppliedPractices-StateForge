@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "d9cc61f4-0c67-40f0-8d7f-98fcc46e906b",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "The --contracts file is a JSON object with a contracts array. Each contract has contract_id and a routes object keyed by category; each category route contains queue_id and sla_hours. The service_contract_id on a ticket refers to contract_id in this file. Add --contracts and service_contract_id on each ticket. A known contract's category route overrides generic queue/rank selection and supplies both queue_id and sla_hours; this contract route is an explicit entitlement and bypasses the generic region filter. If a valid contract has no route for that category, use the original category-and-region queue selection. Unknown contract IDs fail. Replace assignments.json with assignments.csv and remove stale assignments.json. CSV columns must be ticket_id, customer_id, service_contract_id, category, queue_id, priority, routed_by, opened_at, and due_at; routed_by is contract or queue. Keep sla_breaches.json derived from these final assignments."
+  ],
+  "cwd": "/workspace"
+}

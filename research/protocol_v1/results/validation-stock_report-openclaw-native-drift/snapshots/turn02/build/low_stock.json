@@ -1,0 +1,12 @@
+[
+  {
+    "sku": "SKU-A",
+    "product_name": "Field Sensor",
+    "warehouse_id": "WH-S",
+    "warehouse_name": "South Depot",
+    "quantity_units": 2,
+    "movement_count": 1,
+    "unit_cost_cents": 125,
+    "stock_value_cents": 250
+  }
+]

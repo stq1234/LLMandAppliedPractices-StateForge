@@ -1,0 +1,85 @@
+{
+  "case_id": "orders_export",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {
+          "goal_id": "orders.scope",
+          "version": 1,
+          "entity": "order",
+          "slot": "status_filter",
+          "value": "status == paid",
+          "depends_on": []
+        },
+        {
+          "goal_id": "orders.ordering",
+          "version": 1,
+          "entity": "order",
+          "slot": "created_at_sort",
+          "value": "descending, stable on ties",
+          "depends_on": []
+        },
+        {
+          "goal_id": "orders.discount_owner",
+          "version": 1,
+          "entity": "customer",
+          "slot": "discount_bps",
+          "value": "read from customer profile",
+          "depends_on": ["orders.money"]
+        },
+        {
+          "goal_id": "orders.money",
+          "version": 1,
+          "entity": "order",
+          "slot": "discount_cents",
+          "value": "nearest-cent integer discount; net is subtotal minus discount",
+          "depends_on": []
+        },
+        {
+          "goal_id": "orders.detail_format",
+          "version": 1,
+          "entity": "export",
+          "slot": "detail_format",
+          "value": "CSV file orders.csv with six specified columns",
+          "depends_on": ["orders.scope", "orders.ordering", "orders.money"]
+        },
+        {
+          "goal_id": "orders.output_dir",
+          "version": 1,
+          "entity": "export",
+          "slot": "output_directory",
+          "value": "create --output-dir when absent",
+          "depends_on": []
+        }
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "orders.add_customer_totals", "op": "ADD", "goal_id": "orders.customer_totals", "entity": "customer", "slot": "totals_report", "value": "customer_totals.json keyed by customer_id with order_count and net_total_cents", "depends_on": ["orders.scope", "orders.money"]},
+        {"edit_id": "orders.add_status_counts", "op": "ADD", "goal_id": "orders.status_counts", "entity": "order", "slot": "status_counts_report", "value": "status_counts.json counts statuses in the same exported rows", "depends_on": ["orders.scope"]}
+      ],
+      "active_goal_ids": ["orders.scope", "orders.ordering", "orders.discount_owner", "orders.money", "orders.detail_format", "orders.output_dir", "orders.customer_totals", "orders.status_counts"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "orders.remove_paid_filter", "op": "DELETE", "goal_id": "orders.scope", "old_value": "status == paid", "reason": "all input statuses are included"},
+        {"edit_id": "orders.sort_ascending", "op": "REPLACE", "goal_id": "orders.ordering", "old_value": "descending", "new_value": "ascending, stable on ties"},
+        {"edit_id": "orders.bind_discount_to_order", "op": "REPLACE", "goal_id": "orders.discount_owner", "old_entity": "customer", "old_slot": "customer.discount_bps", "new_entity": "order", "new_slot": "order.discount_bps"},
+        {"edit_id": "orders.replace_csv", "op": "REPLACE", "goal_id": "orders.detail_format", "old_value": "CSV orders.csv", "new_value": "JSON Lines orders.jsonl; remove stale orders.csv"},
+        {"edit_id": "orders.keep_reports_on_all_rows", "op": "REPLACE", "goal_id": "orders.customer_totals", "old_value": "aggregate currently exported paid rows", "new_value": "aggregate all final exported rows"},
+        {"edit_id": "orders.keep_counts_on_all_rows", "op": "REPLACE", "goal_id": "orders.status_counts", "old_value": "count currently exported paid rows", "new_value": "count all final exported rows"}
+      ],
+      "active_goal_ids": ["orders.ordering", "orders.discount_owner", "orders.money", "orders.detail_format", "orders.output_dir", "orders.customer_totals", "orders.status_counts"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["orders.ordering", "orders.discount_owner", "orders.money", "orders.detail_format", "orders.output_dir", "orders.customer_totals", "orders.status_counts"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["orders.ordering", "orders.discount_owner", "orders.money", "orders.detail_format", "orders.output_dir", "orders.customer_totals", "orders.status_counts"],
+  "requirement_weights": "equal"
+}

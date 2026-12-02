@@ -1,0 +1,514 @@
+{
+  "schema_version": "1.0",
+  "prepared_on": "2026-12-02",
+  "purpose": "StateForge final report related-work and background evidence packet",
+  "project_method_basis": {
+    "kind": "user-provided work-package summary",
+    "summary": "StateForge tracks explicit user-requested entities, slots, and versions; propagates version/dependency invalidation to derived plans; distinguishes historical records from current environment observations; and uses a gateway to inject a temporary state view into native requests without changing model weights or replacing the native tool loop.",
+    "status_note": "This summary is supplied project context, not a claim verified by these external papers. No StateForge experimental results were supplied in this work package."
+  },
+  "records": [
+    {
+      "cite_key": "laban2026multiturn",
+      "citation": "Philippe Laban, Hiroaki Hayashi, Yingbo Zhou, and Jennifer Neville. 2026. LLMs Get Lost In Multi-Turn Conversation. ICLR 2026.",
+      "title": "LLMs Get Lost In Multi-Turn Conversation",
+      "authors": [
+        "Philippe Laban",
+        "Hiroaki Hayashi",
+        "Yingbo Zhou",
+        "Jennifer Neville"
+      ],
+      "year": 2026,
+      "publication_status": "ICLR 2026 conference paper; arXiv preprint first submitted 2025-05-09",
+      "arxiv": "2505.06120v1",
+      "primary_source_url": "https://arxiv.org/html/2505.06120v1",
+      "publication_metadata_url": "https://www.microsoft.com/en-us/research/publication/llms-get-lost-in-multi-turn-conversation/",
+      "paper_type": "empirical multi-turn evaluation and diagnostic study",
+      "inspected_scope": [
+        "§3 sharding and conversation simulation",
+        "§4 task/metric selection",
+        "§6–7 results and implications",
+        "official Microsoft Research publication record"
+      ],
+      "source_supported_points": [
+        "The study compares fully specified single-turn tasks with simulated multi-turn settings, including Sharded, Concat, Recap, and Snowball conditions.",
+        "Across its six generation tasks, the paper reports lower performance in multi-turn than single-turn conversations and analyzes reliability failures such as premature answer attempts and reliance on early assumptions."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "motivation and evaluation-context evidence",
+        "inference": "Supports evaluating whether an agent preserves and revises requirements across turns rather than assuming that a complete task specification is present from turn one.",
+        "boundary": "The paper studies simulated underspecified conversations and answer-generation tasks; it does not test StateForge, versioned plans, or gateway injection into native tool requests."
+      },
+      "use_in_report": "Motivate multi-turn requirement tracking; state the paper's task setting when citing its measured degradation."
+    },
+    {
+      "cite_key": "ma2026longhorizonharness",
+      "citation": "Ziyu Ma, Hailang Huang, Shun Zou, Yong Wang, Shidong Yang, Yiming Hu, Fei Wei, and Xiangxiang Chu. 2026. LongHorizon-Harness: Advancing Long-Horizon Agents for Real-World Tasks. arXiv:2608.01964v2.",
+      "title": "LongHorizon-Harness: Advancing Long-Horizon Agents for Real-World Tasks",
+      "authors": [
+        "Ziyu Ma",
+        "Hailang Huang",
+        "Shun Zou",
+        "Yong Wang",
+        "Shidong Yang",
+        "Yiming Hu",
+        "Fei Wei",
+        "Xiangxiang Chu"
+      ],
+      "year": 2026,
+      "publication_status": "arXiv preprint, v2 revised 2026-11-27; no venue stated on the arXiv record as checked 2026-12-02",
+      "arxiv": "2608.01964v2",
+      "primary_source_url": "https://arxiv.org/html/2608.01964v2",
+      "metadata_url": "https://arxiv.org/abs/2608.01964",
+      "paper_type": "system/method with multi-domain evaluations",
+      "inspected_scope": [
+        "§1–2, especially Manage-Execute-Audit roles and fresh-context execution",
+        "§3 evaluation and analysis",
+        "arXiv v2 metadata"
+      ],
+      "source_supported_points": [
+        "The framework keeps task state outside execution and updates it with facts independently verified from the environment.",
+        "Its Manage-Execute-Audit loop separates a manager, a fresh-context executor, and a read-only auditor; audit reports carry information between rounds, while an adapter connects interchangeable backends without changing their native agent loops."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "closest architectural comparator",
+        "inference": "Both approaches place explicit state support around an existing agent execution path. The distinction described in the StateForge project brief is user-requested entity/slot/version state and dependency-aware invalidation, delivered as temporary request context through a gateway.",
+        "boundary": "LongHorizon-Harness uses role-separated management and independent environment auditing, with fresh-context executors; it should not be described as equivalent to StateForge or treated as a matched performance baseline without aligned tasks, models, and runtime conditions."
+      },
+      "use_in_report": "Discuss verified external state and harness-level support; identify the distinct role decomposition."
+    },
+    {
+      "cite_key": "yu2026statetape",
+      "citation": "Ziyang Yu, Liang Zhao, Bowen Zhu, and Hasibul Haque. 2026. StateTape: Action-Conditioned Evidence Lifecycle Modeling for Long-Horizon Coding Agents. arXiv:2609.36319v1.",
+      "title": "StateTape: Action-Conditioned Evidence Lifecycle Modeling for Long-Horizon Coding Agents",
+      "authors": [
+        "Ziyang Yu",
+        "Liang Zhao",
+        "Bowen Zhu",
+        "Hasibul Haque"
+      ],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-09-28",
+      "arxiv": "2609.36319v1",
+      "primary_source_url": "https://arxiv.org/html/2609.36319v1",
+      "metadata_url": "https://arxiv.org/abs/2609.36319",
+      "paper_type": "method and benchmark",
+      "inspected_scope": [
+        "§3 formulation and StateTape method",
+        "§4 experiments",
+        "Appendix B method details",
+        "arXiv v1 metadata"
+      ],
+      "source_supported_points": [
+        "StateTape models a repository as a symbol-level code graph, uses writes to identify potentially falsified records, and retrieves evidence along code dependencies for upcoming edits.",
+        "The paper introduces TraceBench to label held context versus context needed at decision points in long, write-dense coding trajectories."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "highly relevant mechanism comparator",
+        "inference": "Both make changing state and downstream relevance explicit. The project brief describes StateForge at the user/domain level (entity slots, versions, derived-plan dependencies), whereas StateTape models code symbols, write effects, and context staleness in repository-editing agents.",
+        "boundary": "StateTape is a coding-agent context selection/refresh method; it is not evidence that StateForge's domain-level version propagation or user-intent representation works."
+      },
+      "use_in_report": "Position version invalidation against write-conditioned staleness in code graphs; avoid a broad claim that StateForge is the first state-aware agent method."
+    },
+    {
+      "cite_key": "raghavendra2026sweinteract",
+      "citation": "Mohit Raghavendra, Anisha Gunjal, Aakash Sabharwal, and Yunzhong He. 2026. SWE-INTERACT: Reimagining SWE Benchmarks as User-Driven Long-Horizon Coding Sessions. arXiv:2606.30573v1.",
+      "title": "SWE-INTERACT: Reimagining SWE Benchmarks as User-Driven Long-Horizon Coding Sessions",
+      "authors": [
+        "Mohit Raghavendra",
+        "Anisha Gunjal",
+        "Aakash Sabharwal",
+        "Yunzhong He"
+      ],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-06-29",
+      "arxiv": "2606.30573v1",
+      "primary_source_url": "https://arxiv.org/html/2606.30573v1",
+      "metadata_url": "https://arxiv.org/abs/2606.30573",
+      "paper_type": "benchmark/testbed",
+      "inspected_scope": [
+        "§2 task design, user simulator, and task execution",
+        "§3–4 results and failure analysis",
+        "arXiv v1 metadata"
+      ],
+      "source_supported_points": [
+        "SWE-Interact adapts repository tasks into multi-turn workflows in which a persona-conditioned simulator begins with an incomplete request, inspects the workspace, and reveals requirements through feedback and revisions.",
+        "Its testbed contains 75 tasks adapted from three SWE benchmarks; its reported comparisons show that performance on single-turn tasks does not reliably transfer to interactive user-driven sessions."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "evaluation-design comparator",
+        "inference": "Supports treating evolving user requirements and workspace inspection as separate evaluation dimensions from one-shot issue resolution.",
+        "boundary": "It is a coding benchmark and does not implement persistent versioned state or provide results for StateForge's six-task evaluation."
+      },
+      "use_in_report": "Explain why multi-turn task protocols can test capabilities omitted by fully specified issue-resolution benchmarks."
+    },
+    {
+      "cite_key": "yao2023react",
+      "citation": "Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. 2023. ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023.",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "authors": [
+        "Shunyu Yao",
+        "Jeffrey Zhao",
+        "Dian Yu",
+        "Nan Du",
+        "Izhak Shafran",
+        "Karthik Narasimhan",
+        "Yuan Cao"
+      ],
+      "year": 2023,
+      "publication_status": "ICLR 2023 conference paper",
+      "arxiv": "2210.03629v3",
+      "primary_source_url": "https://arxiv.org/html/2210.03629v3",
+      "publication_metadata_url": "https://openreview.net/pdf?id=WE_vluYUL-X",
+      "paper_type": "method",
+      "inspected_scope": [
+        "§2 ReAct prompting and reasoning/action trajectories",
+        "official ICLR/OpenReview paper record"
+      ],
+      "source_supported_points": [
+        "ReAct interleaves natural-language reasoning traces with task-specific actions; actions query or affect an external environment, and observations inform subsequent reasoning and action."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "agent-loop background",
+        "inference": "Use as the interaction-loop foundation when describing the underlying agent whose native tool cycle StateForge is intended to leave intact.",
+        "boundary": "ReAct does not define persistent user-approved entity slots, versioned plans, or StateForge's gateway."
+      },
+      "use_in_report": "Describe the base reasoning/action/observation loop, not as a StateForge baseline."
+    },
+    {
+      "cite_key": "packer2023memgpt",
+      "citation": "Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, and Joseph E. Gonzalez. 2023. MemGPT: Towards LLMs as Operating Systems. arXiv:2310.08560v2.",
+      "title": "MemGPT: Towards LLMs as Operating Systems",
+      "authors": [
+        "Charles Packer",
+        "Sarah Wooders",
+        "Kevin Lin",
+        "Vivian Fang",
+        "Shishir G. Patil",
+        "Ion Stoica",
+        "Joseph E. Gonzalez"
+      ],
+      "year": 2023,
+      "publication_status": "arXiv preprint, version 2 dated 2024-02-12",
+      "arxiv": "2310.08560v2",
+      "primary_source_url": "https://arxiv.org/html/2310.08560v2",
+      "metadata_url": "https://arxiv.org/abs/2310.08560",
+      "paper_type": "system/method",
+      "inspected_scope": [
+        "§2 virtual context, memory tiers, queue manager, and control flow"
+      ],
+      "source_supported_points": [
+        "MemGPT treats a limited-context model as a system with a main context and external memory tiers, using function calls/interrupts to manage movement between them.",
+        "The paper evaluates virtual context management for long conversations and document analysis."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "context and memory background",
+        "inference": "Useful for distinguishing context-window management from StateForge's stated task-state and requirement-version management.",
+        "boundary": "MemGPT's core mechanism pages information across memory tiers; it is not a source for StateForge's user-intent schema or dependency invalidation."
+      },
+      "use_in_report": "Separate long-context memory management from explicit task-state tracking."
+    },
+    {
+      "cite_key": "yang2024sweagent",
+      "citation": "John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering. NeurIPS 2024.",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "authors": [
+        "John Yang",
+        "Carlos E. Jimenez",
+        "Alexander Wettig",
+        "Kilian Lieret",
+        "Shunyu Yao",
+        "Karthik Narasimhan",
+        "Ofir Press"
+      ],
+      "year": 2024,
+      "publication_status": "NeurIPS 2024 main conference paper",
+      "arxiv": "2405.15793v3",
+      "primary_source_url": "https://arxiv.org/html/2405.15793v3",
+      "publication_metadata_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html",
+      "paper_type": "system/tool",
+      "inspected_scope": [
+        "§3 SWE-agent's agent-computer interface",
+        "Appendix A interface and history processing",
+        "official NeurIPS record"
+      ],
+      "source_supported_points": [
+        "SWE-agent studies how an agent-computer interface shapes repository navigation, file editing, and execution feedback for software engineering tasks.",
+        "Its interface includes agent-oriented commands and formats the resulting computer feedback; the paper also documents history processing for older observations."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "tool-interface background",
+        "inference": "Relevant when explaining integration boundaries: StateForge is described as a request-time state gateway around existing native tools, whereas SWE-agent's contribution is the design of the agent-computer interface itself.",
+        "boundary": "Different system layer and benchmark setting; do not compare reported scores as direct evidence for StateForge."
+      },
+      "use_in_report": "Explain that tools and feedback formatting are part of the agent system, while keeping interface redesign distinct from state injection."
+    },
+    {
+      "cite_key": "liu2024lostmiddle",
+      "citation": "Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang. 2024. Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics, 12:157–173.",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": [
+        "Nelson F. Liu",
+        "Kevin Lin",
+        "John Hewitt",
+        "Ashwin Paranjape",
+        "Michele Bevilacqua",
+        "Fabio Petroni",
+        "Percy Liang"
+      ],
+      "year": 2024,
+      "publication_status": "TACL volume 12, pages 157–173; DOI 10.1162/tacl_a_00638",
+      "primary_source_url": "https://aclanthology.org/2024.tacl-1.9/",
+      "full_text_url": "https://aclanthology.org/2024.tacl-1.9.pdf",
+      "paper_type": "empirical analysis",
+      "inspected_scope": [
+        "pp. 1–5, especially controlled position changes in long contexts",
+        "ACL Anthology bibliographic record"
+      ],
+      "source_supported_points": [
+        "On multi-document question answering and key-value retrieval, performance varies with the position of relevant evidence in long contexts and is often lower when evidence is in the middle."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "context-use background",
+        "inference": "Provides a reason not to equate a larger context window with reliable use of all retained history; supports studying concise and well-placed runtime state.",
+        "boundary": "The paper's controlled long-context tasks are not multi-turn agent sessions and do not test external state maintenance."
+      },
+      "use_in_report": "Use to motivate context selection and placement, while keeping its task scope explicit."
+    },
+    {
+      "cite_key": "shinn2023reflexion",
+      "citation": "Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. 2023. Reflexion: Language Agents with Verbal Reinforcement Learning. NeurIPS 2023.",
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "authors": [
+        "Noah Shinn",
+        "Federico Cassano",
+        "Ashwin Gopinath",
+        "Karthik Narasimhan",
+        "Shunyu Yao"
+      ],
+      "year": 2023,
+      "publication_status": "NeurIPS 2023 main conference paper",
+      "arxiv": "2303.11366v4",
+      "primary_source_url": "https://arxiv.org/html/2303.11366v4",
+      "publication_metadata_url": "https://proceedings.neurips.cc/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html",
+      "paper_type": "method",
+      "inspected_scope": [
+        "§3 actor/evaluator/self-reflection/memory process",
+        "official NeurIPS record"
+      ],
+      "source_supported_points": [
+        "Reflexion converts environment feedback into verbal reflections and stores them in episodic memory for subsequent trials without changing model weights."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "memory-method contrast",
+        "inference": "Useful to distinguish learning from trial feedback across episodes from preserving authoritative user requirements and invalidating dependent plans within a task.",
+        "boundary": "The NeurIPS bibliographic record lists five authors; arXiv v4 also lists Edward Berman. Cite the published conference record's author list."
+      },
+      "use_in_report": "Briefly contrast reflective episodic memory with explicit, versioned task state."
+    },
+    {
+      "cite_key": "xu2025amem",
+      "citation": "Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, and Yongfeng Zhang. 2025. A-Mem: Agentic Memory for LLM Agents. Advances in Neural Information Processing Systems 38 (NeurIPS 2025), Main Conference.",
+      "title": "A-Mem: Agentic Memory for LLM Agents",
+      "authors": [
+        "Wujiang Xu",
+        "Zujie Liang",
+        "Kai Mei",
+        "Hang Gao",
+        "Juntao Tan",
+        "Yongfeng Zhang"
+      ],
+      "year": 2025,
+      "publication_status": "NeurIPS 2025 main conference paper",
+      "arxiv": "2502.12110v1",
+      "primary_source_url": "https://arxiv.org/html/2502.12110v1",
+      "publication_metadata_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/19909c36f51abc4856b4560aff3d36d6-Abstract-Conference.html",
+      "paper_type": "method",
+      "inspected_scope": [
+        "§3.1–3.4 structured note construction, link generation, memory evolution, and retrieval",
+        "official NeurIPS record"
+      ],
+      "source_supported_points": [
+        "A-Mem builds structured memory notes, connects notes using semantic similarity and generated links, evolves nearby memory attributes when new memories arrive, and retrieves related memory.",
+        "The paper presents this as dynamically organized agent memory rather than a fixed storage/retrieval workflow."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "memory-method comparator",
+        "inference": "There is conceptual overlap in maintaining evolving information outside model weights. The project brief instead defines explicit user-facing slots and versions with dependency-based invalidation rather than semantic note-network evolution.",
+        "boundary": "A-Mem's results concern its evaluated memory tasks/models; they do not establish StateForge performance or correctness."
+      },
+      "use_in_report": "Position StateForge against adaptive semantic memory, stating the different state representation and invalidation rule."
+    },
+    {
+      "cite_key": "jimenez2024swebench",
+      "citation": "Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan. 2024. SWE-bench: Can Language Models Resolve Real-World GitHub Issues? ICLR 2024.",
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "authors": [
+        "Carlos E. Jimenez",
+        "John Yang",
+        "Alexander Wettig",
+        "Shunyu Yao",
+        "Kexin Pei",
+        "Ofir Press",
+        "Karthik Narasimhan"
+      ],
+      "year": 2024,
+      "publication_status": "ICLR 2024 conference paper",
+      "arxiv": "2310.06770v3",
+      "primary_source_url": "https://arxiv.org/html/2310.06770v3",
+      "publication_metadata_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html",
+      "paper_type": "benchmark with baseline method",
+      "inspected_scope": [
+        "§2 benchmark construction and task formulation",
+        "Appendix A.4 evaluation procedure",
+        "official ICLR record"
+      ],
+      "source_supported_points": [
+        "SWE-bench consists of GitHub issue/patch tasks over Python repositories; the task gives the model an issue description and codebase, and evaluates a generated patch against the issue's tests.",
+        "The benchmark targets repository-level changes that may involve several functions, classes, and files."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "benchmark background",
+        "inference": "Useful for describing the established single-task, issue-resolution setting from which interactive benchmarks such as SWE-Interact depart.",
+        "boundary": "SWE-bench does not represent user requirements being revealed and revised during an ongoing session; it is not the same task protocol as StateForge's supplied evaluation."
+      },
+      "use_in_report": "Define repository issue-resolution as a related but narrower evaluation setting."
+    },
+    {
+      "cite_key": "wang2026ledger",
+      "citation": "Zehao Wang, Yisen Xu, Chenglin Li, Chao Peng, Bram Adams, Ahmed E. Hassan, and Tse-Hsun (Peter) Chen. 2026. Turning Interaction History into Execution State: A Runtime Layer for Long-Horizon Coding Agents. arXiv:2608.00808v1.",
+      "title": "Turning Interaction History into Execution State: A Runtime Layer for Long-Horizon Coding Agents",
+      "authors": [
+        "Zehao Wang",
+        "Yisen Xu",
+        "Chenglin Li",
+        "Chao Peng",
+        "Bram Adams",
+        "Ahmed E. Hassan",
+        "Tse-Hsun (Peter) Chen"
+      ],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-08-01",
+      "arxiv": "2608.00808v1",
+      "primary_source_url": "https://arxiv.org/html/2608.00808v1",
+      "metadata_url": "https://arxiv.org/abs/2608.00808",
+      "paper_type": "system/method",
+      "inspected_scope": [
+        "§3 online execution-state management, ledger, inform path, and govern path",
+        "§4 evaluation and ablation headings",
+        "arXiv v1 metadata"
+      ],
+      "source_supported_points": [
+        "Ledger deterministically tracks observed file regions, repository modifications, and attempted commands from runtime interactions.",
+        "It renders a compact state view before action generation and mediates proposed commands before they execute, including suppressing redundant operations and returning prior results."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "very close runtime comparator",
+        "inference": "The runtime boundary overlap is direct: both the Ledger paper and the StateForge project brief describe adding state to requests around an otherwise unchanged agent loop. StateForge's supplied distinction is that its canonical state is user-requested entities/slots/versions and downstream plan dependencies, rather than mechanically derived repository reads/edits/commands.",
+        "boundary": "Ledger is repository- and command-state specific and includes action governance. Do not describe StateForge as the first runtime state layer or imply that it performs Ledger's command mediation unless the implementation does so."
+      },
+      "use_in_report": "Discuss directly in related work; narrow any contribution statement to StateForge's actual state schema, version semantics, and integration."
+    },
+    {
+      "cite_key": "zou2026stateharness",
+      "citation": "Chuan Zou, Yujun Zhou, Xiaonan Luo, and Xiangliang Zhang. 2026. StateHarness: Maintaining Evolving Project State for Long-Horizon Coding Agents. arXiv:2610.17616v1.",
+      "title": "StateHarness: Maintaining Evolving Project State for Long-Horizon Coding Agents",
+      "authors": [
+        "Chuan Zou",
+        "Yujun Zhou",
+        "Xiaonan Luo",
+        "Xiangliang Zhang"
+      ],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-10-13",
+      "arxiv": "2610.17616v1",
+      "primary_source_url": "https://arxiv.org/html/2610.17616v1",
+      "metadata_url": "https://arxiv.org/abs/2610.17616",
+      "paper_type": "system/method with repository-level evaluations",
+      "inspected_scope": [
+        "§3.1–3.4 persistent project state, brief, impact retrieval, and diagnostic recovery",
+        "§4.2 outcomes/consistency and comparison with LongHorizon-Harness",
+        "arXiv v1 metadata"
+      ],
+      "source_supported_points": [
+        "StateHarness stores project understanding in task state, an event log, relation notes, and procedure guidance; it refreshes a compact working brief for later decisions.",
+        "It uses repository search to surface potentially affected artifacts and a diagnostic session to revisit older evidence when execution signals suggest that information was overlooked.",
+        "Its reported outcomes are not uniform: the paper reports more resolved issues alongside an increase in pass-to-pass regressions in one evaluation."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "very close evolving-state comparator",
+        "inference": "StateHarness overlaps with StateForge in persistent state outside the conversation and in carrying project/task understanding into later decisions. The StateForge project brief specifies a narrower explicit user-intent schema with slot versions and invalidation of dependent plan versions.",
+        "boundary": "StateHarness is repository-centric and its state is maintained through agent/runtime procedures; this paper is a 2026 preprint. Its own regressions demonstrate why completion and consistency must be reported separately, but those figures are not StateForge results."
+      },
+      "use_in_report": "Address explicitly before making a novelty or contribution claim about evolving state for long-horizon agents."
+    },
+    {
+      "cite_key": "vaswani2017attention",
+      "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. Attention Is All You Need. Advances in Neural Information Processing Systems 30.",
+      "title": "Attention Is All You Need",
+      "authors": ["Ashish Vaswani", "Noam Shazeer", "Niki Parmar", "Jakob Uszkoreit", "Llion Jones", "Aidan N. Gomez", "Łukasz Kaiser", "Illia Polosukhin"],
+      "year": 2017,
+      "publication_status": "NeurIPS 2017 conference paper",
+      "primary_source_url": "https://arxiv.org/html/1706.03762v7",
+      "publication_metadata_url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html",
+      "paper_type": "method/architecture",
+      "inspected_scope": ["§1–3.5 on autoregressive decoder behavior, attention, position-wise feed-forward layers, embeddings/softmax, and positional encoding", "official NeurIPS 2017 record"],
+      "source_supported_points": [
+        "The Transformer decoder uses causal masking so a position is predicted from earlier outputs; output probabilities are formed from decoder representations.",
+        "The paper defines scaled dot-product and multi-head attention, position-wise feed-forward networks, residual/normalization layer structure, and adds positional encodings because attention alone does not encode sequence order."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "theoretical background",
+        "inference": "Supports a concise explanation of token-conditioned generation and the role of order, attention, and feed-forward transformations when discussing the model input seen by a StateForge-wrapped agent.",
+        "boundary": "The original paper studies sequence transduction and machine translation, not modern conversational-agent runtime state. It does not establish StateForge's integration or behavior."
+      },
+      "use_in_report": "Explain only the Transformer/context computations needed to distinguish inference-time request conditioning from parameter updates."
+    },
+    {
+      "cite_key": "liao2026stateguard",
+      "citation": "Wenle Liao, Zhao Wang, Jingchao Zhang, Jiajie Jin, Yimeng Xu, and Zhicheng Dou. 2026. StateGuard: Analytical-State Management with Validity-Aware Intervention for Long-Horizon Data Agents. arXiv:2609.34134v1.",
+      "title": "StateGuard: Analytical-State Management with Validity-Aware Intervention for Long-Horizon Data Agents",
+      "authors": ["Wenle Liao", "Zhao Wang", "Jingchao Zhang", "Jiajie Jin", "Yimeng Xu", "Zhicheng Dou"],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-09-28",
+      "arxiv": "2609.34134v1",
+      "primary_source_url": "https://arxiv.org/html/2609.34134v1",
+      "metadata_url": "https://arxiv.org/abs/2609.34134",
+      "paper_type": "system/method with training and benchmark evaluation",
+      "inspected_scope": ["§1–3.5, especially analytical-state externalization, evidence-grounded validity checks, dependency tracing, repair, and training", "arXiv v1 metadata"],
+      "source_supported_points": [
+        "StateGuard externalizes long-horizon data-analysis progress as a graph of constraints, versioned variables, intermediate conclusions, and cross-state relations.",
+        "It checks state validity against execution evidence, traces state/variable dependencies, and performs hierarchical repair; the paper describes manager-oriented counterfactual supervision and validity-guided policy optimization."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "very close comparator for versioned derived state",
+        "inference": "The StateGuard paper materially overlaps with StateForge's project-described version/dependency semantics: it validates analytical artifacts and traces downstream dependencies. A defensible distinction is the state object and operating regime—analytical constraints/variables/conclusions with evidence-grounded runtime repair and a trained manager versus explicit user-intent entities/slots and derived plans maintained by a no-weight-change gateway.",
+        "boundary": "StateGuard targets long-horizon data-analysis agents and includes a training pipeline. Do not claim StateForge is the first system with versioned analytical state, dependency validity, or downstream invalidation. StateForge's distinctiveness must be stated narrowly and verified against the implemented design."
+      },
+      "use_in_report": "Discuss explicitly beside Ledger and StateHarness; it is the closest evidence for validity-managed versioned artifacts."
+    },
+    {
+      "cite_key": "luo2026pos",
+      "citation": "Yu Luo, Jiamin Jiang, Yimin Zuo, Xidao Wen, Rongchen Gao, Yongqian Sun, Shenglin Zhang, Guiyang Liu, Cheng Zhang, Fang Situ, Qi Zhou, and Dan Pei. 2026. Beyond Memory: Harnessing Long-Horizon Agents with Explicit Belief States. arXiv:2610.01415v1.",
+      "title": "Beyond Memory: Harnessing Long-Horizon Agents with Explicit Belief States",
+      "authors": ["Yu Luo", "Jiamin Jiang", "Yimin Zuo", "Xidao Wen", "Rongchen Gao", "Yongqian Sun", "Shenglin Zhang", "Guiyang Liu", "Cheng Zhang", "Fang Situ", "Qi Zhou", "Dan Pei"],
+      "year": 2026,
+      "publication_status": "arXiv preprint v1, submitted 2026-10-01",
+      "arxiv": "2610.01415v1",
+      "primary_source_url": "https://arxiv.org/html/2610.01415v1",
+      "metadata_url": "https://arxiv.org/abs/2610.01415",
+      "paper_type": "method with four-benchmark evaluation",
+      "inspected_scope": ["§2 memory-as-context and belief-as-context taxonomy", "§3.1–3.3 belief modeling, belief-guided interaction, and trapping-aware recovery", "arXiv v1 metadata"],
+      "source_supported_points": [
+        "PoS maintains an explicit belief state combining estimated current world state and unresolved task requirements, checks consistency against interaction evidence, and diagnoses/recoveries from unproductive progress patterns.",
+        "The paper distinguishes transformed interaction-history context from a coherent, revisable estimate of the current world and what remains to be learned or accomplished."
+      ],
+      "relation_to_stateforge_inference": {
+        "relation": "close explicit task/world-state comparator",
+        "inference": "PoS overlaps with the StateForge project brief in representing current task/world state and unresolved requirements outside raw history. StateForge's described emphasis is canonical user-requested entity/slot/version state and invalidation of dependent plans; PoS additionally focuses on belief consistency, progress-health diagnosis, and recovery.",
+        "boundary": "PoS is an arXiv preprint and evaluates execution/diagnosis benchmarks. Its results are not evidence about StateForge and its probabilistic-belief framing should not be attributed to StateForge."
+      },
+      "use_in_report": "Compare as a state-representation and context-management method; distinguish requirement slots/version lineage from belief health and recovery."
+    }
+  ]
+}

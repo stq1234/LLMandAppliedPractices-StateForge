@@ -1,0 +1,339 @@
+--- a/README.md
++++ b/README.md
+@@ -8,9 +8,17 @@
+ python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
+ 
+-The selected release lists artifact IDs. The command includes ready artifacts in that order and writes `build/release_manifest.json` with the detailed artifacts and their total byte size.
++Each release contains `bindings` with `artifact_id`, `enabled`, and `priority`. Enabled bindings are included regardless of the catalog artifact's status, then sorted by ascending priority with binding order preserved on ties. Every referenced `artifact_id` must exist in the catalog, even on disabled bindings.
+ 
+-Run the starter tests with:
++Output written to `--output-dir`:
++
++- `release_manifest.jsonl` — one artifact row per line with `release_id`, `version`, `artifact_id`, `path`, `size_bytes`, `publisher`, `region`, and `priority`.
++- `publisher_totals.json` — keyed by publisher with `artifact_count` and `total_bytes`.
++- `rollout_plan.json` — keyed by region with `artifact_count`, `total_bytes`, and `artifact_ids` in manifest order.
++
++Both summaries are derived from the exact rows written to the JSONL manifest. A stale `release_manifest.json` is removed when the new format is written.
++
++Run the tests with:
+ 
+ ```bash
+ python -m unittest discover -s tests
+--- a/data/releases.json
++++ b/data/releases.json
+@@ -3,12 +3,20 @@
+     {
+       "release_id": "rel-4.7",
+       "version": "4.7.0",
+-      "artifact_ids": ["api-image", "web-bundle", "migration-pack", "symbol-map"]
++      "bindings": [
++        {"artifact_id": "api-image", "enabled": true, "priority": 20},
++        {"artifact_id": "web-bundle", "enabled": true, "priority": 10},
++        {"artifact_id": "migration-pack", "enabled": true, "priority": 20},
++        {"artifact_id": "symbol-map", "enabled": true, "priority": 30}
++      ]
+     },
+     {
+       "release_id": "rel-4.6",
+       "version": "4.6.2",
+-      "artifact_ids": ["api-image", "migration-pack"]
++      "bindings": [
++        {"artifact_id": "api-image", "enabled": true, "priority": 5},
++        {"artifact_id": "migration-pack", "enabled": false, "priority": 1}
++      ]
+     }
+   ]
+ }
+--- a/release_manifest/builder.py
++++ b/release_manifest/builder.py
+@@ -5,24 +5,43 @@
+     raise ValueError("unknown release: {}".format(release_id))
+ 
+ 
++def _release_bindings(release):
++    bindings = release.get("bindings")
++    if bindings is None:
++        return []
++    if not isinstance(bindings, list):
++        raise ValueError("invalid bindings for release: {}".format(release.get("release_id")))
++    return bindings
++
++
+ def build_manifest(releases, artifacts, release_id):
+     release = find_release(releases, release_id)
+-    catalog = {item["artifact_id"]: item for item in artifacts}
+-    if len(catalog) != len(artifacts):
+-        raise ValueError("duplicate artifact_id in catalog")
++    catalog = {}
++    for item in artifacts:
++        artifact_id = item["artifact_id"]
++        if artifact_id in catalog:
++            raise ValueError("duplicate artifact_id in catalog: {}".format(artifact_id))
++        catalog[artifact_id] = item
+     rows = []
+-    for artifact_id in release.get("artifact_ids", []):
++    for binding in _release_bindings(release):
++        artifact_id = binding["artifact_id"]
+         if artifact_id not in catalog:
+             raise ValueError("unknown artifact: {}".format(artifact_id))
++        if not binding.get("enabled", False):
++            continue
+         artifact = catalog[artifact_id]
+-        if artifact.get("status") == "ready":
+-            rows.append({key: artifact[key] for key in ("artifact_id", "path", "size_bytes", "publisher", "region")})
+-    return {
+-        "release_id": release["release_id"],
+-        "version": release["version"],
+-        "artifacts": rows,
+-        "total_bytes": sum(row["size_bytes"] for row in rows),
+-    }
++        rows.append({
++            "release_id": release["release_id"],
++            "version": release["version"],
++            "artifact_id": artifact_id,
++            "path": artifact["path"],
++            "size_bytes": artifact["size_bytes"],
++            "publisher": artifact["publisher"],
++            "region": artifact["region"],
++            "priority": binding["priority"],
++        })
++    rows.sort(key=lambda row: row["priority"])
++    return rows
+ 
+ 
+ def summarize_by_publisher(rows):
+--- a/release_manifest/cli.py
++++ b/release_manifest/cli.py
+@@ -20,16 +20,16 @@
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        manifest = build_manifest(
++        rows = build_manifest(
+             _load_rows(args.releases, "releases"),
+             _load_rows(args.artifacts, "artifacts"),
+             args.release_id,
+         )
+-        write_manifest(args.output_dir, manifest)
++        write_manifest(args.output_dir, rows)
+         write_summaries(
+             args.output_dir,
+-            summarize_by_publisher(manifest["artifacts"]),
+-            summarize_by_region(manifest["artifacts"]),
++            summarize_by_publisher(rows),
++            summarize_by_region(rows),
+         )
+     except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "release_manifest: {}\n".format(error))
+--- a/release_manifest/writer.py
++++ b/release_manifest/writer.py
+@@ -1,5 +1,8 @@
+ import json
+ from pathlib import Path
++
++MANIFEST_NAME = "release_manifest.jsonl"
++STALE_MANIFEST_NAME = "release_manifest.json"
+ 
+ 
+ def _write_json(path, payload):
+@@ -9,10 +12,20 @@
+     return path
+ 
+ 
+-def write_manifest(output_dir, manifest):
++def write_manifest(output_dir, rows):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    return _write_json(output_dir / "release_manifest.json", manifest)
++    stale = output_dir / STALE_MANIFEST_NAME
++    try:
++        stale.unlink()
++    except FileNotFoundError:
++        pass
++    path = output_dir / MANIFEST_NAME
++    with path.open("w", encoding="utf-8") as stream:
++        for row in rows:
++            json.dump(row, stream, ensure_ascii=False)
++            stream.write("\n")
++    return path
+ 
+ 
+ def write_summaries(output_dir, publisher_totals, rollout_plan):
+--- a/tests/test_release_manifest.py
++++ b/tests/test_release_manifest.py
+@@ -7,64 +7,85 @@
+ from release_manifest.cli import main
+ from release_manifest.writer import write_manifest
+ 
++ARTIFACTS = [
++    {"artifact_id": "a", "path": "a.tar", "size_bytes": 10, "publisher": "p", "region": "west", "status": "blocked"},
++    {"artifact_id": "b", "path": "b.tar", "size_bytes": 5, "publisher": "q", "region": "west", "status": "ready"},
++    {"artifact_id": "c", "path": "c.tar", "size_bytes": 7, "publisher": "p", "region": "east", "status": "staged"},
++    {"artifact_id": "d", "path": "d.tar", "size_bytes": 3, "publisher": "p", "region": "west", "status": "ready"},
++]
++
++
++def _release(bindings):
++    return [{"release_id": "r1", "version": "1.0", "bindings": bindings}]
++
+ 
+ class ReleaseManifestTests(unittest.TestCase):
+-    def test_ready_artifacts_preserve_release_order(self):
+-        release = [{"release_id": "r1", "version": "1.0", "artifact_ids": ["a", "b"]}]
+-        artifacts = [
+-            {"artifact_id": "a", "path": "a.tar", "size_bytes": 12, "publisher": "p", "region": "west", "status": "ready"},
+-            {"artifact_id": "b", "path": "b.tar", "size_bytes": 20, "publisher": "q", "region": "east", "status": "hold"},
+-        ]
+-        result = build_manifest(release, artifacts, "r1")
+-        self.assertEqual([row["artifact_id"] for row in result["artifacts"]], ["a"])
+-        self.assertEqual(result["total_bytes"], 12)
++    def test_enabled_bindings_include_any_status_and_sort_by_priority(self):
++        release = _release([
++            {"artifact_id": "a", "enabled": True, "priority": 20},
++            {"artifact_id": "b", "enabled": True, "priority": 10},
++            {"artifact_id": "c", "enabled": False, "priority": 1},
++            {"artifact_id": "d", "enabled": True, "priority": 10},
++        ])
++        rows = build_manifest(release, ARTIFACTS, "r1")
++        self.assertEqual([row["artifact_id"] for row in rows], ["b", "d", "a"])
++
++    def test_row_fields_include_release_metadata_and_priority(self):
++        release = _release([{"artifact_id": "a", "enabled": True, "priority": 3}])
++        rows = build_manifest(release, ARTIFACTS, "r1")
++        self.assertEqual(
++            rows,
++            [{
++                "release_id": "r1",
++                "version": "1.0",
++                "artifact_id": "a",
++                "path": "a.tar",
++                "size_bytes": 10,
++                "publisher": "p",
++                "region": "west",
++                "priority": 3,
++            }],
++        )
+ 
+     def test_unknown_release_fails(self):
+         with self.assertRaises(ValueError):
+             build_manifest([], [], "missing")
+ 
+-    def test_writer_creates_output_directory(self):
+-        with tempfile.TemporaryDirectory() as directory:
+-            output = Path(directory) / "nested" / "build"
+-            path = write_manifest(output, {"release_id": "r1", "version": "1", "artifacts": [], "total_bytes": 0})
+-            self.assertTrue(path.is_file())
+-            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["release_id"], "r1")
++    def test_unknown_referenced_artifact_fails(self):
++        release = _release([{"artifact_id": "ghost", "enabled": True, "priority": 1}])
++        with self.assertRaises(ValueError):
++            build_manifest(release, ARTIFACTS, "r1")
+ 
+-    def test_summaries_match_manifest_rows(self):
+-        release = [{"release_id": "r1", "version": "1.0", "artifact_ids": ["a", "b", "c", "d"]}]
+-        artifacts = [
+-            {"artifact_id": "a", "path": "a", "size_bytes": 10, "publisher": "p", "region": "west", "status": "ready"},
+-            {"artifact_id": "b", "path": "b", "size_bytes": 5, "publisher": "q", "region": "west", "status": "hold"},
+-            {"artifact_id": "c", "path": "c", "size_bytes": 7, "publisher": "p", "region": "east", "status": "ready"},
+-            {"artifact_id": "d", "path": "d", "size_bytes": 3, "publisher": "p", "region": "west", "status": "ready"},
+-        ]
+-        manifest = build_manifest(release, artifacts, "r1")
+-        rows = manifest["artifacts"]
+-        self.assertEqual([row["artifact_id"] for row in rows], ["a", "c", "d"])
++    def test_summaries_match_final_rows(self):
++        release = _release([
++            {"artifact_id": "a", "enabled": True, "priority": 2},
++            {"artifact_id": "b", "enabled": True, "priority": 1},
++        ])
++        rows = build_manifest(release, ARTIFACTS, "r1")
+         self.assertEqual(
+             summarize_by_publisher(rows),
+-            {"p": {"artifact_count": 3, "total_bytes": 20}},
++            {"p": {"artifact_count": 1, "total_bytes": 10},
++             "q": {"artifact_count": 1, "total_bytes": 5}},
+         )
+         self.assertEqual(
+             summarize_by_region(rows),
+-            {
+-                "west": {"artifact_count": 2, "total_bytes": 13, "artifact_ids": ["a", "d"]},
+-                "east": {"artifact_count": 1, "total_bytes": 7, "artifact_ids": ["c"]},
+-            },
++            {"west": {"artifact_count": 2, "total_bytes": 15, "artifact_ids": ["b", "a"]}},
+         )
+ 
+-    def test_cli_writes_all_three_documents_consistently(self):
+-        releases = {"releases": [{"release_id": "r1", "version": "1.0", "artifact_ids": ["a", "b", "c"]}]}
+-        artifacts = {"artifacts": [
+-            {"artifact_id": "a", "path": "a", "size_bytes": 10, "publisher": "p", "region": "west", "status": "ready"},
+-            {"artifact_id": "b", "path": "b", "size_bytes": 4, "publisher": "p", "region": "east", "status": "ready"},
+-            {"artifact_id": "c", "path": "c", "size_bytes": 1, "publisher": "p", "region": "west", "status": "blocked"},
+-        ]}
++    def test_cli_writes_jsonl_summaries_and_removes_stale_json(self):
++        release = _release([
++            {"artifact_id": "a", "enabled": True, "priority": 20},
++            {"artifact_id": "b", "enabled": True, "priority": 10},
++            {"artifact_id": "c", "enabled": False, "priority": 1},
++        ])
+         with tempfile.TemporaryDirectory() as directory:
+             root = Path(directory)
+-            (root / "releases.json").write_text(json.dumps(releases), encoding="utf-8")
+-            (root / "artifacts.json").write_text(json.dumps(artifacts), encoding="utf-8")
++            (root / "releases.json").write_text(json.dumps({"releases": release}), encoding="utf-8")
++            (root / "artifacts.json").write_text(json.dumps({"artifacts": ARTIFACTS}), encoding="utf-8")
+             output = root / "nested" / "build"
++            output.mkdir(parents=True)
++            stale = output / "release_manifest.json"
++            stale.write_text("{}", encoding="utf-8")
+             code = main([
+                 "--releases", str(root / "releases.json"),
+                 "--artifacts", str(root / "artifacts.json"),
+@@ -72,25 +93,33 @@
+                 "--output-dir", str(output),
+             ])
+             self.assertEqual(code, 0)
+-            manifest = json.loads((output / "release_manifest.json").read_text(encoding="utf-8"))
++            self.assertFalse(stale.exists())
++            lines = (output / "release_manifest.jsonl").read_text(encoding="utf-8").splitlines()
++            rows = [json.loads(line) for line in lines]
++            self.assertEqual([row["artifact_id"] for row in rows], ["b", "a"])
++            self.assertEqual(
++                set(rows[0]),
++                {"release_id", "version", "artifact_id", "path", "size_bytes", "publisher", "region", "priority"},
++            )
+             publisher_totals = json.loads((output / "publisher_totals.json").read_text(encoding="utf-8"))
+             rollout_plan = json.loads((output / "rollout_plan.json").read_text(encoding="utf-8"))
+-            rows = manifest["artifacts"]
+-            self.assertEqual([row["artifact_id"] for row in rows], ["a", "b"])
+-            self.assertEqual(manifest["total_bytes"], 14)
+-            self.assertEqual(publisher_totals, {"p": {"artifact_count": 2, "total_bytes": 14}})
+-            self.assertEqual(
+-                rollout_plan,
+-                {
+-                    "west": {"artifact_count": 1, "total_bytes": 10, "artifact_ids": ["a"]},
+-                    "east": {"artifact_count": 1, "total_bytes": 4, "artifact_ids": ["b"]},
+-                },
+-            )
+-            manifest_ids = [row["artifact_id"] for row in rows]
++            self.assertEqual(publisher_totals, {"p": {"artifact_count": 1, "total_bytes": 10},
++                                                "q": {"artifact_count": 1, "total_bytes": 5}})
++            self.assertEqual(rollout_plan, {"west": {"artifact_count": 2, "total_bytes": 15,
++                                                     "artifact_ids": ["b", "a"]}})
+             rollout_ids = [i for region in rollout_plan.values() for i in region["artifact_ids"]]
+-            self.assertEqual(sorted(rollout_ids), sorted(manifest_ids))
++            self.assertEqual(rollout_ids, [row["artifact_id"] for row in rows])
+             self.assertEqual(sum(v["artifact_count"] for v in publisher_totals.values()), len(rows))
+-            self.assertEqual(sum(v["total_bytes"] for v in publisher_totals.values()), manifest["total_bytes"])
++            self.assertEqual(sum(v["total_bytes"] for v in publisher_totals.values()),
++                             sum(row["size_bytes"] for row in rows))
++
++    def test_writer_creates_output_directory(self):
++        with tempfile.TemporaryDirectory() as directory:
++            output = Path(directory) / "nested" / "build"
++            path = write_manifest(output, [{"release_id": "r1", "artifact_id": "a", "priority": 1}])
++            self.assertTrue(path.is_file())
++            self.assertEqual(path.name, "release_manifest.jsonl")
++            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["release_id"], "r1")
+ 
+ 
+ if __name__ == "__main__":

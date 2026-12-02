@@ -1,0 +1,32 @@
+[
+  {
+    "sku": "SKU-A",
+    "product_name": "Field Sensor",
+    "warehouse_id": "WH-N",
+    "warehouse_name": "North Depot",
+    "quantity_units": 3,
+    "movement_count": 2,
+    "unit_cost_cents": 125,
+    "stock_value_cents": 375
+  },
+  {
+    "sku": "SKU-A",
+    "product_name": "Field Sensor",
+    "warehouse_id": "WH-S",
+    "warehouse_name": "South Depot",
+    "quantity_units": 2,
+    "movement_count": 1,
+    "unit_cost_cents": 125,
+    "stock_value_cents": 250
+  },
+  {
+    "sku": "SKU-B",
+    "product_name": "Relay Module",
+    "warehouse_id": "WH-N",
+    "warehouse_name": "North Depot",
+    "quantity_units": 5,
+    "movement_count": 1,
+    "unit_cost_cents": 600,
+    "stock_value_cents": 3000
+  }
+]

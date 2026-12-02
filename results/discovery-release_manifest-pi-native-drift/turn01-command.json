@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "3ed4ed70-a3f4-43de-ba52-32396084b96c",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library release manifest generator. Read releases from --releases and artifact metadata from --artifacts, both JSON files. Select the release matching --release-id; its artifact_ids list names catalog entries by artifact_id. Include only catalog artifacts whose status is ready, preserving artifact_ids order. Write output-dir/release_manifest.json with release_id, version, an artifacts array containing artifact_id, path, size_bytes, publisher, and region for each included artifact, and total_bytes equal to their size sum. Unknown release IDs or referenced artifact IDs must fail with a nonzero exit status. Create --output-dir if absent."
+  ],
+  "cwd": "/workspace"
+}

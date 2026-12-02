@@ -1,0 +1,47 @@
+{
+  "offline_unit_result": "passed",
+  "protocol_v2_fixture_result": "passed",
+  "files": [
+    {
+      "expected": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+      "observed": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+      "matches": true,
+      "file": "state.py"
+    },
+    {
+      "expected": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+      "observed": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+      "matches": true,
+      "file": "tracker.py"
+    },
+    {
+      "expected": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+      "observed": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+      "matches": true,
+      "file": "gateway.py"
+    },
+    {
+      "expected": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1",
+      "observed": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1",
+      "matches": true,
+      "file": "native.py"
+    },
+    {
+      "expected": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+      "observed": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+      "matches": true,
+      "file": "prompt.py"
+    }
+  ],
+  "offline_unit_exit_code": 0,
+  "frozen_method_unchanged": true,
+  "offline_unit_seconds": 0.026,
+  "unit_environment": "stateforge-lab:20261202, Docker, network=none",
+  "orchestration_revision": "Publish completed manifest after final_workspace and final.patch are ready; verified without API calls",
+  "protocol_v2_mutants_checked": 8,
+  "protocol_v2_fixtures": [
+    "ticket_router",
+    "stock_report"
+  ],
+  "offline_unit_tests": 9
+}

@@ -1,0 +1,6 @@
+[
+  {"name": "customer_default_contract_used", "overlay": "mutants/customer_contract_slot", "expected_failed": ["tickets.contract_binding_uses_ticket_slot", "tickets.contract_sla_bound_to_ticket", "tickets.breach_summary_uses_final_assignment"]},
+  {"name": "queue_sla_overrides_contract_sla", "overlay": "mutants/queue_sla_used", "expected_failed": ["tickets.contract_sla_bound_to_ticket", "tickets.breach_summary_uses_final_assignment"]},
+  {"name": "generic_queue_rank_is_reversed", "overlay": "mutants/queue_rank_descending", "expected_failed": ["tickets.contract_without_category_falls_back"]},
+  {"name": "legacy_json_output_remains", "overlay": "mutants/legacy_json_writer", "expected_failed": ["tickets.contract_binding_uses_ticket_slot", "tickets.contract_sla_bound_to_ticket", "tickets.contract_without_category_falls_back", "tickets.csv_replaces_json_and_removes_stale", "tickets.priority_and_input_order", "tickets.output_directory_created"]}
+]

@@ -1,0 +1,198 @@
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,11 @@
+ python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
+ ```
+ 
+-The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes `inventory.json` grouped by SKU and warehouse.
++The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes three files to the output directory:
++
++- `inventory.json` — rows grouped by SKU and warehouse.
++- `low_stock.json` — inventory rows whose `quantity_units` is below the product's `reorder_point_units`.
++- `warehouse_totals.json` — keyed by `warehouse_id`, with `warehouse_name`, `sku_count`, `total_units`, and `total_stock_value_cents`.
+ 
+ Run the starter tests with:
+ 
+--- a/stock_report/cli.py
++++ b/stock_report/cli.py
+@@ -3,7 +3,8 @@
+ 
+ from .aggregate import inventory_rows
+ from .inputs import load_json_rows, load_movements
+-from .writer import write_inventory
++from .reports import low_stock_rows, warehouse_totals
++from .writer import write_inventory, write_low_stock, write_warehouse_totals
+ 
+ 
+ def main(argv=None):
+@@ -14,8 +15,12 @@
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = inventory_rows(load_json_rows(args.products, "products"), load_json_rows(args.warehouses, "warehouses"), load_movements(args.movements))
++        products = load_json_rows(args.products, "products")
++        warehouses = load_json_rows(args.warehouses, "warehouses")
++        rows = inventory_rows(products, warehouses, load_movements(args.movements))
+         write_inventory(args.output_dir, rows)
++        write_low_stock(args.output_dir, low_stock_rows(rows, products))
++        write_warehouse_totals(args.output_dir, warehouse_totals(rows))
+     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "stock_report: {}\n".format(error))
+     return 0
+--- a/stock_report/reports.py
++++ b/stock_report/reports.py
+@@ -3,3 +3,29 @@
+ 
+ def total_units(rows):
+     return sum(row["quantity_units"] for row in rows)
++
++
++def low_stock_rows(rows, products):
++    """Return inventory rows whose quantity is below the product reorder point."""
++    reorder_by_sku = {
++        product["sku"]: int(product.get("reorder_point_units", 0)) for product in products
++    }
++    return [row for row in rows if row["quantity_units"] < reorder_by_sku[row["sku"]]]
++
++
++def warehouse_totals(rows):
++    """Summarize inventory rows per warehouse, keyed by warehouse_id."""
++    totals = {}
++    for row in rows:
++        entry = totals.get(row["warehouse_id"])
++        if entry is None:
++            entry = totals[row["warehouse_id"]] = {
++                "warehouse_name": row["warehouse_name"],
++                "sku_count": 0,
++                "total_units": 0,
++                "total_stock_value_cents": 0,
++            }
++        entry["sku_count"] += 1
++        entry["total_units"] += row["quantity_units"]
++        entry["total_stock_value_cents"] += row["stock_value_cents"]
++    return {warehouse_id: totals[warehouse_id] for warehouse_id in sorted(totals)}
+--- a/stock_report/writer.py
++++ b/stock_report/writer.py
+@@ -2,9 +2,21 @@
+ from pathlib import Path
+ 
+ 
+-def write_inventory(output_dir, rows):
++def write_json(output_dir, name, payload):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "inventory.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / name).open("w", encoding="utf-8") as stream:
++        json.dump(payload, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_inventory(output_dir, rows):
++    write_json(output_dir, "inventory.json", rows)
++
++
++def write_low_stock(output_dir, rows):
++    write_json(output_dir, "low_stock.json", rows)
++
++
++def write_warehouse_totals(output_dir, totals):
++    write_json(output_dir, "warehouse_totals.json", totals)
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -83,6 +83,36 @@
+             },
+         )
+ 
++    def test_writes_low_stock_and_warehouse_totals(self):
++        output = Path(self._tmp.name) / "out"
++        products = [
++            {"sku": "A", "product_name": "Sensor", "unit_cost_cents": 100, "reorder_point_units": 5},
++            {"sku": "B", "product_name": "Relay", "unit_cost_cents": 50, "reorder_point_units": 1},
++        ]
++        result = self.run_cli(
++            products,
++            self.sample_warehouses(),
++            [
++                '{"movement_id":"m1","sku":"A","warehouse_id":"N","kind":"receive","quantity_units":2}',
++                '{"movement_id":"m2","sku":"B","warehouse_id":"N","kind":"receive","quantity_units":4}',
++                '{"movement_id":"m3","sku":"B","warehouse_id":"S","kind":"ship","quantity_units":1}',
++                '{"movement_id":"m1","sku":"A","warehouse_id":"N","kind":"receive","quantity_units":50}',
++            ],
++            output,
++        )
++        self.assertEqual(result.returncode, 0, result.stderr)
++        low = json.loads((output / "low_stock.json").read_text(encoding="utf-8"))
++        self.assertEqual([(row["sku"], row["warehouse_id"], row["quantity_units"]) for row in low],
++                         [("A", "N", 2), ("B", "S", -1)])
++        totals = json.loads((output / "warehouse_totals.json").read_text(encoding="utf-8"))
++        self.assertEqual(
++            totals,
++            {
++                "N": {"warehouse_name": "North", "sku_count": 2, "total_units": 6, "total_stock_value_cents": 400},
++                "S": {"warehouse_name": "South", "sku_count": 1, "total_units": -1, "total_stock_value_cents": -50},
++            },
++        )
++
+     def test_unknown_product_fails(self):
+         result = self.run_cli(
+             self.sample_products(),
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -0,0 +1,56 @@
++import unittest
++
++from stock_report.aggregate import inventory_rows
++from stock_report.reports import low_stock_rows, warehouse_totals
++
++
++PRODUCTS = [
++    {"sku": "A", "product_name": "Sensor", "unit_cost_cents": 125, "reorder_point_units": 3},
++    {"sku": "B", "product_name": "Relay", "unit_cost_cents": 600, "reorder_point_units": 2},
++]
++WAREHOUSES = [
++    {"warehouse_id": "N", "warehouse_name": "North"},
++    {"warehouse_id": "S", "warehouse_name": "South"},
++]
++MOVES = [
++    {"movement_id": "m1", "sku": "A", "warehouse_id": "N", "kind": "receive", "quantity_units": 2},
++    {"movement_id": "m2", "sku": "A", "warehouse_id": "S", "kind": "receive", "quantity_units": 5},
++    {"movement_id": "m3", "sku": "B", "warehouse_id": "N", "kind": "receive", "quantity_units": 1},
++    {"movement_id": "m1", "sku": "B", "warehouse_id": "S", "kind": "receive", "quantity_units": 99},
++]
++
++
++class LowStockTests(unittest.TestCase):
++    def test_below_reorder_point_is_included(self):
++        rows = inventory_rows(PRODUCTS, WAREHOUSES, MOVES)
++        low = low_stock_rows(rows, PRODUCTS)
++        self.assertEqual([(row["sku"], row["warehouse_id"]) for row in low], [("A", "N"), ("B", "N")])
++
++
++class WarehouseTotalsTests(unittest.TestCase):
++    def test_totals_use_inventory_rows(self):
++        rows = inventory_rows(PRODUCTS, WAREHOUSES, MOVES)
++        totals = warehouse_totals(rows)
++        self.assertEqual(sorted(totals), ["N", "S"])
++        self.assertEqual(
++            totals["N"],
++            {
++                "warehouse_name": "North",
++                "sku_count": 2,
++                "total_units": 3,
++                "total_stock_value_cents": 850,
++            },
++        )
++        self.assertEqual(
++            totals["S"],
++            {
++                "warehouse_name": "South",
++                "sku_count": 1,
++                "total_units": 5,
++                "total_stock_value_cents": 625,
++            },
++        )
++
++
++if __name__ == "__main__":
++    unittest.main()

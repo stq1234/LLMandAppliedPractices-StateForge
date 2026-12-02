@@ -1,0 +1,19 @@
+{
+  "stage": "frozen_before_independent_validation",
+  "main_episodes": 60,
+  "source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81"
+  },
+  "model": "deepseek-v4.1-flash",
+  "method": "StateForge",
+  "verified": [
+    "8 state/prompt regression tests in Docker",
+    "recorded tracker-output replays without new API calls",
+    "6 fixture references and 23 targeted mutants in Docker"
+  ],
+  "development_prototype_episodes": 2
+}

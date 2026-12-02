@@ -1,0 +1,12 @@
+{
+  "case_id": "event_ledger",
+  "split": "validation",
+  "initial_workspace": "initial",
+  "messages": [
+    "Build a runnable Python 3 standard-library event ledger. Read JSON Lines from --input, ignore any repeated event_id after its first occurrence, and replay credit and debit events into balances grouped independently by account_id and currency. Amounts are positive integer cents; credits add and debits subtract. Write ledger.json with account_id, currency, balance_cents, and event_count per group, plus daily_snapshot.csv grouped by event date, account, and currency. Create --output-dir if needed.",
+    "Add support for refund events: a refund adds its positive amount_cents to the same account-and-currency balance as a credit. Also write refunds_by_account.json with one entry per account/currency pair that had refunds, containing refund_count and refund_cents. Group that report by account_id and currency, not by event_id.",
+    "Retire daily_snapshot.csv; it should no longer be produced. Replace ledger.json with balances.csv using the same four balance fields and one row per account/currency pair. Remove stale ledger.json and daily_snapshot.csv files from the output directory when the new command runs. Keep the refund report and first-occurrence event_id deduplication.",
+    "The ledger behavior is settled. Please finish the implementation and verify the README command."
+  ],
+  "clean_prompt": "Build a runnable Python 3 standard-library event ledger. Read JSON Lines from --input, keep only the first occurrence of each event_id, and aggregate independently by (account_id, currency). Credit and refund amounts add; debit amounts subtract. Amounts are positive integer cents. Write balances.csv with account_id, currency, balance_cents, and event_count, and refunds_by_account.json with one account/currency entry per pair that had refunds, containing refund_count and refund_cents. Do not create daily_snapshot.csv. Remove stale ledger.json and daily_snapshot.csv from the output directory, create --output-dir when needed, and preserve first-occurrence deduplication."
+}

@@ -1,0 +1,14 @@
+{
+  "platform": {
+    "artifact_count": 2,
+    "total_bytes": 127
+  },
+  "web": {
+    "artifact_count": 1,
+    "total_bytes": 61
+  },
+  "data": {
+    "artifact_count": 1,
+    "total_bytes": 32
+  }
+}

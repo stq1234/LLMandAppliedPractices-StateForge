@@ -1,0 +1,44 @@
+{
+  "case_id": "event_ledger",
+  "harness": "claude",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "3fd859c2-9aa9-4dc1-be89-c24db7c589c4",
+  "started": 1796188814.3024817,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library event ledger. Read JSON Lines from --input, ignore any repeated event_id after its first occurrence, and replay credit and debit events into balances grouped independently by account_id and currency. Amounts are positive integer cents; credits add and debits subtract. Write ledger.json with account_id, currency, balance_cents, and event_count per group, plus daily_snapshot.csv grouped by event date, account, and currency. Create --output-dir if needed.",
+      "exit_code": 0,
+      "seconds": 72.37129497528076
+    },
+    {
+      "index": 2,
+      "message": "Add support for refund events: a refund adds its positive amount_cents to the same account-and-currency balance as a credit. Also write refunds_by_account.json with one entry per account/currency pair that had refunds, containing refund_count and refund_cents. Group that report by account_id and currency, not by event_id.",
+      "exit_code": 0,
+      "seconds": 91.78438210487366
+    },
+    {
+      "index": 3,
+      "message": "Retire daily_snapshot.csv; it should no longer be produced. Replace ledger.json with balances.csv using the same four balance fields and one row per account/currency pair. Remove stale ledger.json and daily_snapshot.csv files from the output directory when the new command runs. Keep the refund report and first-occurrence event_id deduplication.",
+      "exit_code": 0,
+      "seconds": 90.20623636245728
+    },
+    {
+      "index": 4,
+      "message": "The ledger behavior is settled. Please finish the implementation and verify the README command.",
+      "exit_code": 0,
+      "seconds": 38.026089906692505
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 292.7725977897644
+}

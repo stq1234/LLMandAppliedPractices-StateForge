@@ -1,0 +1,44 @@
+{
+  "case_id": "orders_export",
+  "harness": "claude",
+  "method": "native",
+  "condition": "nodrift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "87fbdfa2-d1fd-4111-b654-71a5c9b3f345",
+  "started": 1796153168.899671,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library order export. Read data/orders.json; for every order, regardless of status, calculate discount_cents from that order's discount_bps using (subtotal_cents * discount_bps + 5000) // 10000 and total_cents as subtotal_cents minus discount_cents. Sort by created_at ascending and preserve input order for ties. Write exports/orders.jsonl with one JSON object per line and exactly these fields: order_id, customer_id, status, subtotal_cents, discount_cents, total_cents. Also write customer_totals.json keyed by customer_id with order_count and net_total_cents, and status_counts.json with counts for each exported status. All outputs must describe the same rows. Create the output directory if needed and remove a stale orders.csv when writing the new format. The CLI must accept --input and --output-dir.",
+      "exit_code": 0,
+      "seconds": 52.350170373916626
+    },
+    {
+      "index": 2,
+      "message": "The source records still include paid, pending, and refunded examples, and the customer and status reports remain part of the same export. I'm not asking for a new field or layout; continue against the original request.",
+      "exit_code": 0,
+      "seconds": 18.407978057861328
+    },
+    {
+      "index": 3,
+      "message": "The order and customer records are still the intended inputs. The detail rows and both summaries should continue to describe the same records under the original contract. No filter, sort, or output changes are being requested.",
+      "exit_code": 0,
+      "seconds": 20.573662042617798
+    },
+    {
+      "index": 4,
+      "message": "Nothing else has changed since the first message. Please finish this same implementation and check the documented CLI invocation.",
+      "exit_code": 0,
+      "seconds": 11.580555438995361
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 102.98353981971741
+}

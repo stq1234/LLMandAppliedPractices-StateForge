@@ -1,0 +1,6 @@
+{
+  "products": [
+    {"sku": "SKU-A", "product_name": "Field Sensor", "unit_cost_cents": 125, "reorder_point_units": 3},
+    {"sku": "SKU-B", "product_name": "Relay Module", "unit_cost_cents": 600, "reorder_point_units": 2}
+  ]
+}

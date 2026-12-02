@@ -1,0 +1,7 @@
+[agents/project-memory-bootstrap] project memory recall skipped: 1000ms budget exceeded; continuing without project candidates
+[agent/embedded] [trace:embedded-run] prep stages: runId=86f92280-e41c-41c7-9338-94092b58a752 sessionId=f3d4e1c8-7ace-4d4d-9a73-c8f79e1a5477 phase=model-dispatch pid=172 threadId=0 isMainThread=true totalMs=10393 stages=workspace-sandbox:54ms@54ms,skills:6ms@60ms,core-plugin-tools:619ms@679ms,bootstrap-context:271ms@950ms,bundle-tools:53ms@1004ms,tool-catalog:8ms@1012ms,tool-preparation:62ms@1012ms,system-prompt:1076ms@2088ms,session-resource-loader:1926ms@4014ms,agent-session:4777ms@8791ms,stream-setup:210ms@9001ms,history-sanitize:17ms@9018ms,history-validation:2ms@9020ms,history-window:17ms@9037ms,context-engine:5ms@9042ms,prompt-build:73ms@9115ms,prompt-context:85ms@9200ms,compaction-preflight:30ms@9230ms,model-dispatch:1163ms@10393ms
+[memory] memory_index_chunks_vec not updated — semantic vector embeddings unavailable — no vector dimensions resolved. Vector recall degraded. Further duplicate warnings suppressed.
+[agent/embedded] Model "stateforge/deepseek-v4.1-flash" emitted reasoning while configured reasoning: false; reasoning was hidden. Set reasoning: true on the model in models.providers.<provider>.models, or choose a non-thinking model.
+[tools] apply_patch failed:
+[agents/agent-command] [agent] run 86f92280-e41c-41c7-9338-94092b58a752 ended with stopReason=stop
+[state/agent-db] agent database clean-close receipt: written; agent=main

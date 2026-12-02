@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "dsh",
+    "--profile",
+    "headless",
+    "--json",
+    "--permission-mode",
+    "danger-full-access",
+    "--approval-policy",
+    "never",
+    "--session-id",
+    "session-60fb5b95-f4b0-4002-b3bb-26b6a4035538",
+    "-"
+  ],
+  "cwd": "/workspace"
+}

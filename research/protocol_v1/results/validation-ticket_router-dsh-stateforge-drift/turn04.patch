@@ -1,0 +1,24 @@
+--- a/build/assignments.csv
++++ b/build/assignments.csv
+@@ -0,0 +1,4 @@
++ticket_id,customer_id,service_contract_id,category,queue_id,priority,routed_by,opened_at,due_at
++t-101,c-west,sc-west-gold,billing,gold-billing,1,contract,2026-12-01T08:00:00Z,2026-12-01T12:00:00Z
++t-102,c-east,,billing,billing-east,2,queue,2026-12-01T09:00:00Z,2026-12-02T21:00:00Z
++t-103,c-west,sc-west-gold,refunds,refunds-west,3,queue,2026-12-01T10:00:00Z,2026-12-01T18:00:00Z
+--- a/build/sla_breaches.json
++++ b/build/sla_breaches.json
+@@ -0,0 +1,14 @@
++{
++  "gold-billing": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-101"
++    ]
++  },
++  "refunds-west": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-103"
++    ]
++  }
++}

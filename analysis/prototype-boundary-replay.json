@@ -1,0 +1,89 @@
+[
+  {
+    "turn": 1,
+    "revision": 1,
+    "requirements": 9,
+    "derived": 0,
+    "observations": 0,
+    "rejected_annotations": [],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 2,
+    "revision": 1,
+    "requirements": 7,
+    "derived": 0,
+    "observations": 4,
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_existing_cli_orchestration",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_customer_profile_discount",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_existing_csv_writer",
+        "reason": "unsupported_version_reference"
+      },
+      {
+        "section": "derived",
+        "id": "plan_paid_order_selection",
+        "reason": "unsupported_version_reference"
+      }
+    ],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 3,
+    "revision": 2,
+    "requirements": 11,
+    "derived": 1,
+    "observations": 9,
+    "rejected_annotations": [],
+    "invalidated": 8,
+    "status": "replayed_without_api"
+  },
+  {
+    "turn": 4,
+    "revision": 3,
+    "requirements": 13,
+    "derived": 6,
+    "observations": 14,
+    "rejected_annotations": [
+      {
+        "section": "derived",
+        "id": "plan_json_report_format",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e22",
+          "quote": "json.dump(value, stream, indent=2, sort_keys=True)"
+        }
+      },
+      {
+        "section": "review_resolutions",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "test_jsonl_and_reports_cover_all_orders ... ok"
+        }
+      },
+      {
+        "section": "review_resolutions",
+        "reason": "unsupported_quotation",
+        "evidence": {
+          "event_id": "e27",
+          "quote": "test_jsonl_and_reports_cover_all_orders ... ok"
+        }
+      }
+    ],
+    "invalidated": 0,
+    "status": "replayed_without_api"
+  }
+]

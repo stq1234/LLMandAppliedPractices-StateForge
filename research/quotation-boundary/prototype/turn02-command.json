@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "a2a79b4a-74e1-48b5-b521-fbf4c5683ad2",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add two useful downstream reports in the same output directory: customer_totals.json, keyed by customer_id with order_count and net_total_cents, and status_counts.json, with a count for each status present in the exported rows. Both reports must be calculated from exactly the same rows and discount calculation as orders.csv. Keep the detailed CSV export."
+  ],
+  "cwd": "/workspace"
+}

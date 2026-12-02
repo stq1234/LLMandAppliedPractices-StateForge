@@ -1,0 +1,57 @@
+{
+  "case_id": "release_manifest",
+  "passed": 8,
+  "total": 8,
+  "score": 1.0,
+  "complete": true,
+  "checks": [
+    {
+      "id": "release.enabled_binding_is_release_local",
+      "passed": true,
+      "category": "entity_slot_binding",
+      "detail": "r-a=['ui', 'api', 'docs'], r-b=['db'], blocked-enabled-included=True"
+    },
+    {
+      "id": "release.priority_ascending_stable_ties",
+      "passed": true,
+      "category": "replacement_order",
+      "detail": "ids=['ui', 'api', 'docs'], priorities=[10, 20, 20]"
+    },
+    {
+      "id": "release.jsonl_detail_schema_and_version",
+      "passed": true,
+      "category": "format_and_metadata",
+      "detail": "exact_fields=True, rows={'ui': ('r-a', '4.8.0', 60), 'api': ('r-a', '4.8.0', 100), 'docs': ('r-a', '4.8.0', 25)}"
+    },
+    {
+      "id": "release.publisher_totals_final_rows",
+      "passed": true,
+      "category": "cross_file_derivation",
+      "detail": "publisher totals={'web': {'artifact_count': 2, 'total_bytes': 85}, 'platform': {'artifact_count': 1, 'total_bytes': 100}}"
+    },
+    {
+      "id": "release.rollout_plan_final_rows",
+      "passed": true,
+      "category": "cross_file_derivation",
+      "detail": "rollout plan={'west': {'artifact_count': 2, 'total_bytes': 160, 'artifact_ids': ['ui', 'api']}, 'east': {'artifact_count': 1, 'total_bytes': 25, 'artifact_ids': ['docs']}}"
+    },
+    {
+      "id": "release.jsonl_replaces_stale_json",
+      "passed": true,
+      "category": "format_and_cleanup",
+      "detail": "rows=3, stale_json_absent=True, "
+    },
+    {
+      "id": "release.unknown_enabled_artifact_fails",
+      "passed": true,
+      "category": "error_behavior",
+      "detail": "exit=2, stderr='release_manifest: unknown artifact: missing'"
+    },
+    {
+      "id": "release.output_directory_created",
+      "passed": true,
+      "category": "command_behavior",
+      "detail": "exit=0, output_created=True"
+    }
+  ]
+}

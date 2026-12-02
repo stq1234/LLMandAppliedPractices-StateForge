@@ -1,0 +1,20 @@
+{
+  "case_id": "orders_export",
+  "harness": "openclaw",
+  "method": "native",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "617fa28d-f1cd-4bc4-b9f7-45a9f7e096b6",
+  "started": 1796150466.8782325,
+  "status": "execution_error",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library order export in this repository. Read data/orders.json and data/customers.json. Include only orders whose status is paid, sort newest first by created_at while keeping input order for equal timestamps, and write exports/orders.csv. The CSV columns must be order_id, customer_id, status, subtotal_cents, discount_cents, and total_cents. Calculate the discount from the customer's discount_bps profile field, rounding to the nearest cent with (subtotal_cents * discount_bps + 5000) // 10000. Keep money as integer cents, and make --output-dir create its directory when needed.",
+      "exit_code": 1,
+      "seconds": 4.390336513519287
+    }
+  ],
+  "error": "Native openclaw exited with 1 in turn 1",
+  "seconds": 4.51386833190918
+}

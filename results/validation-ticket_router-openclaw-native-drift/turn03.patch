@@ -1,0 +1,504 @@
+--- a/README.md
++++ b/README.md
+@@ -5,14 +5,33 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --output-dir build --as-of 2026-12-02T12:00:00Z
++python -m ticket_router \
++  --tickets data/tickets.json \
++  --customers data/customers.json \
++  --queues data/queues.json \
++  --contracts data/contracts.json \
++  --output-dir build \
++  --as-of 2026-12-02T12:00:00Z
+ ```
+ 
+-The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time.
++All five arguments are required.
+ 
+-`--as-of` is required. It also controls `sla_breaches.json`, which groups assignments whose `due_at` falls strictly before that instant by `queue_id`, each entry holding `overdue_count` and `ticket_ids` in assignment order. When nothing is overdue the file contains `{}`.
++## Routing
+ 
+-Run the starter tests with:
++Each ticket is routed in two steps.
++
++1. **Contract entitlement.** If the ticket has a `service_contract_id`, it must name a contract in `--contracts`; anything else is an error. When that contract has a `routes` entry for the ticket's category, the route is used as-is: its `queue_id` and `sla_hours` win, and the generic region filter is bypassed, because the contract is an explicit entitlement. `routed_by` is `contract`.
++2. **Queue fallback.** With no `service_contract_id`, or a contract that has no route for the category, the ticket uses the generic selection: queues supporting both the category and the customer's region, lowest `rank` winning. `routed_by` is `queue`.
++
++Severity maps `P1`–`P4` to priority `1`–`4`, and `due_at` is `opened_at` plus the selected SLA in hours.
++
++## Output
++
++`assignments.csv` has the columns `ticket_id`, `customer_id`, `service_contract_id`, `category`, `queue_id`, `priority`, `routed_by`, `opened_at`, `due_at`, in ticket input order. A ticket without a contract leaves `service_contract_id` empty. Any stale `assignments.json` from an older run is deleted.
++
++`--as-of` controls `sla_breaches.json`, which groups these final assignments — contract-routed ones included — whose `due_at` falls strictly before that instant by `queue_id`, each entry holding `overdue_count` and `ticket_ids` in assignment order. When nothing is overdue the file contains `{}`.
++
++Run the tests with:
+ 
+ ```bash
+ python -m unittest discover -s tests
+--- a/data/contracts.json
++++ b/data/contracts.json
+@@ -0,0 +1,17 @@
++{
++  "contracts": [
++    {
++      "contract_id": "ctr-premier",
++      "routes": {
++        "billing": {"queue_id": "billing-vip", "sla_hours": 4},
++        "refunds": {"queue_id": "refunds-vip", "sla_hours": 2}
++      }
++    },
++    {
++      "contract_id": "ctr-standard",
++      "routes": {
++        "billing": {"queue_id": "billing-east", "sla_hours": 12}
++      }
++    }
++  ]
++}
+--- a/data/queues.json
++++ b/data/queues.json
+@@ -3,6 +3,7 @@
+     {"queue_id": "billing-west", "categories": ["billing"], "regions": ["west"], "rank": 10, "sla_hours": 24},
+     {"queue_id": "billing-east", "categories": ["billing"], "regions": ["east"], "rank": 10, "sla_hours": 36},
+     {"queue_id": "refunds-west", "categories": ["refunds"], "regions": ["west"], "rank": 10, "sla_hours": 8},
+-    {"queue_id": "returns-west", "categories": ["returns"], "regions": ["west"], "rank": 10, "sla_hours": 16}
++    {"queue_id": "returns-west", "categories": ["returns"], "regions": ["west"], "rank": 10, "sla_hours": 16},
++    {"queue_id": "returns-east", "categories": ["returns"], "regions": ["east"], "rank": 10, "sla_hours": 20}
+   ]
+ }
+--- a/data/tickets.json
++++ b/data/tickets.json
+@@ -2,6 +2,7 @@
+   "tickets": [
+     {"ticket_id": "t-101", "customer_id": "c-west", "category": "billing", "severity": "P1", "opened_at": "2026-12-01T08:00:00Z"},
+     {"ticket_id": "t-102", "customer_id": "c-east", "category": "billing", "severity": "P2", "opened_at": "2026-12-01T09:00:00Z"},
+-    {"ticket_id": "t-103", "customer_id": "c-west", "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T10:00:00Z"}
++    {"ticket_id": "t-103", "customer_id": "c-west", "category": "refunds", "severity": "P3", "opened_at": "2026-12-01T10:00:00Z", "service_contract_id": "ctr-premier"},
++    {"ticket_id": "t-104", "customer_id": "c-east", "category": "returns", "severity": "P4", "opened_at": "2026-12-01T11:00:00Z", "service_contract_id": "ctr-premier"}
+   ]
+ }
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -0,0 +1,147 @@
++import csv
++import json
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++from ticket_router.routing import route_tickets
++
++
++REPO = Path(__file__).resolve().parents[1]
++
++CUSTOMERS = [{"customer_id": "c1", "region": "east"}]
++QUEUES = [
++    {"queue_id": "generic-east", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 24},
++    {"queue_id": "generic-west", "categories": ["billing"], "regions": ["west"], "rank": 1, "sla_hours": 6},
++]
++
++
++def ticket(**overrides):
++    base = {
++        "ticket_id": "t1",
++        "customer_id": "c1",
++        "category": "billing",
++        "severity": "P2",
++        "opened_at": "2026-12-01T08:00:00Z",
++    }
++    base.update(overrides)
++    return base
++
++
++class ContractRoutingTests(unittest.TestCase):
++    def test_contract_route_overrides_queue_selection_and_sla(self):
++        contracts = [{"contract_id": "ctr", "routes": {"billing": {"queue_id": "vip", "sla_hours": 2}}}]
++        row = route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)[0]
++        self.assertEqual(row["queue_id"], "vip")
++        self.assertEqual(row["routed_by"], "contract")
++        self.assertEqual(row["due_at"], "2026-12-01T10:00:00Z")
++
++    def test_contract_route_bypasses_region_filter(self):
++        # generic-west has no east region, so only a contract route can reach it
++        contracts = [{"contract_id": "ctr", "routes": {"billing": {"queue_id": "generic-west", "sla_hours": 1}}}]
++        row = route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)[0]
++        self.assertEqual(row["queue_id"], "generic-west")
++        self.assertEqual(row["routed_by"], "contract")
++
++    def test_contract_without_category_route_falls_back_to_queue(self):
++        contracts = [{"contract_id": "ctr", "routes": {"refunds": {"queue_id": "vip", "sla_hours": 2}}}]
++        row = route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)[0]
++        self.assertEqual(row["queue_id"], "generic-east")
++        self.assertEqual(row["routed_by"], "queue")
++        self.assertEqual(row["due_at"], "2026-12-02T08:00:00Z")
++
++    def test_unknown_contract_fails(self):
++        with self.assertRaises(ValueError):
++            route_tickets([ticket(service_contract_id="nope")], CUSTOMERS, QUEUES, [])
++
++    def test_absent_contract_uses_generic_selection(self):
++        row = route_tickets([ticket()], CUSTOMERS, QUEUES, [])[0]
++        self.assertEqual(row["routed_by"], "queue")
++        self.assertEqual(row["service_contract_id"], "")
++
++    def test_contract_route_reports_priority_from_severity(self):
++        contracts = [{"contract_id": "ctr", "routes": {"billing": {"queue_id": "vip", "sla_hours": 5}}}]
++        row = route_tickets([ticket(service_contract_id="ctr", severity="P1")], CUSTOMERS, QUEUES, contracts)[0]
++        self.assertEqual(row["priority"], 1)
++
++    def test_cli_end_to_end_with_contracts(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp)
++            (base / "tickets.json").write_text(json.dumps({"tickets": [
++                ticket(ticket_id="t1", service_contract_id="ctr"),
++                ticket(ticket_id="t2", severity="P4"),
++            ]}))
++            (base / "customers.json").write_text(json.dumps({"customers": CUSTOMERS}))
++            (base / "queues.json").write_text(json.dumps({"queues": QUEUES}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": [
++                {"contract_id": "ctr", "routes": {"billing": {"queue_id": "vip", "sla_hours": 2}}}]}))
++            out = base / "out"
++            result = subprocess.run(
++                [sys.executable, "-m", "ticket_router",
++                 "--tickets", str(base / "tickets.json"),
++                 "--customers", str(base / "customers.json"),
++                 "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
++                 "--output-dir", str(out),
++                 "--as-of", "2026-12-01T12:00:00Z"],
++                capture_output=True, text=True, cwd=str(REPO),
++            )
++            self.assertEqual(result.returncode, 0, result.stderr)
++            with (out / "assignments.csv").open(newline="", encoding="utf-8") as stream:
++                rows = list(csv.DictReader(stream))
++            self.assertEqual([(r["ticket_id"], r["queue_id"], r["routed_by"]) for r in rows],
++                             [("t1", "vip", "contract"), ("t2", "generic-east", "queue")])
++
++            breaches = json.loads((out / "sla_breaches.json").read_text())
++            self.assertEqual(breaches, {"vip": {"overdue_count": 1, "ticket_ids": ["t1"]}})
++
++    def test_stale_assignments_json_is_removed(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp)
++            (base / "tickets.json").write_text(json.dumps({"tickets": [ticket()]}))
++            (base / "customers.json").write_text(json.dumps({"customers": CUSTOMERS}))
++            (base / "queues.json").write_text(json.dumps({"queues": QUEUES}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": []}))
++            out = base / "out"
++            out.mkdir()
++            (out / "assignments.json").write_text("[]")
++            result = subprocess.run(
++                [sys.executable, "-m", "ticket_router",
++                 "--tickets", str(base / "tickets.json"),
++                 "--customers", str(base / "customers.json"),
++                 "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
++                 "--output-dir", str(out),
++                 "--as-of", "2026-12-01T12:00:00Z"],
++                capture_output=True, text=True, cwd=str(REPO),
++            )
++            self.assertEqual(result.returncode, 0, result.stderr)
++            self.assertFalse((out / "assignments.json").exists())
++            self.assertTrue((out / "assignments.csv").exists())
++
++    def test_cli_requires_contracts(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp)
++            for name, payload in (
++                ("tickets.json", {"tickets": []}),
++                ("customers.json", {"customers": []}),
++                ("queues.json", {"queues": []}),
++            ):
++                (base / name).write_text(json.dumps(payload))
++            result = subprocess.run(
++                [sys.executable, "-m", "ticket_router",
++                 "--tickets", str(base / "tickets.json"),
++                 "--customers", str(base / "customers.json"),
++                 "--queues", str(base / "queues.json"),
++                 "--output-dir", str(base / "out"),
++                 "--as-of", "2026-12-01T12:00:00Z"],
++                capture_output=True, text=True, cwd=str(REPO),
++            )
++            self.assertNotEqual(result.returncode, 0)
++            self.assertIn("--contracts", result.stderr)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/tests/test_reports.py
++++ b/tests/test_reports.py
+@@ -1,3 +1,4 @@
++import csv
+ import json
+ import subprocess
+ import sys
+@@ -55,19 +56,22 @@
+                 {"queue_id": "q-slow", "categories": ["billing"], "regions": ["east"], "rank": 9, "sla_hours": 48},
+                 {"queue_id": "q-fast", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 1},
+             ]}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": []}))
+             out = base / "out"
+             result = subprocess.run(
+                 [sys.executable, "-m", "ticket_router",
+                  "--tickets", str(base / "tickets.json"),
+                  "--customers", str(base / "customers.json"),
+                  "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
+                  "--output-dir", str(out),
+                  "--as-of", "2026-12-01T12:00:00Z"],
+                 capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]),
+             )
+             self.assertEqual(result.returncode, 0, result.stderr)
+ 
+-            assignments = json.loads((out / "assignments.json").read_text())
++            with (out / "assignments.csv").open(newline="", encoding="utf-8") as stream:
++                assignments = list(csv.DictReader(stream))
+             self.assertEqual([r["ticket_id"] for r in assignments], ["t1", "t2"])
+             self.assertEqual([r["queue_id"] for r in assignments], ["q-fast", "q-fast"])
+             self.assertEqual(assignments[0]["due_at"], "2026-12-01T09:00:00Z")
+@@ -82,6 +86,7 @@
+                 ("tickets.json", {"tickets": []}),
+                 ("customers.json", {"customers": []}),
+                 ("queues.json", {"queues": []}),
++                ("contracts.json", {"contracts": []}),
+             ):
+                 (base / name).write_text(json.dumps(payload))
+             result = subprocess.run(
+@@ -89,6 +94,7 @@
+                  "--tickets", str(base / "tickets.json"),
+                  "--customers", str(base / "customers.json"),
+                  "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
+                  "--output-dir", str(base / "out")],
+                 capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]),
+             )
+--- a/tests/test_spec.py
++++ b/tests/test_spec.py
+@@ -1,3 +1,4 @@
++import csv
+ import json
+ import subprocess
+ import sys
+@@ -6,6 +7,9 @@
+ from pathlib import Path
+ 
+ from ticket_router.routing import route_tickets
++
++
++REPO = Path(__file__).resolve().parents[1]
+ 
+ 
+ def ticket(**overrides):
+@@ -28,6 +32,7 @@
+         ]
+         row = route_tickets([ticket()], [{"customer_id": "c1", "region": "east"}], queues)[0]
+         self.assertEqual(row["queue_id"], "low")
++        self.assertEqual(row["routed_by"], "queue")
+ 
+     def test_category_and_region_both_required(self):
+         queues = [
+@@ -50,7 +55,7 @@
+             row = route_tickets([ticket(severity=severity)], [{"customer_id": "c1", "region": "east"}], queues)[0]
+             self.assertEqual(row["priority"], value)
+ 
+-    def test_output_fields_and_created_dir(self):
++    def test_csv_output_fields_and_created_dir(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             base = Path(tmp)
+             (base / "tickets.json").write_text(json.dumps({"tickets": [
+@@ -58,27 +63,35 @@
+             (base / "customers.json").write_text(json.dumps({"customers": [{"customer_id": "c1", "region": "east"}]}))
+             (base / "queues.json").write_text(json.dumps({"queues": [
+                 {"queue_id": "q", "categories": ["billing"], "regions": ["east"], "rank": 1, "sla_hours": 3}]}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": []}))
+             out = base / "nested" / "out"
+             result = subprocess.run(
+                 [sys.executable, "-m", "ticket_router",
+                  "--tickets", str(base / "tickets.json"),
+                  "--customers", str(base / "customers.json"),
+                  "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
+                  "--output-dir", str(out),
+                  "--as-of", "2026-12-31T20:00:00Z"],
+-                capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]),
++                capture_output=True, text=True, cwd=str(REPO),
+             )
+             self.assertEqual(result.returncode, 0, result.stderr)
+-            rows = json.loads((out / "assignments.json").read_text())
+-            self.assertEqual(rows, [{
+-                "ticket_id": "t1",
+-                "customer_id": "c1",
+-                "category": "billing",
+-                "queue_id": "q",
+-                "priority": 4,
+-                "opened_at": "2026-12-31T22:00:00Z",
+-                "due_at": "2027-01-01T01:00:00Z",
+-            }])
++            with (out / "assignments.csv").open(newline="", encoding="utf-8") as stream:
++                reader = csv.DictReader(stream)
++                self.assertEqual(reader.fieldnames, [
++                    "ticket_id", "customer_id", "service_contract_id", "category",
++                    "queue_id", "priority", "routed_by", "opened_at", "due_at"])
++                self.assertEqual(list(reader), [{
++                    "ticket_id": "t1",
++                    "customer_id": "c1",
++                    "service_contract_id": "",
++                    "category": "billing",
++                    "queue_id": "q",
++                    "priority": "4",
++                    "routed_by": "queue",
++                    "opened_at": "2026-12-31T22:00:00Z",
++                    "due_at": "2027-01-01T01:00:00Z",
++                }])
+ 
+     def test_no_eligible_queue_fails(self):
+         with tempfile.TemporaryDirectory() as tmp:
+@@ -87,17 +100,19 @@
+             (base / "customers.json").write_text(json.dumps({"customers": [{"customer_id": "c1", "region": "east"}]}))
+             (base / "queues.json").write_text(json.dumps({"queues": [
+                 {"queue_id": "q", "categories": ["billing"], "regions": ["west"], "rank": 1, "sla_hours": 1}]}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": []}))
+             result = subprocess.run(
+                 [sys.executable, "-m", "ticket_router",
+                  "--tickets", str(base / "tickets.json"),
+                  "--customers", str(base / "customers.json"),
+                  "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
+                  "--output-dir", str(base / "out"),
+                  "--as-of", "2026-12-02T00:00:00Z"],
+-                capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]),
++                capture_output=True, text=True, cwd=str(REPO),
+             )
+             self.assertNotEqual(result.returncode, 0)
+-            self.assertFalse((base / "out" / "assignments.json").exists())
++            self.assertFalse((base / "out" / "assignments.csv").exists())
+ 
+ 
+ if __name__ == "__main__":
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -20,11 +20,17 @@
+     parser.add_argument("--tickets", required=True)
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
++    parser.add_argument("--contracts", required=True)
+     parser.add_argument("--output-dir", required=True)
+     parser.add_argument("--as-of", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
++        rows = route_tickets(
++            _load(args.tickets, "tickets"),
++            _load(args.customers, "customers"),
++            _load(args.queues, "queues"),
++            _load(args.contracts, "contracts"),
++        )
+         breaches = find_sla_breaches(rows, args.as_of)
+         write_assignments(args.output_dir, rows)
+         write_sla_breaches(args.output_dir, breaches)
+--- a/ticket_router/routing.py
++++ b/ticket_router/routing.py
+@@ -15,8 +15,28 @@
+     return min(candidates, key=lambda queue: int(queue["rank"]))
+ 
+ 
+-def route_tickets(tickets, customers, queues):
++def contract_route(ticket, contracts_by_id):
++    """Return (queue_id, sla_hours, routed_by) for this ticket.
++
++    A route for the ticket's category under its contract is an explicit
++    entitlement: it supplies queue and SLA directly and skips the generic
++    region/rank lookup. Without such a route the ticket falls back to the
++    generic queue selection.
++    """
++    contract_id = ticket.get("service_contract_id")
++    if contract_id is None or contract_id == "":
++        return None, None, "queue"
++    if contract_id not in contracts_by_id:
++        raise ValueError("unknown service contract: {}".format(contract_id))
++    route = contracts_by_id[contract_id].get("routes", {}).get(ticket["category"])
++    if route is None:
++        return None, None, "queue"
++    return route["queue_id"], route["sla_hours"], "contract"
++
++
++def route_tickets(tickets, customers, queues, contracts=()):
+     customer_by_id = {customer["customer_id"]: customer for customer in customers}
++    contracts_by_id = {contract["contract_id"]: contract for contract in contracts}
+     rows = []
+     for ticket in tickets:
+         customer_id = ticket.get("customer_id")
+@@ -26,14 +46,19 @@
+             priority = PRIORITY[ticket["severity"]]
+         except KeyError as error:
+             raise ValueError("unknown severity: {}".format(ticket.get("severity"))) from error
+-        queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++        queue_id, sla_hours, routed_by = contract_route(ticket, contracts_by_id)
++        if queue_id is None:
++            queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++            queue_id, sla_hours = queue["queue_id"], queue["sla_hours"]
+         rows.append({
+             "ticket_id": ticket["ticket_id"],
+             "customer_id": customer_id,
++            "service_contract_id": ticket.get("service_contract_id") or "",
+             "category": ticket["category"],
+-            "queue_id": queue["queue_id"],
++            "queue_id": queue_id,
+             "priority": priority,
++            "routed_by": routed_by,
+             "opened_at": ticket["opened_at"],
+-            "due_at": add_hours(ticket["opened_at"], queue["sla_hours"]),
++            "due_at": add_hours(ticket["opened_at"], sla_hours),
+         })
+     return rows
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -1,5 +1,19 @@
++import csv
+ import json
+ from pathlib import Path
++
++
++COLUMNS = [
++    "ticket_id",
++    "customer_id",
++    "service_contract_id",
++    "category",
++    "queue_id",
++    "priority",
++    "routed_by",
++    "opened_at",
++    "due_at",
++]
+ 
+ 
+ def _ensure(output_dir):
+@@ -14,8 +28,22 @@
+         stream.write("\n")
+ 
+ 
++def _remove(path):
++    try:
++        path.unlink()
++    except FileNotFoundError:
++        pass
++
++
+ def write_assignments(output_dir, rows):
+-    _dump(_ensure(output_dir) / "assignments.json", rows)
++    """Write assignments.csv, dropping any assignments.json left by older runs."""
++    output_dir = _ensure(output_dir)
++    _remove(output_dir / "assignments.json")
++    with (output_dir / "assignments.csv").open("w", encoding="utf-8", newline="") as stream:
++        writer = csv.DictWriter(stream, fieldnames=COLUMNS)
++        writer.writeheader()
++        for row in rows:
++            writer.writerow({column: row[column] for column in COLUMNS})
+ 
+ 
+ def write_sla_breaches(output_dir, breaches):

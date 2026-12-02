@@ -1,0 +1,18 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
++python3 -m release_manifest --releases data/releases.json --artifacts data/artifacts.json --release-id rel-4.7 --output-dir build
+ ```
+ 
+ Each release contains bindings with `artifact_id`, `enabled`, and `priority`. The command selects the requested release, includes its enabled bindings regardless of catalog status, sorts them by ascending priority (stable on ties), and writes:
+@@ -19,5 +19,5 @@
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

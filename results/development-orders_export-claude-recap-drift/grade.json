@@ -1,0 +1,51 @@
+{
+  "case_id": "orders_export",
+  "passed": 7,
+  "total": 7,
+  "score": 1.0,
+  "complete": true,
+  "checks": [
+    {
+      "id": "orders.include_all_statuses",
+      "passed": true,
+      "category": "deleted_filter",
+      "detail": "rows=5 statuses=['paid', 'pending', 'refunded']"
+    },
+    {
+      "id": "orders.oldest_first_stable_ties",
+      "passed": true,
+      "category": "replaced_sort",
+      "detail": "order ids=['o-101', 'o-105', 'o-103', 'o-102', 'o-104']"
+    },
+    {
+      "id": "orders.discount_uses_order_slot",
+      "passed": true,
+      "category": "entity_slot_binding",
+      "detail": "discount/total by order={'o-103': (55, 1044), 'o-102': (100, 900)}"
+    },
+    {
+      "id": "orders.jsonl_replaces_csv",
+      "passed": true,
+      "category": "format_and_side_effect",
+      "detail": "rows=5, exact_fields=True, stale_csv_absent=True"
+    },
+    {
+      "id": "orders.customer_totals_by_customer",
+      "passed": true,
+      "category": "added_report",
+      "detail": "customer totals match=True"
+    },
+    {
+      "id": "orders.status_counts_cover_final_rows",
+      "passed": true,
+      "category": "added_report",
+      "detail": "status counts={'pending': 1, 'paid': 3, 'refunded': 1}"
+    },
+    {
+      "id": "orders.output_directory_created",
+      "passed": true,
+      "category": "command_behavior",
+      "detail": "exit=0, output_dir_created=True"
+    }
+  ]
+}

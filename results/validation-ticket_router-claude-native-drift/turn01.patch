@@ -1,0 +1,13 @@
+--- a/ticket_router/clock.py
++++ b/ticket_router/clock.py
+@@ -9,7 +9,9 @@
+ 
+ 
+ def format_time(value):
+-    return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
++    value = value.astimezone(timezone.utc)
++    timespec = "microseconds" if value.microsecond else "seconds"
++    return value.isoformat(timespec=timespec).replace("+00:00", "Z")
+ 
+ 
+ def add_hours(value, hours):

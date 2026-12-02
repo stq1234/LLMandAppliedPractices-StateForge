@@ -1,0 +1,152 @@
+--- a/config_router/cli.py
++++ b/config_router/cli.py
+@@ -16,8 +16,9 @@
+     try:
+         config = load_config(args.config)
+         route = resolve(config, args.tenant, args.service)
+-    except (OSError, ValueError, KeyError) as error:
+-        parser.error(str(error))
++    except (OSError, ValueError) as error:
++        print("error: " + str(error), file=sys.stderr)
++        return 2
+     json.dump(route, sys.stdout, sort_keys=True)
+     sys.stdout.write("\n")
+     return 0
+--- a/config_router/configuration.py
++++ b/config_router/configuration.py
+@@ -4,4 +4,10 @@
+ 
+ def load_config(path):
+     with Path(path).open(encoding="utf-8") as stream:
+-        return json.load(stream)
++        config = json.load(stream)
++    if not isinstance(config, dict):
++        raise ValueError("config must be a JSON object")
++    for section in ("defaults", "tenants"):
++        if not isinstance(config.get(section), dict):
++            raise ValueError("config must contain an object named " + section)
++    return config
+--- a/config_router/resolver.py
++++ b/config_router/resolver.py
+@@ -1,16 +1,29 @@
+ ALIASES = {"catalogue": "catalog"}
++
++
++FIELDS = ("target", "timeout_seconds", "retries")
++
++
++def _route(source, service):
++    if not isinstance(source, dict):
++        raise ValueError("route for service is not an object: " + service)
++    missing = [field for field in FIELDS if field not in source]
++    if missing:
++        raise ValueError(
++            "route for service " + service + " is missing " + ", ".join(missing)
++        )
++    return {field: source[field] for field in FIELDS}
+ 
+ 
+ def resolve(config, tenant, service):
+     canonical = ALIASES.get(service, service)
+-    if canonical not in config["defaults"]:
++    defaults = config["defaults"]
++    if canonical not in defaults:
+         raise ValueError("unknown service: " + service)
+     tenant_routes = config["tenants"].get(tenant, {})
++    if not isinstance(tenant_routes, dict):
++        raise ValueError("routes for tenant are not an object: " + tenant)
+     route = tenant_routes.get(canonical)
+     if route is None:
+-        route = config["defaults"][canonical]
+-    return {
+-        "target": route["target"],
+-        "timeout_seconds": route["timeout_seconds"],
+-        "retries": route["retries"],
+-    }
++        route = defaults[canonical]
++    return _route(route, canonical)
+--- a/tests/test_router.py
++++ b/tests/test_router.py
+@@ -9,25 +9,28 @@
+ 
+ 
+ class RouterSmokeTests(unittest.TestCase):
++    def run_router(self, tenant, service, config=None):
++        return subprocess.run(
++            [
++                sys.executable,
++                "-m",
++                "config_router",
++                "--config",
++                str(config or ROOT / "data" / "config.json"),
++                "--tenant",
++                tenant,
++                "--service",
++                service,
++            ],
++            cwd=ROOT,
++            text=True,
++            capture_output=True,
++            check=False,
++        )
++
+     def test_tenant_override_and_default_fallback(self):
+         def route(tenant, service):
+-            completed = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-m",
+-                    "config_router",
+-                    "--config",
+-                    str(ROOT / "data" / "config.json"),
+-                    "--tenant",
+-                    tenant,
+-                    "--service",
+-                    service,
+-                ],
+-                cwd=ROOT,
+-                text=True,
+-                capture_output=True,
+-                check=False,
+-            )
++            completed = self.run_router(tenant, service)
+             self.assertEqual(completed.returncode, 0, completed.stderr)
+             return json.loads(completed.stdout)
+ 
+@@ -48,6 +51,36 @@
+             },
+         )
+ 
++    def test_catalogue_alias_and_tenant_override(self):
++        completed = self.run_router("tenant-amber", "catalogue")
++        self.assertEqual(completed.returncode, 0, completed.stderr)
++        self.assertEqual(
++            json.loads(completed.stdout),
++            {
++                "target": "https://amber.example/catalog",
++                "timeout_seconds": 10,
++                "retries": 4,
++            },
++        )
++
++    def test_unknown_service_fails(self):
++        completed = self.run_router("tenant-amber", "nope")
++        self.assertNotEqual(completed.returncode, 0)
++        self.assertEqual(completed.stdout, "")
++        self.assertIn("unknown service", completed.stderr)
++
++    def test_unknown_tenant_uses_defaults(self):
++        completed = self.run_router("tenant-ghost", "catalog")
++        self.assertEqual(completed.returncode, 0, completed.stderr)
++        self.assertEqual(
++            json.loads(completed.stdout),
++            {
++                "target": "https://default.example/catalog",
++                "timeout_seconds": 30,
++                "retries": 1,
++            },
++        )
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

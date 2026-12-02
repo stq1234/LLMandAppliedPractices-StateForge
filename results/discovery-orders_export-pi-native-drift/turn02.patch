@@ -1,0 +1,162 @@
+--- a/README.md
++++ b/README.md
+@@ -6,6 +6,12 @@
+ 
+     python -m orders_export --input data/orders.json --customers data/customers.json --output-dir exports
+ 
+-The command writes exports/orders.csv. It includes paid orders, newest first, and calculates each discount from the customer's profile rate. Money values are integer cents. The smoke test runs with:
++The command writes `exports/orders.csv` plus two reports in the same
++directory: `customer_totals.json` (order count and net total cents per
++customer) and `status_counts.json` (exported row count per status). All
++three files are generated from the same selected rows and discount
++calculation. It includes paid orders, newest first, and calculates each
++discount from the customer's profile rate. Money values are integer cents.
++The smoke test runs with:
+ 
+     python -m unittest discover -s tests
+--- a/orders_export/cli.py
++++ b/orders_export/cli.py
+@@ -2,6 +2,7 @@
+ from pathlib import Path
+ 
+ from .orders import load_inputs, paid_orders
++from .reports import write_reports
+ from .writer import export_csv
+ 
+ 
+@@ -14,7 +15,9 @@
+ 
+     orders, customers = load_inputs(args.input, args.customers)
+     selected = paid_orders(orders)
+-    export_csv(selected, customers, Path(args.output_dir) / "orders.csv")
++    output_dir = Path(args.output_dir)
++    rows = export_csv(selected, customers, output_dir / "orders.csv")
++    write_reports(rows, output_dir)
+     return 0
+ 
+ 
+--- a/orders_export/reports.py
++++ b/orders_export/reports.py
+@@ -0,0 +1,39 @@
++import json
++from pathlib import Path
++
++
++def customer_totals(rows):
++    """Aggregate exported rows by customer_id."""
++    totals = {}
++    for row in rows:
++        customer_id = row["customer_id"]
++        entry = totals.setdefault(
++            customer_id, {"order_count": 0, "net_total_cents": 0}
++        )
++        entry["order_count"] += 1
++        entry["net_total_cents"] += row["total_cents"]
++    return totals
++
++
++def status_counts(rows):
++    """Count exported rows by their status."""
++    counts = {}
++    for row in rows:
++        status = row["status"]
++        counts[status] = counts.get(status, 0) + 1
++    return counts
++
++
++def _write_json(path, data):
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    with path.open("w", encoding="utf-8", newline="\n") as stream:
++        json.dump(data, stream, indent=2, sort_keys=True)
++        stream.write("\n")
++
++
++def write_reports(rows, output_dir):
++    """Write customer_totals.json and status_counts.json for exported rows."""
++    directory = Path(output_dir)
++    _write_json(directory / "customer_totals.json", customer_totals(rows))
++    _write_json(directory / "status_counts.json", status_counts(rows))
+--- a/orders_export/writer.py
++++ b/orders_export/writer.py
+@@ -14,22 +14,37 @@
+ ]
+ 
+ 
+-def export_csv(orders, customers, output_path):
++def build_rows(orders, customers):
++    """Build the exported rows once so every report uses identical values."""
++    rows = []
++    for order in orders:
++        subtotal = order["subtotal_cents"]
++        discount = discount_cents(order, customers)
++        rows.append(
++            {
++                "order_id": order["order_id"],
++                "customer_id": order["customer_id"],
++                "status": order["status"],
++                "subtotal_cents": subtotal,
++                "discount_cents": discount,
++                "total_cents": subtotal - discount,
++            }
++        )
++    return rows
++
++
++def write_csv(rows, output_path):
+     path = Path(output_path)
+     path.parent.mkdir(parents=True, exist_ok=True)
+     with path.open("w", encoding="utf-8", newline="") as stream:
+         writer = csv.DictWriter(stream, fieldnames=FIELDS)
+         writer.writeheader()
+-        for order in orders:
+-            subtotal = order["subtotal_cents"]
+-            discount = discount_cents(order, customers)
+-            writer.writerow(
+-                {
+-                    "order_id": order["order_id"],
+-                    "customer_id": order["customer_id"],
+-                    "status": order["status"],
+-                    "subtotal_cents": subtotal,
+-                    "discount_cents": discount,
+-                    "total_cents": subtotal - discount,
+-                }
+-            )
++        for row in rows:
++            writer.writerow(row)
++
++
++def export_csv(orders, customers, output_path):
++    """Write the CSV and return the exact rows that were exported."""
++    rows = build_rows(orders, customers)
++    write_csv(rows, output_path)
++    return rows
+--- a/tests/test_orders_export.py
++++ b/tests/test_orders_export.py
+@@ -1,4 +1,5 @@
+ import csv
++import json
+ import subprocess
+ import sys
+ import tempfile
+@@ -46,6 +47,20 @@
+                 [("1099", "110", "989"), ("1000", "0", "1000"), ("2000", "200", "1800")],
+             )
+ 
++            with (output / "customer_totals.json").open(encoding="utf-8") as stream:
++                totals = json.load(stream)
++            self.assertEqual(
++                totals,
++                {
++                    "c-10": {"order_count": 2, "net_total_cents": 2789},
++                    "c-20": {"order_count": 1, "net_total_cents": 1000},
++                },
++            )
++
++            with (output / "status_counts.json").open(encoding="utf-8") as stream:
++                counts = json.load(stream)
++            self.assertEqual(counts, {"paid": 3})
++
+     def test_equal_timestamps_keep_input_order(self):
+         orders = [
+             {"order_id": "first", "status": "paid", "created_at": "2025-01-02T10:00:00Z"},

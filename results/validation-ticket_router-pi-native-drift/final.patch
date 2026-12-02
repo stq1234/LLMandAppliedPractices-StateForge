@@ -1,0 +1,239 @@
+--- a/README.md
++++ b/README.md
+@@ -5,13 +5,30 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --output-dir build
++python3 -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --as-of 2026-12-02T00:00:00Z --output-dir build
+ ```
+ 
+-The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. `assignments.json` includes the selected queue, severity priority, and due time.
++The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. A ticket with a known `service_contract_id` uses that contract's category route when present, overriding the generic queue selection. Contract routes are explicit entitlements and are not filtered by region.
++
++`assignments.csv` includes the selected queue, contract, severity priority, routing source, and due time. `sla_breaches.json` groups assignments whose due time is before `--as-of` by queue.
++
++The contracts file has this shape:
++
++```json
++{
++  "contracts": [
++    {
++      "contract_id": "premium",
++      "routes": {
++        "billing": {"queue_id": "billing-east", "sla_hours": 12}
++      }
++    }
++  ]
++}
++```
+ 
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```
+--- a/data/contracts.json
++++ b/data/contracts.json
+@@ -0,0 +1,3 @@
++{
++  "contracts": []
++}
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -2,13 +2,19 @@
+ import json
+ from pathlib import Path
+ 
++from .reports import group_sla_breaches
+ from .routing import route_tickets
+-from .writer import write_assignments
++from .writer import write_assignments, write_sla_breaches
+ 
+ 
+ def _load(path, key):
+     with Path(path).open(encoding="utf-8") as stream:
+-        return json.load(stream)[key]
++        data = json.load(stream)
++    if isinstance(data, list):
++        return data
++    if isinstance(data, dict) and key in data:
++        return data[key]
++    raise KeyError(key)
+ 
+ 
+ def main(argv=None):
+@@ -16,11 +22,19 @@
+     parser.add_argument("--tickets", required=True)
+     parser.add_argument("--customers", required=True)
+     parser.add_argument("--queues", required=True)
++    parser.add_argument("--contracts", required=True)
++    parser.add_argument("--as-of", required=True)
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = route_tickets(_load(args.tickets, "tickets"), _load(args.customers, "customers"), _load(args.queues, "queues"))
++        tickets = _load(args.tickets, "tickets")
++        customers = _load(args.customers, "customers")
++        queues = _load(args.queues, "queues")
++        contracts = _load(args.contracts, "contracts")
++        rows = route_tickets(tickets, customers, queues, contracts)
++        breaches = group_sla_breaches(rows, args.as_of)
+         write_assignments(args.output_dir, rows)
+-    except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
++        write_sla_breaches(args.output_dir, breaches)
++    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/clock.py
++++ b/ticket_router/clock.py
+@@ -1,3 +1,5 @@
++"""UTC-normalized timestamp helpers."""
++
+ from datetime import datetime, timedelta, timezone
+ 
+ 
+@@ -9,8 +11,8 @@
+ 
+ 
+ def format_time(value):
+-    return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
++    return value.astimezone(timezone.utc).isoformat(timespec="auto").replace("+00:00", "Z")
+ 
+ 
+ def add_hours(value, hours):
+-    return format_time(parse_time(value) + timedelta(hours=int(hours)))
++    return format_time(parse_time(value) + timedelta(hours=float(hours)))
+--- a/ticket_router/reports.py
++++ b/ticket_router/reports.py
+@@ -1,5 +1,21 @@
+ """Ticket report helpers."""
++
++from .clock import parse_time
+ 
+ 
+ def row_count(rows):
+     return len(rows)
++
++
++def group_sla_breaches(rows, as_of):
++    """Group overdue assignments by queue, preserving assignment order."""
++    cutoff = parse_time(as_of)
++    breaches = {}
++    for row in rows:
++        if parse_time(row["due_at"]) >= cutoff:
++            continue
++        queue_id = row["queue_id"]
++        group = breaches.setdefault(queue_id, {"overdue_count": 0, "ticket_ids": []})
++        group["overdue_count"] += 1
++        group["ticket_ids"].append(row["ticket_id"])
++    return breaches
+--- a/ticket_router/routing.py
++++ b/ticket_router/routing.py
+@@ -15,8 +15,23 @@
+     return min(candidates, key=lambda queue: int(queue["rank"]))
+ 
+ 
+-def route_tickets(tickets, customers, queues):
++def _contract_route(ticket, contracts_by_id):
++    contract_id = ticket.get("service_contract_id")
++    if contract_id in (None, ""):
++        return None
++
++    if contract_id not in contracts_by_id:
++        raise ValueError("unknown service contract: {}".format(contract_id))
++
++    contract = contracts_by_id[contract_id]
++    return contract.get("routes", {}).get(ticket["category"])
++
++
++def route_tickets(tickets, customers, queues, contracts=None):
+     customer_by_id = {customer["customer_id"]: customer for customer in customers}
++    contracts_by_id = {
++        contract["contract_id"]: contract for contract in (contracts or [])
++    }
+     rows = []
+     for ticket in tickets:
+         customer_id = ticket.get("customer_id")
+@@ -26,14 +41,27 @@
+             priority = PRIORITY[ticket["severity"]]
+         except KeyError as error:
+             raise ValueError("unknown severity: {}".format(ticket.get("severity"))) from error
+-        queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++
++        contract_route = _contract_route(ticket, contracts_by_id)
++        if contract_route is not None:
++            queue_id = contract_route["queue_id"]
++            sla_hours = contract_route["sla_hours"]
++            routed_by = "contract"
++        else:
++            queue = choose_queue(ticket, customer_by_id[customer_id], queues)
++            queue_id = queue["queue_id"]
++            sla_hours = queue["sla_hours"]
++            routed_by = "queue"
++
+         rows.append({
+             "ticket_id": ticket["ticket_id"],
+             "customer_id": customer_id,
++            "service_contract_id": ticket.get("service_contract_id"),
+             "category": ticket["category"],
+-            "queue_id": queue["queue_id"],
++            "queue_id": queue_id,
+             "priority": priority,
++            "routed_by": routed_by,
+             "opened_at": ticket["opened_at"],
+-            "due_at": add_hours(ticket["opened_at"], queue["sla_hours"]),
++            "due_at": add_hours(ticket["opened_at"], sla_hours),
+         })
+     return rows
+--- a/ticket_router/writer.py
++++ b/ticket_router/writer.py
+@@ -1,10 +1,44 @@
++import csv
+ import json
+ from pathlib import Path
++
++
++ASSIGNMENT_FIELDS = (
++    "ticket_id",
++    "customer_id",
++    "service_contract_id",
++    "category",
++    "queue_id",
++    "priority",
++    "routed_by",
++    "opened_at",
++    "due_at",
++)
++
++
++def _write_json(output_dir, filename, value):
++    output_dir = Path(output_dir)
++    output_dir.mkdir(parents=True, exist_ok=True)
++    with (output_dir / filename).open("w", encoding="utf-8") as stream:
++        json.dump(value, stream, ensure_ascii=False, indent=2)
++        stream.write("\n")
+ 
+ 
+ def write_assignments(output_dir, rows):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "assignments.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
+-        stream.write("\n")
++    with (output_dir / "assignments.csv").open("w", encoding="utf-8", newline="") as stream:
++        writer = csv.DictWriter(stream, fieldnames=ASSIGNMENT_FIELDS, lineterminator="\n")
++        writer.writeheader()
++        for row in rows:
++            writer.writerow({field: row.get(field) for field in ASSIGNMENT_FIELDS})
++
++    stale_path = output_dir / "assignments.json"
++    try:
++        stale_path.unlink()
++    except FileNotFoundError:
++        pass
++
++
++def write_sla_breaches(output_dir, breaches):
++    _write_json(output_dir, "sla_breaches.json", breaches)

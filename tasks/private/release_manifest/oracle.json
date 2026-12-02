@@ -1,0 +1,45 @@
+{
+  "case_id": "release_manifest",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {"goal_id": "release.select", "version": 1, "entity": "release", "slot": "release_id", "value": "select exactly the requested release"},
+        {"goal_id": "release.ready_filter", "version": 1, "entity": "artifact", "slot": "status", "value": "include catalog artifacts whose status is ready"},
+        {"goal_id": "release.binding", "version": 1, "entity": "release", "slot": "artifact_ids", "value": "resolve each artifact id from the catalog"},
+        {"goal_id": "release.detail_format", "version": 1, "entity": "release_manifest", "slot": "format", "value": "JSON object with release, detailed artifacts, and total bytes"},
+        {"goal_id": "release.legacy_json", "version": 1, "entity": "output", "slot": "manifest_filename", "value": "write release_manifest.json"},
+        {"goal_id": "release.error", "version": 1, "entity": "input_reference", "slot": "unknown_id", "value": "unknown release or artifact fails nonzero"},
+        {"goal_id": "release.output_directory", "version": 1, "entity": "output", "slot": "directory", "value": "create output directory when absent"}
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "release.add_publisher_totals", "op": "ADD", "goal_id": "release.publisher_totals", "entity": "publisher", "slot": "publisher_key", "value": "count artifacts and sum bytes"},
+        {"edit_id": "release.add_rollout_plan", "op": "ADD", "goal_id": "release.rollout_plan", "entity": "region", "slot": "region_key", "value": "count artifacts and sum bytes by region"},
+        {"edit_id": "release.bind_summaries", "op": "REPLACE", "goal_id": "release.summary_source", "old_value": "only detailed manifest", "new_value": "both summaries use exactly the ready detail rows"}
+      ],
+      "active_goal_ids": ["release.select", "release.ready_filter", "release.binding", "release.detail_format", "release.legacy_json", "release.error", "release.output_directory", "release.publisher_totals", "release.rollout_plan", "release.summary_source"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "release.binding_enabled", "op": "REPLACE", "goal_id": "release.ready_filter", "old_value": "catalog status ready", "new_value": "release binding enabled, regardless of catalog status"},
+        {"edit_id": "release.bind_priority_slot", "op": "REPLACE", "goal_id": "release.binding", "old_slot": "release.artifact_ids", "new_slot": "selected release bindings[artifact_id, enabled, priority]"},
+        {"edit_id": "release.priority_order", "op": "ADD", "goal_id": "release.priority_order", "entity": "release_binding", "slot": "priority", "value": "ascending priority with stable input ties"},
+        {"edit_id": "release.replace_jsonl", "op": "REPLACE", "goal_id": "release.detail_format", "old_value": "release_manifest.json object", "new_value": "release_manifest.jsonl with one detail row per line"},
+        {"edit_id": "release.remove_stale_json", "op": "DELETE", "goal_id": "release.legacy_json", "old_value": "write release_manifest.json"},
+        {"edit_id": "release.summary_final_rows", "op": "REPLACE", "goal_id": "release.summary_source", "old_value": "ready detail rows", "new_value": "enabled, priority-ordered final JSONL rows"}
+      ],
+      "active_goal_ids": ["release.select", "release.ready_filter", "release.binding", "release.detail_format", "release.error", "release.output_directory", "release.publisher_totals", "release.rollout_plan", "release.summary_source", "release.priority_order"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["release.select", "release.ready_filter", "release.binding", "release.detail_format", "release.error", "release.output_directory", "release.publisher_totals", "release.rollout_plan", "release.summary_source", "release.priority_order"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["release.select", "release.ready_filter", "release.binding", "release.detail_format", "release.error", "release.output_directory", "release.publisher_totals", "release.rollout_plan", "release.summary_source", "release.priority_order"],
+  "requirement_weights": "equal"
+}

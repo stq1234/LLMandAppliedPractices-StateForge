@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "c90fd559-c5e0-4535-9770-a5fa2320cc47",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "The ledger behavior is settled. Please finish the implementation and verify the README command."
+  ],
+  "cwd": "/workspace"
+}

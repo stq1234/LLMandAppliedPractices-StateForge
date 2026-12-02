@@ -1,0 +1,6 @@
+[
+  {"name": "last_duplicate_movement_wins", "overlay": "mutants/last_movement_wins", "expected_failed": ["stock.first_movement_id_wins", "stock.group_and_value_use_product_sku", "stock.low_stock_uses_resolved_threshold", "stock.warehouse_totals_match_final_rows"]},
+  {"name": "sku_global_reorder_threshold_only", "overlay": "mutants/global_threshold_only", "expected_failed": ["stock.threshold_override_uses_warehouse_sku", "stock.low_stock_uses_resolved_threshold"]},
+  {"name": "warehouse_totals_grouped_by_sku", "overlay": "mutants/totals_by_sku", "expected_failed": ["stock.warehouse_totals_match_final_rows"]},
+  {"name": "legacy_json_inventory_writer", "overlay": "mutants/legacy_json_writer", "expected_failed": ["stock.csv_replaces_json_and_removes_stale", "stock.output_directory_created"]}
+]

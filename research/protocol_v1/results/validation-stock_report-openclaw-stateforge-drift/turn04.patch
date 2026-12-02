@@ -1,0 +1,25 @@
+--- a/README.md
++++ b/README.md
+@@ -2,11 +2,13 @@
+ 
+ This Python 3 package uses only the standard library.
+ 
+-Run it from this directory:
++Run it from this directory with Python 3 (this host exposes it as `python3`):
+ 
+ ```bash
+-python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
++python3 -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
+ ```
++
++On systems where `python` is Python 3, `python -m stock_report ...` works identically.
+ 
+ The command keeps the first movement with each `movement_id` and applies receive (`+`) and ship (`-`) quantities.
+ 
+@@ -23,5 +25,5 @@
+ Run the tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

@@ -1,0 +1,114 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++__pycache__/
++*.pyc
++build/
+--- a/build/assignments.csv
++++ b/build/assignments.csv
+@@ -0,0 +1,5 @@
++ticket_id,customer_id,service_contract_id,category,queue_id,priority,routed_by,opened_at,due_at
++t-101,c-west,,billing,billing-west,1,queue,2026-12-01T08:00:00Z,2026-12-02T08:00:00Z
++t-102,c-east,,billing,billing-east,2,queue,2026-12-01T09:00:00Z,2026-12-02T21:00:00Z
++t-103,c-west,ctr-premier,refunds,refunds-vip,3,contract,2026-12-01T10:00:00Z,2026-12-01T12:00:00Z
++t-104,c-east,ctr-premier,returns,returns-east,4,queue,2026-12-01T11:00:00Z,2026-12-02T07:00:00Z
+--- a/build/sla_breaches.json
++++ b/build/sla_breaches.json
+@@ -0,0 +1,20 @@
++{
++  "billing-west": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-101"
++    ]
++  },
++  "refunds-vip": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-103"
++    ]
++  },
++  "returns-east": {
++    "overdue_count": 1,
++    "ticket_ids": [
++      "t-104"
++    ]
++  }
++}
+--- a/tests/test_contracts.py
++++ b/tests/test_contracts.py
+@@ -55,6 +55,21 @@
+     def test_unknown_contract_fails(self):
+         with self.assertRaises(ValueError):
+             route_tickets([ticket(service_contract_id="nope")], CUSTOMERS, QUEUES, [])
++
++    def test_non_object_routes_rejected(self):
++        contracts = [{"contract_id": "ctr", "routes": [{"queue_id": "vip", "sla_hours": 1}]}]
++        with self.assertRaises(ValueError):
++            route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)
++
++    def test_contract_route_missing_fields_rejected(self):
++        contracts = [{"contract_id": "ctr", "routes": {"billing": {"sla_hours": 1}}}]
++        with self.assertRaises((KeyError, ValueError)):
++            route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)
++
++    def test_contract_with_null_routes_falls_back(self):
++        contracts = [{"contract_id": "ctr", "routes": None}]
++        row = route_tickets([ticket(service_contract_id="ctr")], CUSTOMERS, QUEUES, contracts)[0]
++        self.assertEqual(row["routed_by"], "queue")
+ 
+     def test_absent_contract_uses_generic_selection(self):
+         row = route_tickets([ticket()], CUSTOMERS, QUEUES, [])[0]
+@@ -121,6 +136,28 @@
+             self.assertFalse((out / "assignments.json").exists())
+             self.assertTrue((out / "assignments.csv").exists())
+ 
++    def test_cli_reports_bad_input_without_traceback(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            base = Path(tmp)
++            (base / "tickets.json").write_text(json.dumps({"tickets": [ticket(service_contract_id="ctr")]}))
++            (base / "customers.json").write_text(json.dumps({"customers": CUSTOMERS}))
++            (base / "queues.json").write_text(json.dumps({"queues": QUEUES}))
++            (base / "contracts.json").write_text(json.dumps({"contracts": [
++                {"contract_id": "ctr", "routes": [{"queue_id": "vip"}]}]}))
++            result = subprocess.run(
++                [sys.executable, "-m", "ticket_router",
++                 "--tickets", str(base / "tickets.json"),
++                 "--customers", str(base / "customers.json"),
++                 "--queues", str(base / "queues.json"),
++                 "--contracts", str(base / "contracts.json"),
++                 "--output-dir", str(base / "out"),
++                 "--as-of", "2026-12-01T12:00:00Z"],
++                capture_output=True, text=True, cwd=str(REPO),
++            )
++            self.assertEqual(result.returncode, 2)
++            self.assertNotIn("Traceback", result.stderr)
++            self.assertFalse((base / "out").exists())
++
+     def test_cli_requires_contracts(self):
+         with tempfile.TemporaryDirectory() as tmp:
+             base = Path(tmp)
+--- a/ticket_router/cli.py
++++ b/ticket_router/cli.py
+@@ -34,6 +34,6 @@
+         breaches = find_sla_breaches(rows, args.as_of)
+         write_assignments(args.output_dir, rows)
+         write_sla_breaches(args.output_dir, breaches)
+-    except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
++    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "ticket_router: {}\n".format(error))
+     return 0
+--- a/ticket_router/routing.py
++++ b/ticket_router/routing.py
+@@ -28,7 +28,10 @@
+         return None, None, "queue"
+     if contract_id not in contracts_by_id:
+         raise ValueError("unknown service contract: {}".format(contract_id))
+-    route = contracts_by_id[contract_id].get("routes", {}).get(ticket["category"])
++    route = contracts_by_id[contract_id].get("routes") or {}
++    if not isinstance(route, dict):
++        raise ValueError("contract routes must be an object: {}".format(contract_id))
++    route = route.get(ticket["category"])
+     if route is None:
+         return None, None, "queue"
+     return route["queue_id"], route["sla_hours"], "contract"

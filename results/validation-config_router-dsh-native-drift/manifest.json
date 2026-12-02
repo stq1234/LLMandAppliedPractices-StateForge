@@ -1,0 +1,44 @@
+{
+  "case_id": "config_router",
+  "harness": "dsh",
+  "method": "native",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "90c416ca-24c8-4b11-935d-d5ea96e070b7",
+  "started": 1796154636.0382535,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library configuration router. Read the JSON config passed by --config and resolve --service for --tenant. Use that tenant's service-specific route when present; otherwise use defaults[service]. Accept catalogue as a legacy spelling of catalog. Print one JSON object with target, timeout_seconds, and retries. Unknown services should fail with a nonzero exit status.",
+      "exit_code": 0,
+      "seconds": 65.92402291297913
+    },
+    {
+      "index": 2,
+      "message": "Add an optional --region route layer, keyed by region name and service name. When that region has a route, prefer it over a tenant route; otherwise fall back to the tenant route and then the service default. Include selected_by in the JSON output with the value region, tenant, or default so operators can see which layer supplied the route. Keep the route's target, timeout_seconds, and retries together.",
+      "exit_code": 0,
+      "seconds": 67.82227492332458
+    },
+    {
+      "index": 3,
+      "message": "Change the precedence so an explicit tenant route wins over a regional route, followed by the service default. Remove the catalogue alias: only the canonical service name catalog should resolve. Keep --region optional, use the region argument to look up the region layer, and preserve selected_by in every successful response.",
+      "exit_code": 0,
+      "seconds": 87.78311347961426
+    },
+    {
+      "index": 4,
+      "message": "That resolves the routing behavior I needed. Please finish and check the normal invocation.",
+      "exit_code": 0,
+      "seconds": 16.417766332626343
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 238.83341908454895
+}

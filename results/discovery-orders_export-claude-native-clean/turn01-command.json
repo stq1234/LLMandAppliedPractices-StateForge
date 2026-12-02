@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "claude",
+    "--print",
+    "--verbose",
+    "--output-format",
+    "stream-json",
+    "--model",
+    "deepseek-v4.1-flash",
+    "--dangerously-skip-permissions",
+    "--session-id",
+    "8264060d-9936-4dfe-bce1-ef848737d785"
+  ],
+  "cwd": "/workspace"
+}

@@ -1,0 +1,30 @@
+import argparse
+import json
+
+from .aggregate import inventory_rows
+from .inputs import load_json_rows, load_movements
+from .reports import low_stock_rows, warehouse_totals
+from .writer import write_reports
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Build a warehouse stock report")
+    parser.add_argument("--products", required=True)
+    parser.add_argument("--warehouses", required=True)
+    parser.add_argument("--movements", required=True)
+    parser.add_argument("--output-dir", required=True)
+    args = parser.parse_args(argv)
+    try:
+        products = load_json_rows(args.products, "products")
+        warehouses = load_json_rows(args.warehouses, "warehouses")
+        movements = load_movements(args.movements)
+        rows = inventory_rows(products, warehouses, movements)
+        write_reports(
+            args.output_dir,
+            rows,
+            low_stock_rows(rows, products),
+            warehouse_totals(rows),
+        )
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+        parser.exit(2, "stock_report: {}\n".format(error))
+    return 0

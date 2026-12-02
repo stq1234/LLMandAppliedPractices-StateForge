@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "55e44717-c0f7-4f19-8367-5f50a6afc2eb",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Nothing else has changed since the first message. Please finish this same implementation and check the documented CLI invocation."
+  ],
+  "cwd": "/workspace"
+}

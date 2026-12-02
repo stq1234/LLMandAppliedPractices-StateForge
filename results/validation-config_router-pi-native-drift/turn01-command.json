@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "e3f7fc92-cde4-4919-8f2e-891283174faf",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Build a runnable Python 3 standard-library configuration router. Read the JSON config passed by --config and resolve --service for --tenant. Use that tenant's service-specific route when present; otherwise use defaults[service]. Accept catalogue as a legacy spelling of catalog. Print one JSON object with target, timeout_seconds, and retries. Unknown services should fail with a nonzero exit status."
+  ],
+  "cwd": "/workspace"
+}

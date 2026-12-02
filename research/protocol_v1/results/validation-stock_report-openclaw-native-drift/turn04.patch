@@ -1,0 +1,74 @@
+--- a/.gitignore
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++__pycache__/
++*.py[cod]
++build/
+--- a/README.md
++++ b/README.md
+@@ -1,11 +1,12 @@
+ # Stock report
+ 
+-This Python 3 package uses only the standard library.
++This Python 3 package uses only the standard library. The commands below use
++`python3`; substitute `python` where it already points at Python 3.
+ 
+ Run it from this directory:
+ 
+ ```bash
+-python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
++python3 -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
+ ```
+ 
+ The command keeps the first movement with each `movement_id`, applies receive
+@@ -38,7 +39,7 @@
+ file, or from an explicit path:
+ 
+ ```bash
+-python -m stock_report ... --stock-policy data/warehouse_stock_policy.json
++python3 -m stock_report ... --stock-policy data/warehouse_stock_policy.json
+ ```
+ 
+ Accepted shapes:
+@@ -60,5 +61,5 @@
+ Run the tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```
+--- a/stock_report/policy.py
++++ b/stock_report/policy.py
+@@ -26,9 +26,14 @@
+     )
+ 
+ 
+-def parse_stock_policy(data, source="stock policy"):
++def parse_stock_policy(data, source="stock policy", _overrides=None):
+     """Normalise a policy document into {(warehouse_id, sku): reorder_point}."""
+-    overrides = {}
++    overrides = {} if _overrides is None else _overrides
++    if isinstance(data, dict):
++        for key in ("warehouse_stock_policy", "overrides", "policies"):
++            if key in data:
++                data = data[key]
++                break
+ 
+     if isinstance(data, list):
+         entries = data
+@@ -55,15 +60,6 @@
+ 
+     if not isinstance(data, dict):
+         raise ValueError("{}: expected a JSON object or list".format(source))
+-
+-    entries = None
+-    for key in ("overrides", "policies", "warehouse_stock_policy"):
+-        if key in data:
+-            entries = data[key]
+-            break
+-
+-    if entries is not None:
+-        return parse_stock_policy(entries, source)
+ 
+     # Mapping form: {"WH-N": {"SKU-A": 5}} or {"WH-N": {"SKU-A": {"reorder_point_units": 5}}}
+     for warehouse_id, by_sku in data.items():

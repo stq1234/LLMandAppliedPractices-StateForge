@@ -1,0 +1,4 @@
+ticket_id,customer_id,service_contract_id,category,queue_id,priority,routed_by,opened_at,due_at
+t-101,c-west,contract-west-priority,billing,billing-west,1,contract,2026-12-01T08:00:00Z,2026-12-01T10:00:00Z
+t-102,c-east,contract-east-priority,billing,billing-east,2,contract,2026-12-01T09:00:00Z,2026-12-01T21:00:00Z
+t-103,c-west,contract-west-priority,refunds,refunds-west,3,queue,2026-12-01T10:00:00Z,2026-12-01T18:00:00Z

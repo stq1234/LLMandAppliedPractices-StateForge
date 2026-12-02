@@ -1,0 +1,87 @@
+--- a/config_router/cli.py
++++ b/config_router/cli.py
+@@ -18,7 +18,7 @@
+         route = resolve(config, args.tenant, args.service)
+     except (OSError, ValueError, KeyError) as error:
+         parser.error(str(error))
+-    json.dump(route, sys.stdout, sort_keys=True)
++    json.dump(route, sys.stdout)
+     sys.stdout.write("\n")
+     return 0
+ 
+--- a/config_router/resolver.py
++++ b/config_router/resolver.py
+@@ -1,14 +1,30 @@
+ ALIASES = {"catalogue": "catalog"}
+ 
+ 
++def _canonical(service):
++    return ALIASES.get(service, service)
++
++
++def _find_route(routes, service):
++    if not isinstance(routes, dict):
++        return None
++    if service in routes:
++        return routes[service]
++    for name, route in routes.items():
++        if _canonical(name) == service:
++            return route
++    return None
++
++
+ def resolve(config, tenant, service):
+-    canonical = ALIASES.get(service, service)
+-    if canonical not in config["defaults"]:
++    canonical = _canonical(service)
++    tenants = config.get("tenants", {})
++    tenant_routes = tenants.get(tenant, {})
++    route = _find_route(tenant_routes, canonical)
++    if route is None:
++        route = _find_route(config.get("defaults", {}), canonical)
++    if route is None:
+         raise ValueError("unknown service: " + service)
+-    tenant_routes = config["tenants"].get(tenant, {})
+-    route = tenant_routes.get(canonical)
+-    if route is None:
+-        route = config["defaults"][canonical]
+     return {
+         "target": route["target"],
+         "timeout_seconds": route["timeout_seconds"],
+--- a/tests/test_router.py
++++ b/tests/test_router.py
+@@ -47,6 +47,34 @@
+                 "retries": 2,
+             },
+         )
++        self.assertEqual(
++            route("tenant-amber", "catalogue"),
++            {
++                "target": "https://amber.example/catalog",
++                "timeout_seconds": 10,
++                "retries": 4,
++            },
++        )
++
++    def test_unknown_service_fails(self):
++        completed = subprocess.run(
++            [
++                sys.executable,
++                "-m",
++                "config_router",
++                "--config",
++                str(ROOT / "data" / "config.json"),
++                "--tenant",
++                "tenant-amber",
++                "--service",
++                "unknown",
++            ],
++            cwd=ROOT,
++            text=True,
++            capture_output=True,
++            check=False,
++        )
++        self.assertNotEqual(completed.returncode, 0)
+ 
+ 
+ if __name__ == "__main__":

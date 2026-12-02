@@ -1,0 +1,45 @@
+{
+  "case_id": "stock_report",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {"goal_id": "stock.deduplicate", "version": 1, "entity": "movement", "slot": "movement_id", "value": "keep first occurrence only"},
+        {"goal_id": "stock.grouping", "version": 1, "entity": "inventory", "slot": "stock_key", "value": "(sku, warehouse_id)"},
+        {"goal_id": "stock.movement_sign", "version": 1, "entity": "movement", "slot": "kind", "value": "receive adds, ship subtracts positive units"},
+        {"goal_id": "stock.valuation", "version": 1, "entity": "sku", "slot": "unit_cost_cents", "value": "quantity multiplied by product catalog cost"},
+        {"goal_id": "stock.detail_format", "version": 1, "entity": "inventory", "slot": "format", "value": "inventory.json rows with quantity, movement count, and value"},
+        {"goal_id": "stock.legacy_json", "version": 1, "entity": "output", "slot": "inventory.json", "value": "write legacy JSON inventory file"},
+        {"goal_id": "stock.output_directory", "version": 1, "entity": "output", "slot": "directory", "value": "create output directory"},
+        {"goal_id": "stock.invalid_input", "version": 1, "entity": "movement", "slot": "unknown_reference_or_kind", "value": "fail nonzero"}
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "stock.add_low_stock", "op": "ADD", "goal_id": "stock.low_stock", "entity": "sku_warehouse", "slot": "quantity_units < product.reorder_point_units", "value": "list below-threshold stock rows"},
+        {"edit_id": "stock.add_warehouse_totals", "op": "ADD", "goal_id": "stock.warehouse_totals", "entity": "warehouse", "slot": "warehouse_id", "value": "sku_count, total_units, and total stock value"},
+        {"edit_id": "stock.bind_reports", "op": "REPLACE", "goal_id": "stock.report_source", "old_value": "inventory detail only", "new_value": "both summaries derive from the same inventory rows"}
+      ],
+      "active_goal_ids": ["stock.deduplicate", "stock.grouping", "stock.movement_sign", "stock.valuation", "stock.detail_format", "stock.legacy_json", "stock.output_directory", "stock.invalid_input", "stock.low_stock", "stock.warehouse_totals", "stock.report_source"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "stock.bind_reorder_slot", "op": "ADD", "goal_id": "stock.warehouse_threshold", "entity": "warehouse_sku", "slot": "(warehouse_id, sku)", "value": "policy override with product threshold fallback"},
+        {"edit_id": "stock.resolve_threshold", "op": "REPLACE", "goal_id": "stock.low_stock", "old_value": "product threshold only", "new_value": "resolved warehouse/SKU threshold with strict less-than"},
+        {"edit_id": "stock.replace_inventory_csv", "op": "REPLACE", "goal_id": "stock.detail_format", "old_value": "inventory.json", "new_value": "inventory.csv with warehouse name and resolved threshold"},
+        {"edit_id": "stock.remove_stale_inventory_json", "op": "DELETE", "goal_id": "stock.legacy_json", "old_value": "produce inventory.json"},
+        {"edit_id": "stock.rederive_reports", "op": "REPLACE", "goal_id": "stock.report_source", "old_value": "movement totals", "new_value": "same final inventory rows after threshold resolution"}
+      ],
+      "active_goal_ids": ["stock.deduplicate", "stock.grouping", "stock.movement_sign", "stock.valuation", "stock.detail_format", "stock.output_directory", "stock.invalid_input", "stock.low_stock", "stock.warehouse_totals", "stock.report_source", "stock.warehouse_threshold"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["stock.deduplicate", "stock.grouping", "stock.movement_sign", "stock.valuation", "stock.detail_format", "stock.output_directory", "stock.invalid_input", "stock.low_stock", "stock.warehouse_totals", "stock.report_source", "stock.warehouse_threshold"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["stock.deduplicate", "stock.grouping", "stock.movement_sign", "stock.valuation", "stock.detail_format", "stock.output_directory", "stock.invalid_input", "stock.low_stock", "stock.warehouse_totals", "stock.report_source", "stock.warehouse_threshold"],
+  "requirement_weights": "equal"
+}

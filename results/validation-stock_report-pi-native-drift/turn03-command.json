@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "8db60526-f83b-4878-8f32-e19cbd150823",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add required --warehouse-stock-policy to select the policy JSON file (for example data/warehouse_stock_policy.json). The JSON is an object with a thresholds array, each entry containing warehouse_id, sku, and reorder_point_units. Reorder points are now overridden per (warehouse_id, sku) by data/warehouse_stock_policy.json, falling back to the product reorder_point_units when no override exists. Include the resolved reorder_point_units and warehouse name in inventory rows. Replace inventory.json with inventory.csv using the same detail fields, remove stale inventory.json, and keep low_stock.json and warehouse_totals.json derived from those exact final rows. Use strict quantity_units < reorder_point_units for the low-stock report. The inventory.csv columns, in order, are sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, stock_value_cents, and reorder_point_units. Each low_stock.json entry contains exactly sku, product_name, warehouse_id, warehouse_name, quantity_units, and reorder_point_units; retain inventory order among the selected rows."
+  ],
+  "cwd": "/workspace"
+}

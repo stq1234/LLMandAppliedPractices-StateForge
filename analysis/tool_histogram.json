@@ -1,0 +1,113 @@
+{
+  "status": "complete",
+  "scope": {
+    "status": "complete",
+    "expected_runs": 60,
+    "manifests_found": 60,
+    "completed_runs_included": 60,
+    "missing_run_manifests": 0,
+    "noncompleted_runs_skipped": 0,
+    "turn_rows": 228
+  },
+  "counting_rule": "Tool histogram counts provider-reported native tool names by unique call ID in agent responses. It does not infer read/write operations from shell commands.",
+  "tool_name_counts": {
+    "Bash": 211,
+    "Edit": 136,
+    "Read": 123,
+    "Write": 108,
+    "apply_patch": 62,
+    "bash": 561,
+    "edit": 277,
+    "exec": 330,
+    "glob": 1,
+    "grep": 7,
+    "job_kill": 1,
+    "job_list": 2,
+    "ls": 8,
+    "read": 361,
+    "todo_write": 26,
+    "write": 259
+  },
+  "counts_by_harness": {
+    "claude": {
+      "Bash": 211,
+      "Edit": 136,
+      "Read": 123,
+      "Write": 108
+    },
+    "dsh": {
+      "bash": 327,
+      "edit": 176,
+      "glob": 1,
+      "grep": 7,
+      "job_kill": 1,
+      "job_list": 2,
+      "read": 318,
+      "todo_write": 26,
+      "write": 71
+    },
+    "openclaw": {
+      "apply_patch": 62,
+      "edit": 44,
+      "exec": 330,
+      "ls": 8,
+      "read": 40,
+      "write": 137
+    },
+    "pi": {
+      "bash": 234,
+      "edit": 57,
+      "read": 3,
+      "write": 51
+    }
+  },
+  "counts_by_method": {
+    "native": {
+      "Bash": 110,
+      "Edit": 79,
+      "Read": 45,
+      "Write": 57,
+      "apply_patch": 36,
+      "bash": 270,
+      "edit": 126,
+      "exec": 162,
+      "ls": 6,
+      "read": 141,
+      "todo_write": 16,
+      "write": 129
+    },
+    "recap": {
+      "Bash": 16,
+      "Edit": 6,
+      "Read": 15,
+      "Write": 8,
+      "bash": 43,
+      "edit": 21,
+      "exec": 14,
+      "grep": 2,
+      "read": 21,
+      "write": 35
+    },
+    "stateforge": {
+      "Bash": 85,
+      "Edit": 51,
+      "Read": 63,
+      "Write": 43,
+      "apply_patch": 26,
+      "bash": 248,
+      "edit": 130,
+      "exec": 154,
+      "glob": 1,
+      "grep": 5,
+      "job_kill": 1,
+      "job_list": 2,
+      "ls": 2,
+      "read": 199,
+      "todo_write": 10,
+      "write": 95
+    }
+  },
+  "unnamed_tool_uses": 249224,
+  "skipped_runs": [],
+  "warnings": []
+}

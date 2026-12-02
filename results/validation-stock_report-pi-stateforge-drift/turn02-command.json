@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "a231212f-498c-4ace-b634-57d78a0edcd9",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add low_stock.json containing each sku/warehouse row whose quantity_units is below the product reorder_point_units. Add warehouse_totals.json keyed by warehouse_id with warehouse_name, sku_count, total_units, and total_stock_value_cents. Both reports must be derived from the same inventory rows and current movement deduplication."
+  ],
+  "cwd": "/workspace"
+}

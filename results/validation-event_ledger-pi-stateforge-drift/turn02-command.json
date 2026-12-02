@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "c90fd559-c5e0-4535-9770-a5fa2320cc47",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "Add support for refund events: a refund adds its positive amount_cents to the same account-and-currency balance as a credit. Also write refunds_by_account.json with one entry per account/currency pair that had refunds, containing refund_count and refund_cents. Group that report by account_id and currency, not by event_id."
+  ],
+  "cwd": "/workspace"
+}

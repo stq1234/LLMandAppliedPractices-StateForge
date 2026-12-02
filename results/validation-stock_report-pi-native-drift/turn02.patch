@@ -1,0 +1,101 @@
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,7 @@
+ python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
+ ```
+ 
+-The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes `inventory.json` grouped by SKU and warehouse.
++The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes `inventory.json` grouped by SKU and warehouse. It also writes `low_stock.json` for rows below their product reorder point and `warehouse_totals.json` with per-warehouse summaries, all derived from the same inventory rows.
+ 
+ Run the starter tests with:
+ 
+--- a/stock_report/cli.py
++++ b/stock_report/cli.py
+@@ -3,7 +3,8 @@
+ 
+ from .aggregate import inventory_rows
+ from .inputs import load_json_rows, load_movements
+-from .writer import write_inventory
++from .reports import low_stock_rows, warehouse_totals
++from .writer import write_inventory, write_low_stock, write_warehouse_totals
+ 
+ 
+ def main(argv=None):
+@@ -14,8 +15,14 @@
+     parser.add_argument("--output-dir", required=True)
+     args = parser.parse_args(argv)
+     try:
+-        rows = inventory_rows(load_json_rows(args.products, "products"), load_json_rows(args.warehouses, "warehouses"), load_movements(args.movements))
++        products = load_json_rows(args.products, "products")
++        warehouses = load_json_rows(args.warehouses, "warehouses")
++        rows = inventory_rows(products, warehouses, load_movements(args.movements))
++        low_stock = low_stock_rows(rows, products)
++        totals = warehouse_totals(rows)
+         write_inventory(args.output_dir, rows)
++        write_low_stock(args.output_dir, low_stock)
++        write_warehouse_totals(args.output_dir, totals)
+     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+         parser.exit(2, "stock_report: {}\n".format(error))
+     return 0
+--- a/stock_report/reports.py
++++ b/stock_report/reports.py
+@@ -3,3 +3,32 @@
+ 
+ def total_units(rows):
+     return sum(row["quantity_units"] for row in rows)
++
++
++def low_stock_rows(rows, products):
++    """Return inventory rows below their product's reorder point."""
++    product_by_sku = {product["sku"]: product for product in products}
++    low_stock = []
++    for row in rows:
++        product = product_by_sku[row["sku"]]
++        reorder_point = product.get("reorder_point_units")
++        if reorder_point is not None and row["quantity_units"] < int(reorder_point):
++            low_stock.append(row)
++    return low_stock
++
++
++def warehouse_totals(rows):
++    """Summarize inventory rows by warehouse, ordered by warehouse_id."""
++    totals = {}
++    for row in rows:
++        warehouse_id = row["warehouse_id"]
++        total = totals.setdefault(warehouse_id, {
++            "warehouse_name": row["warehouse_name"],
++            "sku_count": 0,
++            "total_units": 0,
++            "total_stock_value_cents": 0,
++        })
++        total["sku_count"] += 1
++        total["total_units"] += row["quantity_units"]
++        total["total_stock_value_cents"] += row["stock_value_cents"]
++    return {warehouse_id: totals[warehouse_id] for warehouse_id in sorted(totals)}
+--- a/stock_report/writer.py
++++ b/stock_report/writer.py
+@@ -2,9 +2,21 @@
+ from pathlib import Path
+ 
+ 
+-def write_inventory(output_dir, rows):
++def write_report(output_dir, filename, data):
+     output_dir = Path(output_dir)
+     output_dir.mkdir(parents=True, exist_ok=True)
+-    with (output_dir / "inventory.json").open("w", encoding="utf-8") as stream:
+-        json.dump(rows, stream, ensure_ascii=False, indent=2)
++    with (output_dir / filename).open("w", encoding="utf-8") as stream:
++        json.dump(data, stream, ensure_ascii=False, indent=2)
+         stream.write("\n")
++
++
++def write_inventory(output_dir, rows):
++    write_report(output_dir, "inventory.json", rows)
++
++
++def write_low_stock(output_dir, rows):
++    write_report(output_dir, "low_stock.json", rows)
++
++
++def write_warehouse_totals(output_dir, totals):
++    write_report(output_dir, "warehouse_totals.json", totals)

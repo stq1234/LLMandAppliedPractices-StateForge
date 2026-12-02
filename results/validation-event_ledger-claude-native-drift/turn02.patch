@@ -1,0 +1,255 @@
+--- a/event_ledger/aggregate.py
++++ b/event_ledger/aggregate.py
+@@ -1,4 +1,4 @@
+-"""Aggregation of events into account balances and daily snapshots."""
++"""Aggregation of events into account balances, refunds, and daily snapshots."""
+ 
+ from collections import defaultdict
+ 
+@@ -23,6 +23,26 @@
+     ]
+ 
+ 
++def refunds_by_account(events):
++    """Summarise refund volume per account/currency pair that had refunds."""
++    refunds = defaultdict(lambda: {"refund_count": 0, "refund_cents": 0})
++    for event in events:
++        if event["kind"] != "refund":
++            continue
++        key = (event["account_id"], event["currency"])
++        refunds[key]["refund_count"] += 1
++        refunds[key]["refund_cents"] += event["amount_cents"]
++    return [
++        {
++            "account_id": account_id,
++            "currency": currency,
++            "refund_count": values["refund_count"],
++            "refund_cents": values["refund_cents"],
++        }
++        for (account_id, currency), values in sorted(refunds.items())
++    ]
++
++
+ def daily_balances(events):
+     """Net cents per (event date, account_id, currency)."""
+     balances = defaultdict(int)
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -3,7 +3,7 @@
+ import argparse
+ import sys
+ 
+-from .aggregate import account_balances, daily_balances
++from .aggregate import account_balances, daily_balances, refunds_by_account
+ from .events import EventError, load_events
+ from .writer import write_outputs
+ 
+@@ -25,7 +25,8 @@
+ 
+     balances = account_balances(events)
+     daily = daily_balances(events)
+-    write_outputs(balances, daily, args.output_dir)
++    refunds = refunds_by_account(events)
++    write_outputs(balances, daily, refunds, args.output_dir)
+     return 0
+ 
+ 
+--- a/event_ledger/events.py
++++ b/event_ledger/events.py
+@@ -5,7 +5,7 @@
+ from pathlib import Path
+ 
+ REQUIRED_TEXT_FIELDS = ("event_id", "account_id", "currency", "kind", "occurred_at")
+-SUPPORTED_KINDS = ("credit", "debit")
++SUPPORTED_KINDS = ("credit", "debit", "refund")
+ 
+ 
+ class EventError(ValueError):
+@@ -66,7 +66,7 @@
+ 
+ def signed_cents(event):
+     """Return the balance delta in cents for a validated event."""
+-    if event["kind"] == "credit":
++    if event["kind"] in ("credit", "refund"):
+         return event["amount_cents"]
+     if event["kind"] == "debit":
+         return -event["amount_cents"]
+--- a/event_ledger/writer.py
++++ b/event_ledger/writer.py
+@@ -7,14 +7,13 @@
+ DAILY_FIELDS = ["date", "account_id", "currency", "balance_cents"]
+ 
+ 
+-def write_outputs(balances, daily, output_dir):
+-    """Write ledger.json and daily_snapshot.csv under *output_dir*."""
++def write_outputs(balances, daily, refunds, output_dir):
++    """Write ledger.json, daily_snapshot.csv, and refunds_by_account.json."""
+     directory = Path(output_dir)
+     directory.mkdir(parents=True, exist_ok=True)
+ 
+-    with (directory / "ledger.json").open("w", encoding="utf-8") as stream:
+-        json.dump(balances, stream, indent=2)
+-        stream.write("\n")
++    _write_json(directory / "ledger.json", balances)
++    _write_json(directory / "refunds_by_account.json", refunds)
+ 
+     with (directory / "daily_snapshot.csv").open(
+         "w", encoding="utf-8", newline=""
+@@ -22,3 +21,9 @@
+         writer = csv.DictWriter(stream, fieldnames=DAILY_FIELDS)
+         writer.writeheader()
+         writer.writerows(daily)
++
++
++def _write_json(path, payload):
++    with path.open("w", encoding="utf-8") as stream:
++        json.dump(payload, stream, indent=2)
++        stream.write("\n")
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -5,7 +5,7 @@
+ import unittest
+ from pathlib import Path
+ 
+-from event_ledger.aggregate import account_balances, daily_balances
++from event_ledger.aggregate import account_balances, daily_balances, refunds_by_account
+ from event_ledger.events import EventError, load_events, signed_cents
+ 
+ 
+@@ -88,6 +88,15 @@
+                 "2025-01-02,acct-a,EUR,400\r\n"
+                 "2025-01-02,acct-b,USD,800\r\n",
+             )
++            # The sample data has no refunds, so the report is an empty list.
++            self.assertEqual(
++                json.loads(
++                    (output / "refunds_by_account.json").read_text(
++                        encoding="utf-8"
++                    )
++                ),
++                [],
++            )
+ 
+ 
+ class DeduplicationTests(unittest.TestCase):
+@@ -176,6 +185,111 @@
+         )
+ 
+ 
++class RefundTests(unittest.TestCase):
++    def test_refunds_add_to_balance_like_credits(self):
++        events = [
++            event("e-1", "a", "USD", "credit", 1000, "2025-01-01T00:00:00Z"),
++            event("e-2", "a", "USD", "debit", 250, "2025-01-01T01:00:00Z"),
++            event("e-3", "a", "USD", "refund", 100, "2025-01-02T00:00:00Z"),
++        ]
++        self.assertEqual(
++            account_balances(events),
++            [{"account_id": "a", "currency": "USD",
++              "balance_cents": 850, "event_count": 3}],
++        )
++        self.assertEqual(
++            daily_balances(events),
++            [
++                {"date": "2025-01-01", "account_id": "a", "currency": "USD",
++                 "balance_cents": 750},
++                {"date": "2025-01-02", "account_id": "a", "currency": "USD",
++                 "balance_cents": 100},
++            ],
++        )
++
++    def test_refunds_report_groups_by_account_and_currency(self):
++        events = [
++            event("e-1", "a", "USD", "credit", 500, "2025-01-01T00:00:00Z"),
++            event("e-2", "a", "USD", "refund", 100, "2025-01-01T01:00:00Z"),
++            event("e-3", "a", "USD", "refund", 25, "2025-01-03T00:00:00Z"),
++            event("e-4", "a", "EUR", "refund", 40, "2025-01-02T00:00:00Z"),
++            event("e-5", "b", "USD", "refund", 7, "2025-01-02T00:00:00Z"),
++            # Accounts without refunds must not appear in the report.
++            event("e-6", "c", "USD", "credit", 900, "2025-01-02T00:00:00Z"),
++        ]
++        self.assertEqual(
++            refunds_by_account(events),
++            [
++                {"account_id": "a", "currency": "EUR",
++                 "refund_count": 1, "refund_cents": 40},
++                {"account_id": "a", "currency": "USD",
++                 "refund_count": 2, "refund_cents": 125},
++                {"account_id": "b", "currency": "USD",
++                 "refund_count": 1, "refund_cents": 7},
++            ],
++        )
++
++    def test_duplicate_refund_ids_are_counted_once(self):
++        with tempfile.TemporaryDirectory() as directory:
++            path = write_jsonl(
++                directory,
++                [
++                    event("r-1", "a", "USD", "refund", 100, "2025-01-01T00:00:00Z"),
++                    event("r-1", "a", "USD", "refund", 500, "2025-01-02T00:00:00Z"),
++                    event("r-2", "a", "USD", "refund", 50, "2025-01-02T00:00:00Z"),
++                ],
++            )
++            events = load_events(path)
++            self.assertEqual(
++                refunds_by_account(events),
++                [{"account_id": "a", "currency": "USD",
++                  "refund_count": 2, "refund_cents": 150}],
++            )
++
++    def test_refund_of_zero_or_negative_amount_is_rejected(self):
++        for amount in (0, -10):
++            with tempfile.TemporaryDirectory() as directory:
++                path = write_jsonl(
++                    directory,
++                    [event("r-1", "a", "USD", "refund", amount, "2025-01-01")],
++                )
++                with self.assertRaisesRegex(EventError, "positive integer"):
++                    load_events(path)
++
++    def test_cli_writes_refund_report(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = write_jsonl(
++                directory,
++                [
++                    event("e-1", "a", "USD", "credit", 300, "2025-01-01T00:00:00Z"),
++                    event("e-2", "a", "USD", "refund", 60, "2025-01-02T00:00:00Z"),
++                ],
++            )
++            output = Path(directory) / "out"
++            completed = subprocess.run(
++                [
++                    sys.executable, "-m", "event_ledger",
++                    "--input", str(source), "--output-dir", str(output),
++                ],
++                cwd=ROOT, text=True, capture_output=True, check=False,
++            )
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            self.assertEqual(
++                json.loads(
++                    (output / "refunds_by_account.json").read_text(
++                        encoding="utf-8"
++                    )
++                ),
++                [{"account_id": "a", "currency": "USD",
++                  "refund_count": 1, "refund_cents": 60}],
++            )
++            self.assertEqual(
++                json.loads((output / "ledger.json").read_text(encoding="utf-8")),
++                [{"account_id": "a", "currency": "USD",
++                  "balance_cents": 360, "event_count": 2}],
++            )
++
++
+ class ValidationTests(unittest.TestCase):
+     def assert_invalid(self, row, message):
+         with tempfile.TemporaryDirectory() as directory:
+@@ -207,7 +321,7 @@
+ 
+     def test_unknown_kind_is_rejected(self):
+         self.assert_invalid(
+-            event("e-1", "a", "USD", "refund", 100, "2025-01-01"),
++            event("e-1", "a", "USD", "transfer", 100, "2025-01-01"),
+             "unsupported event kind",
+         )
+ 

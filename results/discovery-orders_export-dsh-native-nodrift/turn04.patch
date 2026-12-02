@@ -1,0 +1,50 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ Run it from this directory:
+ 
+-    python -m orders_export --input data/orders.json --output-dir exports
++    python3 -m orders_export --input data/orders.json --output-dir exports
+ 
+ The command creates the output directory and writes:
+ 
+@@ -20,4 +20,4 @@
+ 
+ The smoke test runs with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests
+--- a/exports/customer_totals.json
++++ b/exports/customer_totals.json
+@@ -0,0 +1,14 @@
++{
++  "c-10": {
++    "order_count": 3,
++    "net_total_cents": 3795
++  },
++  "c-20": {
++    "order_count": 1,
++    "net_total_cents": 900
++  },
++  "c-30": {
++    "order_count": 1,
++    "net_total_cents": 0
++  }
++}
+--- a/exports/orders.jsonl
++++ b/exports/orders.jsonl
+@@ -0,0 +1,5 @@
++{"order_id":"o-101","customer_id":"c-10","status":"pending","subtotal_cents":1001,"discount_cents":0,"total_cents":1001}
++{"order_id":"o-105","customer_id":"c-10","status":"paid","subtotal_cents":2000,"discount_cents":250,"total_cents":1750}
++{"order_id":"o-103","customer_id":"c-10","status":"paid","subtotal_cents":1099,"discount_cents":55,"total_cents":1044}
++{"order_id":"o-102","customer_id":"c-20","status":"paid","subtotal_cents":1000,"discount_cents":100,"total_cents":900}
++{"order_id":"o-104","customer_id":"c-30","status":"refunded","subtotal_cents":500,"discount_cents":500,"total_cents":0}
+--- a/exports/status_counts.json
++++ b/exports/status_counts.json
+@@ -0,0 +1,5 @@
++{
++  "paid": 3,
++  "pending": 1,
++  "refunded": 1
++}

@@ -1,0 +1,18 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
++python3 -m stock_report --products data/products.json --warehouses data/warehouses.json --movements data/movements.jsonl --output-dir build
+ ```
+ 
+ The command keeps the first movement with each `movement_id`, applies receive and ship quantities, and writes three reports grouped by SKU and warehouse:
+@@ -21,5 +21,5 @@
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

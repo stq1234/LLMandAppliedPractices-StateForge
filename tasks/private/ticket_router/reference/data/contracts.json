@@ -1,0 +1,6 @@
+{
+  "contracts": [
+    {"contract_id": "ct-fast", "routes": {"billing": {"queue_id": "billing-expedite", "sla_hours": 2}}},
+    {"contract_id": "ct-basic", "routes": {"billing": {"queue_id": "billing-standard", "sla_hours": 12}}}
+  ]
+}

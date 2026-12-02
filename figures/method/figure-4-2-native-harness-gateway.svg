@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160mm" height="93.00mm" viewBox="0 0 1600 930" version="1.1" role="img" aria-labelledby="native-harness-gateway-title native-harness-gateway-desc">
+  <title id="native-harness-gateway-title">native harness gateway</title>
+  <desc id="native-harness-gateway-desc">Pi 与 OpenClaw 通过 OpenAI 兼容协议接入，DSH 与 Claude Code 通过 Anthropic 兼容协议接入。网关只在模型请求边界注入临时状态，原生会话和工具循环保留。</desc>
+  <defs>
+    <marker id="native-harness-gateway-arrow-blue" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2F6690" />
+    </marker>
+    <marker id="native-harness-gateway-arrow-teal" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2A9D8F" />
+    </marker>
+    <marker id="native-harness-gateway-arrow-orange" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#D97745" />
+    </marker>
+    <marker id="native-harness-gateway-arrow-muted" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4 L0,8 z" fill="#596579" />
+    </marker>
+  </defs>
+  <g id="native-harness-gateway-content">
+    <rect x="0" y="0" width="1600" height="930" fill="#FFFFFF" />
+    <g id="openai-compatible-lane">
+      <rect x="35" y="100" width="615" height="300" rx="8" fill="#FFFFFF" stroke="#2F6690" stroke-width="2" />
+      <text x="342" y="130" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#2F6690" text-anchor="middle" dominant-baseline="middle">OpenAI Chat Completions 兼容</text>
+      <rect x="390" y="175" width="250" height="180" rx="8" fill="#EAF2F8" stroke="#2F6690" stroke-width="2.2" />
+      <text x="515" y="225" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="29" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">兼容请求</text>
+      <text x="515" y="270" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">消息 / 工具</text>
+      <text x="515" y="310" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">协议不重写</text>
+    </g>
+    <g id="pi-native">
+      <rect x="65" y="160" width="245" height="100" rx="8" fill="#EAF2F8" stroke="#2F6690" stroke-width="2.5" />
+      <text x="187.5" y="193" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">Pi</text>
+      <text x="187.5" y="232.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="187.5" dy="0">原生会话 / 工具</tspan>
+      </text>
+    </g>
+    <g id="openclaw-native">
+      <rect x="65" y="280" width="245" height="100" rx="8" fill="#EAF2F8" stroke="#2F6690" stroke-width="2.5" />
+      <text x="187.5" y="313" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">OpenClaw</text>
+      <text x="187.5" y="352.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="187.5" dy="0">原生会话 / 工具</tspan>
+      </text>
+    </g>
+    <g id="anthropic-compatible-lane">
+      <rect x="35" y="490" width="615" height="300" rx="8" fill="#FFFFFF" stroke="#2A9D8F" stroke-width="2" />
+      <text x="342" y="520" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#2A9D8F" text-anchor="middle" dominant-baseline="middle">Anthropic Messages 兼容</text>
+      <rect x="390" y="565" width="250" height="180" rx="8" fill="#E7F4F1" stroke="#2A9D8F" stroke-width="2.2" />
+      <text x="515" y="615" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="29" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">兼容请求</text>
+      <text x="515" y="660" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">内容块 / 工具</text>
+      <text x="515" y="700" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">协议不重写</text>
+    </g>
+    <g id="dsh-native">
+      <rect x="65" y="550" width="245" height="100" rx="8" fill="#E7F4F1" stroke="#2A9D8F" stroke-width="2.5" />
+      <text x="187.5" y="583" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">DSH</text>
+      <text x="187.5" y="622.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="187.5" dy="0">原生会话 / 工具</tspan>
+      </text>
+    </g>
+    <g id="claude-native">
+      <rect x="65" y="670" width="245" height="100" rx="8" fill="#E7F4F1" stroke="#2A9D8F" stroke-width="2.5" />
+      <text x="187.5" y="703" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">Claude Code</text>
+      <text x="187.5" y="742.0" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">
+        <tspan x="187.5" dy="0">原生会话 / 工具</tspan>
+      </text>
+    </g>
+    <g id="python-api-gateway">
+      <rect x="770" y="255" width="360" height="390" rx="9" fill="#E7F4F1" stroke="#2A9D8F" stroke-width="3.2" />
+      <text x="950" y="300" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="33" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">Python API gateway</text>
+      <text x="950" y="356" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">每轮用户消息更新一次状态</text>
+      <text x="950" y="412" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">在请求副本加入 state view</text>
+      <text x="950" y="468" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">不改持久 transcript</text>
+      <text x="950" y="524" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">保留原生工具与执行器</text>
+      <text x="950" y="584" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">Agent / tracker 共用模型</text>
+    </g>
+    <text x="1196" y="420" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="600" fill="#2F6690" text-anchor="middle" dominant-baseline="middle">请求</text>
+    <text x="1196" y="530" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="600" fill="#2A9D8F" text-anchor="middle" dominant-baseline="middle">响应</text>
+    <g id="model-endpoint">
+      <rect x="1260" y="340" width="320" height="210" rx="8" fill="#EAF2F8" stroke="#2F6690" stroke-width="2.8" />
+      <text x="1420" y="390" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="29" font-weight="700" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">模型服务 API</text>
+      <text x="1420" y="445" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="600" fill="#1D3557" text-anchor="middle" dominant-baseline="middle">deepseek-v4.1-flash</text>
+      <text x="1420" y="495" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="400" fill="#596579" text-anchor="middle" dominant-baseline="middle">统一模型标识</text>
+    </g>
+    <g id="native-loop-boundary">
+      <path d="M90 838 L1540 838" fill="none" stroke="#596579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 7" />
+      <text x="815" y="805" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="600" fill="#596579" text-anchor="middle" dominant-baseline="middle">工具调用、session 持久化与结果循环仍由各原生 harness 管理</text>
+    </g>
+    <g id="gateway-connectors">
+      <path d="M310 210 L390 210" fill="none" stroke="#2F6690" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-blue)" />
+      <path d="M310 330 L390 330" fill="none" stroke="#2F6690" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-blue)" />
+      <path d="M640 270 C700 270 700 370 770 370" fill="none" stroke="#2F6690" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-blue)" />
+      <path d="M310 590 L390 590" fill="none" stroke="#2A9D8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-teal)" />
+      <path d="M310 710 L390 710" fill="none" stroke="#2A9D8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-teal)" />
+      <path d="M640 650 C700 650 700 510 770 510" fill="none" stroke="#2A9D8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-teal)" />
+      <path d="M1130 440 L1260 440" fill="none" stroke="#2F6690" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-blue)" />
+      <path d="M1260 495 L1130 495" fill="none" stroke="#2A9D8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-teal)" />
+      <path d="M770 390 C710 390 700 330 640 330" fill="none" stroke="#2A9D8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-teal)" />
+      <path d="M770 530 C710 530 700 600 640 600" fill="none" stroke="#2F6690" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#native-harness-gateway-arrow-blue)" />
+    </g>
+    <text x="950" y="690" font-family="Times New Roman, Microsoft YaHei, SimSun, Noto Sans SC, sans-serif" font-size="28" font-weight="600" fill="#596579" text-anchor="middle" dominant-baseline="middle">响应沿原协议交回 harness</text>
+  </g>
+</svg>

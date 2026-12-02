@@ -1,0 +1,10 @@
+{
+  "queues": [
+    {"queue_id": "billing-west", "categories": ["billing"], "regions": ["west"], "rank": 10, "sla_hours": 48},
+    {"queue_id": "billing-east", "categories": ["billing"], "regions": ["east"], "rank": 10, "sla_hours": 36},
+    {"queue_id": "billing-expedite", "categories": ["billing"], "regions": ["east"], "rank": 99, "sla_hours": 72},
+    {"queue_id": "billing-standard", "categories": ["billing"], "regions": ["west"], "rank": 90, "sla_hours": 60},
+    {"queue_id": "refunds-west", "categories": ["refunds"], "regions": ["west"], "rank": 10, "sla_hours": 6},
+    {"queue_id": "refunds-fast", "categories": ["refunds"], "regions": ["west"], "rank": 5, "sla_hours": 4}
+  ]
+}

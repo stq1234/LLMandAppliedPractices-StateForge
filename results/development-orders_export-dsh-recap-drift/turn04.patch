@@ -1,0 +1,17 @@
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ Run it from this directory:
+ 
+-    python -m orders_export --input data/orders.json --output-dir exports
++    python3 -m orders_export --input data/orders.json --output-dir exports
+ 
+ The command writes `orders.jsonl` plus two summary reports in the same directory:
+ 
+@@ -14,4 +14,4 @@
+ 
+ All three files are produced from the same exported rows and discount calculation. Any stale `orders.csv` in the output directory is removed. Money values are integer cents. The smoke test runs with:
+ 
+-    python -m unittest discover -s tests
++    python3 -m unittest discover -s tests

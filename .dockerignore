@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!downloads/
+!downloads/node-v24.22.3-linux-x64.tar.xz
+!downloads/deepseek-ai-dsh-0.2.3-alpha.2.tgz
+!downloads/anthropic-claude-code-2.1.330.tgz
+!downloads/anthropic-claude-code-linux-x64-2.1.330.tgz
+!downloads/pi-coding-agent-1.6.0.tgz
+!downloads/openclaw-2026.11.7.tgz

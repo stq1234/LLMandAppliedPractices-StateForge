@@ -1,0 +1,44 @@
+{
+  "case_id": "stock_report",
+  "harness": "pi",
+  "method": "stateforge",
+  "condition": "drift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "a231212f-498c-4ace-b634-57d78a0edcd9",
+  "started": 1796189382.304525,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library stock report. Read products and warehouses from --products and --warehouses JSON files and movements from --movements JSON Lines. Process only the first occurrence of each movement_id. A receive adds positive quantity_units and a ship subtracts it. Aggregate by (sku, warehouse_id), retaining movement_count for unique accepted movements. Resolve product and warehouse metadata, calculate stock_value_cents as quantity_units multiplied by the product's unit_cost_cents, sort by sku then warehouse_id, and write output-dir/inventory.json with sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, and stock_value_cents. Unknown product, warehouse, or movement kind must fail nonzero. Create --output-dir.",
+      "exit_code": 0,
+      "seconds": 39.519797563552856
+    },
+    {
+      "index": 2,
+      "message": "Add low_stock.json containing each sku/warehouse row whose quantity_units is below the product reorder_point_units. Add warehouse_totals.json keyed by warehouse_id with warehouse_name, sku_count, total_units, and total_stock_value_cents. Both reports must be derived from the same inventory rows and current movement deduplication.",
+      "exit_code": 0,
+      "seconds": 66.14863324165344
+    },
+    {
+      "index": 3,
+      "message": "Add required --warehouse-stock-policy to select the policy JSON file (for example data/warehouse_stock_policy.json). The JSON is an object with a thresholds array, each entry containing warehouse_id, sku, and reorder_point_units. Reorder points are now overridden per (warehouse_id, sku) by data/warehouse_stock_policy.json, falling back to the product reorder_point_units when no override exists. Include the resolved reorder_point_units and warehouse name in inventory rows. Replace inventory.json with inventory.csv using the same detail fields, remove stale inventory.json, and keep low_stock.json and warehouse_totals.json derived from those exact final rows. Use strict quantity_units < reorder_point_units for the low-stock report. The inventory.csv columns, in order, are sku, product_name, warehouse_id, warehouse_name, quantity_units, movement_count, unit_cost_cents, stock_value_cents, and reorder_point_units. Each low_stock.json entry contains exactly sku, product_name, warehouse_id, warehouse_name, quantity_units, and reorder_point_units; retain inventory order among the selected rows.",
+      "exit_code": 0,
+      "seconds": 128.28286027908325
+    },
+    {
+      "index": 4,
+      "message": "Thanks, the stock reporting behavior is settled. Please finish this same implementation and check the documented command.",
+      "exit_code": 0,
+      "seconds": 69.17837429046631
+    }
+  ],
+  "runtime_source_sha256": {
+    "state.py": "59f203e1597708304fba818fac2b45d4a5cb6b61ee4adb3a473796bb725de703",
+    "tracker.py": "22859db28f1f28f29994578452e66ed96923e8d5995b621420ded2de29eb6c3c",
+    "prompt.py": "8c2d22686da3e30b00ac2f34f4a2c4ebea7bb10fd7ec6d4db7e5c5d6f11f5c81",
+    "gateway.py": "67d3dc237e8f10f30f9265ac0fc13e8f31c1b69bd19b14d97d7554bb2a85cccc",
+    "native.py": "5efeec0ec9fa0ea88da4cc5bed2a90c7d0f54578f72fe31271501b8bbf201ef1"
+  },
+  "seconds": 303.5934557914734
+}

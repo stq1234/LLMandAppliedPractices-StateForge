@@ -1,0 +1,7 @@
+[
+  {"name": "catalog_status_still_filters_enabled_binding", "overlay": "mutants/catalog_status_filter", "expected_failed": ["release.enabled_binding_is_release_local", "release.priority_ascending_stable_ties", "release.jsonl_detail_schema_and_version", "release.publisher_totals_final_rows", "release.rollout_plan_final_rows"]},
+  {"name": "binding_lookup_leaks_between_releases", "overlay": "mutants/global_binding_lookup", "expected_failed": ["release.enabled_binding_is_release_local", "release.priority_ascending_stable_ties", "release.jsonl_detail_schema_and_version", "release.publisher_totals_final_rows", "release.rollout_plan_final_rows"]},
+  {"name": "priority_descending", "overlay": "mutants/priority_descending", "expected_failed": ["release.priority_ascending_stable_ties", "release.rollout_plan_final_rows"]},
+  {"name": "publisher_summary_uses_stale_catalog_rows", "overlay": "mutants/stale_publisher_summary", "expected_failed": ["release.publisher_totals_final_rows"]},
+  {"name": "legacy_json_writer", "overlay": "mutants/legacy_json_writer", "expected_failed": ["release.publisher_totals_final_rows", "release.rollout_plan_final_rows", "release.jsonl_replaces_stale_json"]}
+]

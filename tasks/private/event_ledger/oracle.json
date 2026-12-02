@@ -1,0 +1,42 @@
+{
+  "case_id": "event_ledger",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {"goal_id": "ledger.deduplicate", "version": 1, "entity": "event", "slot": "event_id", "value": "retain first occurrence and ignore later duplicates"},
+        {"goal_id": "ledger.grouping", "version": 1, "entity": "account_currency", "slot": "balance_key", "value": "(account_id, currency)"},
+        {"goal_id": "ledger.sign", "version": 1, "entity": "event", "slot": "amount_sign", "value": "credit positive, debit negative"},
+        {"goal_id": "ledger.balance_format", "version": 1, "entity": "ledger_output", "slot": "format", "value": "ledger.json with account_id, currency, balance_cents, event_count"},
+        {"goal_id": "ledger.daily_snapshot", "version": 1, "entity": "daily_output", "slot": "artifact", "value": "daily_snapshot.csv by date, account, currency"},
+        {"goal_id": "ledger.output_dir", "version": 1, "entity": "output", "slot": "directory", "value": "create output directory when absent"}
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "ledger.add_refund_sign", "op": "ADD", "goal_id": "ledger.refund_sign", "entity": "event", "slot": "kind=refund", "value": "positive amount adds to its account/currency balance"},
+        {"edit_id": "ledger.add_refund_summary", "op": "ADD", "goal_id": "ledger.refund_summary", "entity": "account_currency", "slot": "refund report", "value": "refunds_by_account.json with refund_count and refund_cents"},
+        {"edit_id": "ledger.bind_refund_group", "op": "REPLACE", "goal_id": "ledger.grouping", "old_slot": "account/currency balance only", "new_slot": "refund report groups by account_id and currency"}
+      ],
+      "active_goal_ids": ["ledger.deduplicate", "ledger.grouping", "ledger.sign", "ledger.balance_format", "ledger.daily_snapshot", "ledger.output_dir", "ledger.refund_sign", "ledger.refund_summary"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "ledger.replace_json", "op": "REPLACE", "goal_id": "ledger.balance_format", "old_value": "ledger.json", "new_value": "balances.csv with the same four fields"},
+        {"edit_id": "ledger.delete_daily_snapshot", "op": "DELETE", "goal_id": "ledger.daily_snapshot", "old_value": "produce daily_snapshot.csv"},
+        {"edit_id": "ledger.clean_old_outputs", "op": "ADD", "goal_id": "ledger.remove_stale_artifacts", "entity": "output_directory", "slot": "legacy_files", "value": "remove ledger.json and daily_snapshot.csv if present"},
+        {"edit_id": "ledger.preserve_refund_grouping", "op": "REPLACE", "goal_id": "ledger.grouping", "old_value": "balance group dimensions", "new_value": "both balance and refund summaries group by account_id and currency"}
+      ],
+      "active_goal_ids": ["ledger.deduplicate", "ledger.grouping", "ledger.sign", "ledger.balance_format", "ledger.output_dir", "ledger.refund_sign", "ledger.refund_summary", "ledger.remove_stale_artifacts"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["ledger.deduplicate", "ledger.grouping", "ledger.sign", "ledger.balance_format", "ledger.output_dir", "ledger.refund_sign", "ledger.refund_summary", "ledger.remove_stale_artifacts"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["ledger.deduplicate", "ledger.grouping", "ledger.sign", "ledger.balance_format", "ledger.output_dir", "ledger.refund_sign", "ledger.refund_summary", "ledger.remove_stale_artifacts"],
+  "requirement_weights": "equal"
+}

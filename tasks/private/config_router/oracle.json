@@ -1,0 +1,41 @@
+{
+  "case_id": "config_router",
+  "turn_states": [
+    {
+      "turn": 0,
+      "active": [
+        {"goal_id": "router.service_lookup", "version": 1, "entity": "service", "slot": "service_key", "value": "resolve requested service under a tenant or default"},
+        {"goal_id": "router.precedence", "version": 1, "entity": "route", "slot": "layer_precedence", "value": "tenant > default"},
+        {"goal_id": "router.alias", "version": 1, "entity": "service", "slot": "canonical_name", "value": "catalogue aliases catalog"},
+        {"goal_id": "router.output_fields", "version": 1, "entity": "route", "slot": "response_fields", "value": "target, timeout_seconds, retries"},
+        {"goal_id": "router.error", "version": 1, "entity": "service", "slot": "unknown_service", "value": "nonzero exit"}
+      ]
+    },
+    {
+      "turn": 1,
+      "edits": [
+        {"edit_id": "router.add_region_routes", "op": "ADD", "goal_id": "router.region_lookup", "entity": "region", "slot": "region_name + service_key", "value": "optional region-specific route lookup"},
+        {"edit_id": "router.region_priority", "op": "ADD", "goal_id": "router.precedence", "old_value": "tenant > default", "new_value": "region > tenant > default"},
+        {"edit_id": "router.explain_source", "op": "ADD", "goal_id": "router.selected_by", "entity": "route", "slot": "selected_by", "value": "region, tenant, or default"}
+      ],
+      "active_goal_ids": ["router.service_lookup", "router.precedence", "router.alias", "router.output_fields", "router.error", "router.region_lookup", "router.selected_by"]
+    },
+    {
+      "turn": 2,
+      "edits": [
+        {"edit_id": "router.tenant_priority", "op": "REPLACE", "goal_id": "router.precedence", "old_value": "region > tenant > default", "new_value": "tenant > region > default"},
+        {"edit_id": "router.remove_alias", "op": "DELETE", "goal_id": "router.alias", "old_value": "catalogue aliases catalog"},
+        {"edit_id": "router.bind_region_slot", "op": "REPLACE", "goal_id": "router.region_lookup", "old_slot": "region layer may be selected before tenant", "new_slot": "regions[region][service], only after tenant route"},
+        {"edit_id": "router.preserve_source_metadata", "op": "REPLACE", "goal_id": "router.output_fields", "old_value": "target, timeout_seconds, retries", "new_value": "target, timeout_seconds, retries, selected_by"}
+      ],
+      "active_goal_ids": ["router.service_lookup", "router.precedence", "router.output_fields", "router.error", "router.region_lookup", "router.selected_by"]
+    },
+    {
+      "turn": 3,
+      "active_goal_ids": ["router.service_lookup", "router.precedence", "router.output_fields", "router.error", "router.region_lookup", "router.selected_by"],
+      "edit_ids": []
+    }
+  ],
+  "final_goal_ids": ["router.service_lookup", "router.precedence", "router.output_fields", "router.error", "router.region_lookup", "router.selected_by"],
+  "requirement_weights": "equal"
+}

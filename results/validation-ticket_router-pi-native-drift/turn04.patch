@@ -1,0 +1,18 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --as-of 2026-12-02T00:00:00Z --output-dir build
++python3 -m ticket_router --tickets data/tickets.json --customers data/customers.json --queues data/queues.json --contracts data/contracts.json --as-of 2026-12-02T00:00:00Z --output-dir build
+ ```
+ 
+ The router assigns each ticket to the lowest-rank queue compatible with the ticket category and customer's region. A ticket with a known `service_contract_id` uses that contract's category route when present, overriding the generic queue selection. Contract routes are explicit entitlements and are not filtered by region.
+@@ -30,5 +30,5 @@
+ Run the starter tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

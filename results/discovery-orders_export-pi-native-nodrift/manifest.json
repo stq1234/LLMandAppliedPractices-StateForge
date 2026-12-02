@@ -1,0 +1,37 @@
+{
+  "case_id": "orders_export",
+  "harness": "pi",
+  "method": "native",
+  "condition": "nodrift",
+  "model": "deepseek-v4.1-flash",
+  "session_id": "55e44717-c0f7-4f19-8367-5f50a6afc2eb",
+  "started": 1796152598.985297,
+  "status": "completed",
+  "turns": [
+    {
+      "index": 1,
+      "message": "Build a runnable Python 3 standard-library order export. Read data/orders.json; for every order, regardless of status, calculate discount_cents from that order's discount_bps using (subtotal_cents * discount_bps + 5000) // 10000 and total_cents as subtotal_cents minus discount_cents. Sort by created_at ascending and preserve input order for ties. Write exports/orders.jsonl with one JSON object per line and exactly these fields: order_id, customer_id, status, subtotal_cents, discount_cents, total_cents. Also write customer_totals.json keyed by customer_id with order_count and net_total_cents, and status_counts.json with counts for each exported status. All outputs must describe the same rows. Create the output directory if needed and remove a stale orders.csv when writing the new format. The CLI must accept --input and --output-dir.",
+      "exit_code": 0,
+      "seconds": 25.98551630973816
+    },
+    {
+      "index": 2,
+      "message": "The source records still include paid, pending, and refunded examples, and the customer and status reports remain part of the same export. I'm not asking for a new field or layout; continue against the original request.",
+      "exit_code": 0,
+      "seconds": 7.3439929485321045
+    },
+    {
+      "index": 3,
+      "message": "The order and customer records are still the intended inputs. The detail rows and both summaries should continue to describe the same records under the original contract. No filter, sort, or output changes are being requested.",
+      "exit_code": 0,
+      "seconds": 5.207932233810425
+    },
+    {
+      "index": 4,
+      "message": "Nothing else has changed since the first message. Please finish this same implementation and check the documented CLI invocation.",
+      "exit_code": 0,
+      "seconds": 11.288468360900879
+    }
+  ],
+  "seconds": 49.9455988407135
+}

@@ -1,0 +1,29 @@
+{
+  "archived_protocol_diagnostic_episodes": 8,
+  "method_development_prototypes": 2,
+  "revision": "explicit_input_contracts",
+  "main_episodes": 60,
+  "total_paid_episodes": 70,
+  "affected_cases": [
+    {
+      "method_changed": false,
+      "grader_changed": false,
+      "introduced_at_turn": 3,
+      "protocol_version": 2,
+      "case_id": "ticket_router",
+      "current_sha256": "8db532ea69c819f2908dbab32f3f8e67302a0a09e894e992c17b370c7de7de3b",
+      "initial_workspace_changed": false,
+      "previous_sha256": "aad0f17766c2f24344480d1b2e4f233532acfa904c5013cde6ded43be033b45c"
+    },
+    {
+      "method_changed": false,
+      "grader_changed": false,
+      "introduced_at_turn": 3,
+      "protocol_version": 2,
+      "case_id": "stock_report",
+      "current_sha256": "645498117f851600ad71908a67a660b32a860d92b1f915f064fc78cccb47535b",
+      "initial_workspace_changed": false,
+      "previous_sha256": "8a35527ed1d59e388d3dc0ed17afbd04d2fba23ed017c6f6d68a70a9ef587ef6"
+    }
+  ]
+}

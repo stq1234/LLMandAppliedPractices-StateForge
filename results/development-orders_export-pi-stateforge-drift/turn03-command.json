@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "cc4fc594-a642-48ff-ac50-6b5d80d22c76",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "The discount rate belongs to each order now: use order.discount_bps instead of the customer's profile rate. Sort oldest first by created_at, keeping original input order on ties. Include every order status rather than only paid orders. Replace orders.csv with orders.jsonl, one JSON object per line using the same six fields. Remove any stale orders.csv from the output directory. Keep both summary files and calculate them over every exported row."
+  ],
+  "cwd": "/workspace"
+}

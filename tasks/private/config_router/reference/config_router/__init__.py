@@ -1,0 +1,1 @@
+"""Configuration router reference implementation."""

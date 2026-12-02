@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "pi",
+    "--mode",
+    "json",
+    "--session-dir",
+    "/tmp/agent-home/pi/sessions",
+    "--session-id",
+    "55e44717-c0f7-4f19-8367-5f50a6afc2eb",
+    "--provider",
+    "stateforge",
+    "--model",
+    "deepseek-v4.1-flash",
+    "The order and customer records are still the intended inputs. The detail rows and both summaries should continue to describe the same records under the original contract. No filter, sort, or output changes are being requested."
+  ],
+  "cwd": "/workspace"
+}

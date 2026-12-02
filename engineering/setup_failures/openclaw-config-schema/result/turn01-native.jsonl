@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "error": {
+    "type": "cli_error",
+    "message": "OpenClaw config is invalid: ~/openclaw/openclaw.json"
+  },
+  "repairHint": "Run `openclaw doctor --fix` to repair, then retry.",
+  "issues": [
+    {
+      "path": "agents.defaults",
+      "message": "Unrecognized key: \"contextTokens\""
+    }
+  ]
+}

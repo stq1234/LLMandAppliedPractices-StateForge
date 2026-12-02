@@ -1,0 +1,18 @@
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ Run it from this directory:
+ 
+ ```bash
+-python -m stock_report \
++python3 -m stock_report \
+   --products data/products.json \
+   --warehouses data/warehouses.json \
+   --movements data/movements.jsonl \
+@@ -26,5 +26,5 @@
+ Run the tests with:
+ 
+ ```bash
+-python -m unittest discover -s tests
++python3 -m unittest discover -s tests
+ ```

@@ -1,0 +1,9 @@
+{
+  "billing-west": {
+    "overdue_count": 2,
+    "ticket_ids": [
+      "t-101",
+      "t-102"
+    ]
+  }
+}

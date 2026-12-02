@@ -1,0 +1,10 @@
+[
+  {
+    "sku": "SKU-A",
+    "product_name": "Field Sensor",
+    "warehouse_id": "WH-N",
+    "warehouse_name": "North Depot",
+    "quantity_units": 3,
+    "reorder_point_units": 4
+  }
+]

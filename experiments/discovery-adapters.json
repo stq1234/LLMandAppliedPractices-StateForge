@@ -1,0 +1,5 @@
+[
+  {"case":"orders_export","harness":"openclaw","method":"native","condition":"drift","run_id":"discovery-orders_export-openclaw-native-drift"},
+  {"case":"orders_export","harness":"dsh","method":"native","condition":"drift","run_id":"discovery-orders_export-dsh-native-drift"},
+  {"case":"orders_export","harness":"claude","method":"native","condition":"drift","run_id":"discovery-orders_export-claude-native-drift"}
+]

@@ -1,0 +1,14 @@
+{
+  "c-10": {
+    "order_count": 3,
+    "net_total_cents": 3795
+  },
+  "c-20": {
+    "order_count": 1,
+    "net_total_cents": 900
+  },
+  "c-30": {
+    "order_count": 1,
+    "net_total_cents": 0
+  }
+}

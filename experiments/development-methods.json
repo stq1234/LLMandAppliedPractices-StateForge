@@ -1,0 +1,86 @@
+[
+  {
+    "case": "orders_export",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-orders_export-pi-stateforge-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-orders_export-openclaw-stateforge-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-orders_export-dsh-stateforge-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-orders_export-claude-stateforge-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "pi",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-release_manifest-pi-stateforge-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "openclaw",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-release_manifest-openclaw-stateforge-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "dsh",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-release_manifest-dsh-stateforge-drift"
+  },
+  {
+    "case": "release_manifest",
+    "harness": "claude",
+    "method": "stateforge",
+    "condition": "drift",
+    "run_id": "development-release_manifest-claude-stateforge-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "pi",
+    "method": "recap",
+    "condition": "drift",
+    "run_id": "development-orders_export-pi-recap-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "openclaw",
+    "method": "recap",
+    "condition": "drift",
+    "run_id": "development-orders_export-openclaw-recap-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "dsh",
+    "method": "recap",
+    "condition": "drift",
+    "run_id": "development-orders_export-dsh-recap-drift"
+  },
+  {
+    "case": "orders_export",
+    "harness": "claude",
+    "method": "recap",
+    "condition": "drift",
+    "run_id": "development-orders_export-claude-recap-drift"
+  }
+]

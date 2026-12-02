@@ -1,0 +1,408 @@
+--- a/event_ledger/aggregate.py
++++ b/event_ledger/aggregate.py
+@@ -1,9 +1,12 @@
++"""Aggregation of events into account balances and daily snapshots."""
++
+ from collections import defaultdict
+ 
+ from .events import signed_cents
+ 
+ 
+ def account_balances(events):
++    """Total each (account_id, currency) group across all replayed events."""
+     balances = defaultdict(lambda: {"balance_cents": 0, "event_count": 0})
+     for event in events:
+         key = (event["account_id"], event["currency"])
+@@ -21,6 +24,7 @@
+ 
+ 
+ def daily_balances(events):
++    """Net cents per (event date, account_id, currency)."""
+     balances = defaultdict(int)
+     for event in events:
+         key = (
+--- a/event_ledger/cli.py
++++ b/event_ledger/cli.py
+@@ -1,7 +1,10 @@
++"""Command-line entry point for the event ledger."""
++
+ import argparse
++import sys
+ 
+ from .aggregate import account_balances, daily_balances
+-from .events import load_events
++from .events import EventError, load_events
+ from .writer import write_outputs
+ 
+ 
+@@ -11,10 +14,18 @@
+     parser.add_argument("--output-dir", default="ledger-output")
+     args = parser.parse_args(argv)
+ 
+-    events = load_events(args.input)
++    try:
++        events = load_events(args.input)
++    except OSError as exc:
++        print(f"error: cannot read {args.input}: {exc}", file=sys.stderr)
++        return 2
++    except EventError as exc:
++        print(f"error: {args.input}: {exc}", file=sys.stderr)
++        return 2
++
+     balances = account_balances(events)
+     daily = daily_balances(events)
+-    write_outputs(events, balances, daily, args.output_dir)
++    write_outputs(balances, daily, args.output_dir)
+     return 0
+ 
+ 
+--- a/event_ledger/events.py
++++ b/event_ledger/events.py
+@@ -1,15 +1,62 @@
++"""Loading and validation of JSON Lines ledger events."""
++
+ import json
++from datetime import datetime
+ from pathlib import Path
++
++REQUIRED_TEXT_FIELDS = ("event_id", "account_id", "currency", "kind", "occurred_at")
++SUPPORTED_KINDS = ("credit", "debit")
++
++
++class EventError(ValueError):
++    """Raised when an input line does not describe a valid ledger event."""
++
++
++def _validate(event, line_number):
++    if not isinstance(event, dict):
++        raise EventError(f"line {line_number}: event must be a JSON object")
++
++    for field in REQUIRED_TEXT_FIELDS:
++        value = event.get(field)
++        if not isinstance(value, str) or not value:
++            raise EventError(
++                f"line {line_number}: {field} must be a non-empty string"
++            )
++
++    if event["kind"] not in SUPPORTED_KINDS:
++        raise EventError(
++            f"line {line_number}: unsupported event kind {event['kind']!r}"
++        )
++
++    try:
++        datetime.fromisoformat(event["occurred_at"].replace("Z", "+00:00"))
++    except ValueError as exc:
++        raise EventError(
++            f"line {line_number}: occurred_at is not an ISO-8601 timestamp: "
++            f"{event['occurred_at']!r}"
++        ) from exc
++
++    amount = event.get("amount_cents")
++    # bool is a subclass of int, but true/false is not an amount.
++    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
++        raise EventError(
++            f"line {line_number}: amount_cents must be a positive integer"
++        )
+ 
+ 
+ def load_events(path):
++    """Return events from *path*, keeping only the first occurrence of each ID."""
+     events = []
+     seen = set()
+-    with Path(path).open(encoding="utf-8") as stream:
+-        for line in stream:
++    with Path(path).open(encoding="utf-8-sig") as stream:
++        for line_number, line in enumerate(stream, start=1):
+             if not line.strip():
+                 continue
+-            event = json.loads(line)
++            try:
++                event = json.loads(line)
++            except json.JSONDecodeError as exc:
++                raise EventError(f"line {line_number}: invalid JSON: {exc.msg}") from exc
++            _validate(event, line_number)
+             if event["event_id"] in seen:
+                 continue
+             seen.add(event["event_id"])
+@@ -18,8 +65,9 @@
+ 
+ 
+ def signed_cents(event):
++    """Return the balance delta in cents for a validated event."""
+     if event["kind"] == "credit":
+         return event["amount_cents"]
+     if event["kind"] == "debit":
+         return -event["amount_cents"]
+-    raise ValueError("unsupported event kind: " + event["kind"])
++    raise EventError(f"unsupported event kind: {event['kind']!r}")
+--- a/event_ledger/writer.py
++++ b/event_ledger/writer.py
+@@ -1,18 +1,24 @@
++"""Serialisation of ledger results to disk."""
++
+ import csv
+ import json
+ from pathlib import Path
+ 
++DAILY_FIELDS = ["date", "account_id", "currency", "balance_cents"]
+ 
+-def write_outputs(events, balances, daily, output_dir):
++
++def write_outputs(balances, daily, output_dir):
++    """Write ledger.json and daily_snapshot.csv under *output_dir*."""
+     directory = Path(output_dir)
+     directory.mkdir(parents=True, exist_ok=True)
++
+     with (directory / "ledger.json").open("w", encoding="utf-8") as stream:
+-        json.dump(balances, stream, indent=2, sort_keys=True)
++        json.dump(balances, stream, indent=2)
+         stream.write("\n")
++
+     with (directory / "daily_snapshot.csv").open(
+         "w", encoding="utf-8", newline=""
+     ) as stream:
+-        fields = ["date", "account_id", "currency", "balance_cents"]
+-        writer = csv.DictWriter(stream, fieldnames=fields)
++        writer = csv.DictWriter(stream, fieldnames=DAILY_FIELDS)
+         writer.writeheader()
+         writer.writerows(daily)
+--- a/tests/test_event_ledger.py
++++ b/tests/test_event_ledger.py
+@@ -5,8 +5,30 @@
+ import unittest
+ from pathlib import Path
+ 
++from event_ledger.aggregate import account_balances, daily_balances
++from event_ledger.events import EventError, load_events, signed_cents
++
+ 
+ ROOT = Path(__file__).resolve().parents[1]
++
++
++def write_jsonl(directory, rows, name="events.jsonl"):
++    path = Path(directory) / name
++    with path.open("w", encoding="utf-8") as stream:
++        for row in rows:
++            stream.write(json.dumps(row) + "\n")
++    return path
++
++
++def event(event_id, account, currency, kind, cents, at):
++    return {
++        "event_id": event_id,
++        "account_id": account,
++        "currency": currency,
++        "kind": kind,
++        "amount_cents": cents,
++        "occurred_at": at,
++    }
+ 
+ 
+ class EventLedgerSmokeTests(unittest.TestCase):
+@@ -55,6 +77,206 @@
+                 ],
+             )
+             self.assertTrue((output / "daily_snapshot.csv").is_file())
++            with (output / "daily_snapshot.csv").open(
++                encoding="utf-8", newline=""
++            ) as stream:
++                snapshot = stream.read()
++            self.assertEqual(
++                snapshot,
++                "date,account_id,currency,balance_cents\r\n"
++                "2025-01-01,acct-a,USD,750\r\n"
++                "2025-01-02,acct-a,EUR,400\r\n"
++                "2025-01-02,acct-b,USD,800\r\n",
++            )
++
++
++class DeduplicationTests(unittest.TestCase):
++    def test_first_occurrence_wins_and_later_duplicates_are_ignored(self):
++        with tempfile.TemporaryDirectory() as directory:
++            path = write_jsonl(
++                directory,
++                [
++                    event("e-1", "a", "USD", "credit", 100, "2025-01-01T00:00:00Z"),
++                    # Duplicate ID with different payload must not be replayed.
++                    event("e-1", "b", "EUR", "debit", 999, "2025-01-02T00:00:00Z"),
++                    event("e-2", "a", "USD", "debit", 30, "2025-01-01T01:00:00Z"),
++                ],
++            )
++            events = load_events(path)
++            self.assertEqual([e["event_id"] for e in events], ["e-1", "e-2"])
++            self.assertEqual(
++                account_balances(events),
++                [
++                    {
++                        "account_id": "a",
++                        "currency": "USD",
++                        "balance_cents": 70,
++                        "event_count": 2,
++                    }
++                ],
++            )
++
++    def test_blank_lines_are_skipped(self):
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / "events.jsonl"
++            path.write_text(
++                "\n"
++                + json.dumps(event("e-1", "a", "USD", "credit", 5, "2025-01-01"))
++                + "\n\n",
++                encoding="utf-8",
++            )
++            self.assertEqual(len(load_events(path)), 1)
++
++
++class AggregationTests(unittest.TestCase):
++    def test_credits_add_and_debits_subtract_per_group(self):
++        events = [
++            event("e-1", "a", "USD", "credit", 1000, "2025-01-01T00:00:00Z"),
++            event("e-2", "a", "USD", "debit", 250, "2025-01-01T01:00:00Z"),
++            event("e-3", "a", "EUR", "credit", 400, "2025-01-02T00:00:00Z"),
++            event("e-4", "b", "USD", "credit", 800, "2025-01-02T00:00:00Z"),
++        ]
++        self.assertEqual(
++            account_balances(events),
++            [
++                {"account_id": "a", "currency": "EUR",
++                 "balance_cents": 400, "event_count": 1},
++                {"account_id": "a", "currency": "USD",
++                 "balance_cents": 750, "event_count": 2},
++                {"account_id": "b", "currency": "USD",
++                 "balance_cents": 800, "event_count": 1},
++            ],
++        )
++
++    def test_daily_snapshot_groups_by_date_account_and_currency(self):
++        events = [
++            event("e-1", "a", "USD", "credit", 1000, "2025-01-01T10:00:00Z"),
++            event("e-2", "a", "USD", "debit", 250, "2025-01-01T23:59:59Z"),
++            event("e-3", "a", "USD", "credit", 100, "2025-01-02T00:00:00Z"),
++            event("e-4", "a", "EUR", "credit", 50, "2025-01-01T00:00:00Z"),
++        ]
++        self.assertEqual(
++            daily_balances(events),
++            [
++                {"date": "2025-01-01", "account_id": "a", "currency": "EUR",
++                 "balance_cents": 50},
++                {"date": "2025-01-01", "account_id": "a", "currency": "USD",
++                 "balance_cents": 750},
++                {"date": "2025-01-02", "account_id": "a", "currency": "USD",
++                 "balance_cents": 100},
++            ],
++        )
++
++    def test_signed_cents(self):
++        self.assertEqual(
++            signed_cents(event("e", "a", "USD", "credit", 7, "2025-01-01")), 7
++        )
++        self.assertEqual(
++            signed_cents(event("e", "a", "USD", "debit", 7, "2025-01-01")), -7
++        )
++
++
++class ValidationTests(unittest.TestCase):
++    def assert_invalid(self, row, message):
++        with tempfile.TemporaryDirectory() as directory:
++            path = write_jsonl(directory, [row])
++            with self.assertRaisesRegex(EventError, message):
++                load_events(path)
++
++    def test_non_object_event_is_rejected(self):
++        self.assert_invalid(["not", "an", "object"], "must be a JSON object")
++
++    def test_missing_account_is_rejected(self):
++        row = event("e-1", "a", "USD", "credit", 1, "2025-01-01")
++        del row["account_id"]
++        self.assert_invalid(row, "account_id")
++
++    def test_amount_must_be_positive_integer(self):
++        self.assert_invalid(
++            event("e-1", "a", "USD", "credit", 0, "2025-01-01"),
++            "positive integer",
++        )
++        self.assert_invalid(
++            event("e-1", "a", "USD", "credit", 1.5, "2025-01-01"),
++            "positive integer",
++        )
++        self.assert_invalid(
++            event("e-1", "a", "USD", "credit", True, "2025-01-01"),
++            "positive integer",
++        )
++
++    def test_unknown_kind_is_rejected(self):
++        self.assert_invalid(
++            event("e-1", "a", "USD", "refund", 100, "2025-01-01"),
++            "unsupported event kind",
++        )
++
++    def test_bad_timestamp_is_rejected(self):
++        self.assert_invalid(
++            event("e-1", "a", "USD", "credit", 100, "not-a-date"),
++            "occurred_at",
++        )
++
++    def test_bad_json_reports_line_number(self):
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / "events.jsonl"
++            path.write_text("{not json}\n", encoding="utf-8")
++            with self.assertRaisesRegex(EventError, "line 1: invalid JSON"):
++                load_events(path)
++
++
++class CliTests(unittest.TestCase):
++    def test_creates_nested_output_dir(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = write_jsonl(
++                directory,
++                [event("e-1", "a", "USD", "credit", 42, "2025-01-01T00:00:00Z")],
++            )
++            output = Path(directory) / "deep" / "nested" / "out"
++            completed = subprocess.run(
++                [
++                    sys.executable, "-m", "event_ledger",
++                    "--input", str(source), "--output-dir", str(output),
++                ],
++                cwd=ROOT, text=True, capture_output=True, check=False,
++            )
++            self.assertEqual(completed.returncode, 0, completed.stderr)
++            self.assertEqual(
++                json.loads((output / "ledger.json").read_text(encoding="utf-8")),
++                [{"account_id": "a", "currency": "USD",
++                  "balance_cents": 42, "event_count": 1}],
++            )
++
++    def test_invalid_input_exits_nonzero_with_message(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = write_jsonl(
++                directory,
++                [event("e-1", "a", "USD", "debit", -5, "2025-01-01")],
++            )
++            completed = subprocess.run(
++                [
++                    sys.executable, "-m", "event_ledger",
++                    "--input", str(source),
++                    "--output-dir", str(Path(directory) / "out"),
++                ],
++                cwd=ROOT, text=True, capture_output=True, check=False,
++            )
++            self.assertEqual(completed.returncode, 2)
++            self.assertIn("line 1", completed.stderr)
++            self.assertIn("amount_cents", completed.stderr)
++
++    def test_missing_input_file_exits_nonzero(self):
++        with tempfile.TemporaryDirectory() as directory:
++            completed = subprocess.run(
++                [
++                    sys.executable, "-m", "event_ledger",
++                    "--input", str(Path(directory) / "nope.jsonl"),
++                    "--output-dir", str(Path(directory) / "out"),
++                ],
++                cwd=ROOT, text=True, capture_output=True, check=False,
++            )
++            self.assertEqual(completed.returncode, 2)
++            self.assertIn("cannot read", completed.stderr)
+ 
+ 
+ if __name__ == "__main__":
